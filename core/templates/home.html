@@ -1,8 +1,9 @@
 
-{% load static %}
+{% extends "base.html" %}
 
-<link rel="stylesheet" href="{% static 'css/style.css' %}">    
+{% block title %}الرئيسية | Software Factory{% endblock %}
 
+{% block content %}
 <div class="hero">
     <h1>حوّل فكرتك إلى برنامج احترافي</h1>
 
@@ -13,6 +14,7 @@
 
     <a href="{% url 'configurator' %}" class="hero-btn">
         ابدأ تصميم برنامجك الآن
-        <span>→</span>
+        <span>←</span>
     </a>
 </div>
+{% endblock %}
