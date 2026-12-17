@@ -14,15 +14,50 @@
     <meta name="google-site-verification" content="YgcbKCthbDf3ptdnMLLR83nNiWO6o7pzPShnoyNnL6E">
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-
     {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-    {% block content %}{% endblock %}
+    <header class="main-header">
+        <nav class="navbar">
+            <a href="{% url 'core:home' %}" class="logo">Software Factory</a>
+
+            <div class="nav-links">
+                <a href="{% url 'core:home' %}">الرئيسية</a>
+                <a href="{% url 'configurator' %}">صمم برنامجك</a>
+
+                {% if user.is_authenticated %}
+                    {% if user.profile.role == 'manager' %}
+                        <a href="{% url 'manager_dashboard' %}">لوحة التحكم</a>
+                    {% elif user.profile.role == 'programmer' %}
+                        <a href="{% url 'programmer_dashboard' %}">لوحة التحكم</a>
+                    {% else %}
+                        <a href="{% url 'customer_dashboard' %}">حسابي</a>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'logout' %}" class="nav-logout">
+                        {% csrf_token %}
+                        <button type="submit">تسجيل الخروج</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">تسجيل الدخول</a>
+                    <a href="{% url 'register' %}" class="nav-register">إنشاء حساب</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="main-footer">
+        <p>© {% now "Y" %} Software Factory - جميع الحقوق محفوظة</p>
+    </footer>
 
     {% block extra_js %}{% endblock %}
 
 </body>
 </html>
+
 

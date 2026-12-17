@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول | SoftwareFactory{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-header">
+            <h1>Software Factory</h1>
+            <p>مرحباً بعودتك! سجل الدخول إلى حسابك</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="auth-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>اسم المستخدم</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="أدخل اسم المستخدم"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="أدخل كلمة المرور"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="auth-btn">
+                تسجيل الدخول
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            ليس لديك حساب؟
+            <a href="{% url 'register' %}">إنشاء حساب جديد</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
