@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'products',
     'core',
+    "django.contrib.sitemaps",
 ]
 
 MIDDLEWARE = [
