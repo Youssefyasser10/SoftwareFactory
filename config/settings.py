@@ -21,7 +21,7 @@ SECRET_KEY = os.getenv(
     'django-insecure-local-development-only-key'
 )
 
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ["*"]
 
