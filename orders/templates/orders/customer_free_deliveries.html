@@ -1,0 +1,118 @@
+
+{% extends "base.html" %}
+
+{% block title %}استلام خدماتي | SoftwareFactory{% endblock %}
+
+{% block content %}
+
+<div class="deliveries-page">
+
+    <h1>استلام خدماتي 🎁</h1>
+    <p>هنا تجد الخدمات المجانية التي انتهى فريقنا من تنفيذها.</p>
+
+    {% for item in deliveries %}
+
+    <div class="delivery-item">
+
+        <h2>{{ item.get_service_type_display }}</h2>
+
+        <p><strong>رقم الطلب:</strong> #{{ item.id }}</p>
+
+        <p><strong>تاريخ الطلب:</strong> {{ item.created_at|date:"Y-m-d" }}</p>
+
+        {% if item.delivery_notes %}
+            <div class="delivery-notes">
+                <strong>رسالة فريق العمل:</strong>
+                <p>{{ item.delivery_notes }}</p>
+            </div>
+        {% endif %}
+
+        {% if item.delivery_file %}
+    <a href="{{ item.delivery_file.url }}"
+       class="delivery-link"
+       download>
+        ⬇ تحميل الخدمة مباشرة
+    </a>
+        {% endif %}
+
+        {% if item.delivery_url %}
+            <a href="{{ item.delivery_url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="delivery-link">
+                📦 فتح واستلام الخدمة
+            </a>
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <div class="empty-deliveries">
+        <h3>لا توجد خدمات جاهزة للاستلام حتى الآن.</h3>
+        <p>عندما ينتهي فريقنا من تنفيذ طلبك ستجده هنا.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<style>
+.deliveries-page {
+    max-width: 950px;
+    margin: 45px auto;
+    padding: 20px;
+    color: #F8FAFC;
+}
+
+.deliveries-page h1 {
+    color: #60A5FA;
+}
+
+.deliveries-page > p {
+    color: #94A3B8;
+    margin-bottom: 25px;
+}
+
+.delivery-item,
+.empty-deliveries {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 20px;
+    line-height: 1.8;
+}
+
+.delivery-item h2 {
+    color: #60A5FA;
+}
+
+.delivery-notes {
+    background: #0D1423;
+    padding: 15px;
+    border-radius: 9px;
+    margin: 18px 0;
+}
+
+.delivery-link {
+    display: inline-block;
+    background: #2563EB;
+    color: white;
+    text-decoration: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    margin: 8px 5px;
+}
+
+.delivery-link:hover {
+    background: #1D4ED8;
+}
+
+.empty-deliveries {
+    text-align: center;
+    color: #94A3B8;
+}
+</style>
+
+{% endblock %}

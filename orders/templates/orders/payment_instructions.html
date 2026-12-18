@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعليمات الدفع | Software Factory</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #0d1423;
+            color: #f8fafc;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #182438;
+            border: 1px solid #26364e;
+            border-radius: 18px;
+            padding: 35px;
+            text-align: center;
+        }
+
+        h1 { margin-top: 0; }
+
+        .info {
+            background: #0d1423;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+
+        .info p { color: #94a3b8; }
+
+        .number {
+            font-size: 25px;
+            color: #60a5fa;
+            font-weight: bold;
+            direction: ltr;
+        }
+
+        .note {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="card">
+
+        <h1>تعليمات الدفع</h1>
+
+        <p>رقم الطلب: #{{ order.id }}</p>
+
+        {% if payment_method == "vodafone_cash" %}
+            <h2>🔴 Vodafone Cash</h2>
+        {% elif payment_method == "orange_cash" %}
+            <h2>🟠 Orange Cash</h2>
+        {% endif %}
+
+        <div class="info">
+            <p>المبلغ المطلوب</p>
+            <div class="number">${{ order.total_price }}</div>
+
+            <p>رقم المحفظة</p>
+            <div class="number">لم يتم تحديده بعد</div>
+        </div>
+
+        <p class="note">
+            لا ترسل أي بيانات مالية أو إثبات دفع قبل التأكد من بيانات المحفظة الرسمية.
+        </p>
+
+        <a href="{% url 'configurator' %}">العودة إلى الصفحة الرئيسية</a>
+
+    </div>
+</div>
+</body>
+</html>

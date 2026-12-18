@@ -6,7 +6,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const platformInputs = document.querySelectorAll('input[name="platform"]');
     const languageInputs = document.querySelectorAll('input[name="language"]');
     const featureInputs = document.querySelectorAll('input[name="features"]');
+    
+    const moduleInputs = document.querySelectorAll('input[name="modules"]');
 
+    const moduleGroups = document.querySelectorAll(".modules-group");
+    console.log("Modules:", moduleInputs.length);
+    console.log("Groups:", moduleGroups.length);
     const priceElement = document.getElementById("total-price");
     const daysElement = document.getElementById("total-days");
 
@@ -16,6 +21,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const summaryLanguage = document.getElementById("summary-language");
 
     const reviewButton = document.getElementById("review-btn");
+    const form = document.getElementById("configurator-form");
 
     const programNames = {
         school: "إدارة المدارس",
@@ -50,6 +56,29 @@ document.addEventListener("DOMContentLoaded", function () {
         return Number(input?.dataset.days) || 0;
     }
 
+    // إظهار أقسام البرنامج المختار فقط
+    function updateModuleGroups(clearSelection = false) {
+        console.log("Selected modules:", 
+    [...moduleInputs].filter(m => m.checked).length
+);
+        const program = getSelected("program");
+        const selectedProgram = program?.value;
+
+        moduleGroups.forEach(function (group) {
+
+            const isActive = group.dataset.program === selectedProgram;
+
+            group.hidden = !isActive;
+
+            if (!isActive || clearSelection) {
+                group.querySelectorAll('input[name="modules"]').forEach(function (input) {
+                    input.checked = false;
+                });
+            }
+        });
+    }
+
+    // حساب السعر والمدة
     function updateEstimate() {
 
         const program = getSelected("program");
@@ -72,17 +101,25 @@ document.addEventListener("DOMContentLoaded", function () {
         days += getDays(language);
 
         let featuresTotal = 0;
+        let modulesTotal = 0;
 
         featureInputs.forEach(function (feature) {
             if (feature.checked) {
-                const featurePrice = getPrice(feature);
-                const featureDays = getDays(feature);
-
-                price += featurePrice;
-                days += featureDays;
-                featuresTotal += featurePrice;
+                price += getPrice(feature);
+                days += getDays(feature);
+                featuresTotal += getPrice(feature);
             }
         });
+
+        document.querySelectorAll('input[name="modules"]:checked')
+            .forEach(function (module) {
+                const modulePrice = Number(module.dataset.price) || 0;
+                const moduleDays = Number(module.dataset.days) || 0;
+
+                price += modulePrice;
+                days += moduleDays;
+                modulesTotal += modulePrice;
+            });
 
         priceElement.textContent = "$" + price;
         daysElement.textContent = days;
@@ -100,64 +137,76 @@ document.addEventListener("DOMContentLoaded", function () {
 
         summaryLanguage.textContent =
             languageNames[language?.value] || "-";
+        console.log("عدد الأقسام:", moduleInputs.length);
 
-        // تفاصيل الحساب في Console للتأكد من الأسعار
+        console.log(
+            "الأقسام المختارة:",
+            [...moduleInputs]
+                .filter(module => module.checked)
+                .map(module => ({
+                    name: module.value,
+                    price: module.dataset.price,
+                    days: module.dataset.days
+                }))
+        );
         console.table({
             "البرنامج الأساسي": getPrice(program),
             "نوع التنفيذ": getPrice(build),
             "المنصة": getPrice(platform),
             "اللغة": getPrice(language),
-            "كل المميزات": featuresTotal,
-            "الإجمالي": price
+            "المميزات الإضافية": featuresTotal,
+            "أقسام البرنامج": modulesTotal,
+            "الإجمالي": price,
+            "المدة بالأيام": days
         });
     }
 
-    const allInputs = [
-        ...programInputs,
+    // تغيير البرنامج
+    programInputs.forEach(function (input) {
+        input.addEventListener("change", function () {
+            updateModuleGroups(true);
+            updateEstimate();
+        });
+    });
+
+    // تحديث الحساب عند تغيير أي اختيار آخر
+    const otherInputs = [
         ...buildInputs,
         ...platformInputs,
         ...languageInputs,
-        ...featureInputs
+        ...featureInputs,
+        ...moduleInputs
     ];
 
-    allInputs.forEach(function (input) {
+    otherInputs.forEach(function (input) {
         input.addEventListener("change", updateEstimate);
     });
 
-    if (reviewButton) {
-        reviewButton.addEventListener("click", function () {
+    // التحقق قبل إرسال الطلب
+    if (form) {
+        form.addEventListener("submit", function (event) {
 
             const program = getSelected("program");
+            const build = getSelected("build_type");
+            const platform = getSelected("platform");
+            const language = getSelected("language");
 
             if (!program) {
+                event.preventDefault();
                 alert("من فضلك اختر نوع البرنامج أولاً.");
                 return;
             }
 
-            const selectedFeatures = Array.from(featureInputs)
-                .filter(feature => feature.checked)
-                .map(feature => feature.value);
-
-            const projectData = {
-                program: program.value,
-                build_type: getSelected("build_type")?.value,
-                platform: getSelected("platform")?.value,
-                language: getSelected("language")?.value,
-                features: selectedFeatures,
-                price: priceElement.textContent,
-                days: daysElement.textContent
-            };
-
-            console.log("Project Configuration:", projectData);
-
-            alert(
-                "تم تجهيز ملخص اختيارات مشروعك بنجاح!\n\n" +
-                "السعر التقديري: " + projectData.price + "\n" +
-                "مدة التسليم: " + projectData.days + " أيام"
-            );
+            if (!build || !platform || !language) {
+                event.preventDefault();
+                alert("من فضلك أكمل جميع الاختيارات.");
+                return;
+            }
         });
     }
 
+    // تشغيل أولي
+    updateModuleGroups(false);
     updateEstimate();
 
 });

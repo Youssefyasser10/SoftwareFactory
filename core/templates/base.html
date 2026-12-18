@@ -25,8 +25,24 @@
             <div class="nav-links">
                 <a href="{% url 'core:home' %}">الرئيسية</a>
                 <a href="{% url 'configurator' %}">صمم برنامجك</a>
+                <a href="{% url 'free_services' %}">الخدمات المجانية 🎁</a>
+                
 
                 {% if user.is_authenticated %}
+                    {% if user.profile.role == 'customer' %}
+                        <a href="{% url 'customer_orders' %}">
+                            طلباتي 📦
+                        </a>
+
+                        <a href="{% url 'customer_free_deliveries' %}">
+                            استلام خدماتي 🎁
+                        </a>
+                        <a href="{% url 'core:about' %}">من نحن</a>
+                        <a href="{% url 'core:contact' %}">تواصل معنا</a>
+                        <a href="{% url 'core:my_messages' %}">
+                            رسائلي وردود الإدارة 📩
+                        </a>
+                    {% endif %}
                     {% if user.profile.role == 'manager' %}
                         <a href="{% url 'manager_dashboard' %}">لوحة التحكم</a>
                     {% elif user.profile.role == 'programmer' %}

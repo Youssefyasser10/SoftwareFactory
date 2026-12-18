@@ -1,0 +1,152 @@
+
+{% extends "base.html" %}
+
+{% block title %}من نحن | SoftwareFactory{% endblock %}
+
+{% block content %}
+
+<div class="about-page">
+
+    <section class="about-hero">
+        <span class="about-label">SOFTWARE FACTORY</span>
+        <h1>نحوّل أفكارك إلى <span>برامج ذكية</span></h1>
+        <p>
+            نساعدك على تصميم برامج إدارية تناسب احتياجات نشاطك،
+            وتسهّل إدارة أعمالك وتنظيم عملياتك اليومية.
+        </p>
+        <a href="{% url 'configurator' %}" class="about-button">
+            صمم برنامجك الآن
+        </a>
+    </section>
+
+    <section class="about-section">
+        <h2>من نحن؟</h2>
+        <p>
+            SoftwareFactory منصة تهدف إلى تسهيل الوصول إلى الحلول
+            البرمجية والإدارية، من خلال إتاحة إمكانية اختيار نوع البرنامج
+            وتخصيص مميزاته بما يتناسب مع طبيعة كل نشاط.
+        </p>
+    </section>
+
+    <section class="about-cards">
+        <div class="about-card">
+            <h3>🎯 هدفنا</h3>
+            <p>تبسيط إدارة الأعمال باستخدام حلول برمجية عملية ومنظمة.</p>
+        </div>
+
+        <div class="about-card">
+            <h3>💡 رؤيتنا</h3>
+            <p>جعل تطوير البرامج الإدارية أكثر سهولة ووضوحًا للجميع.</p>
+        </div>
+
+        <div class="about-card">
+            <h3>⚙️ خدماتنا</h3>
+            <p>تصميم وتطوير برامج إدارية مخصصة حسب احتياجات العملاء.</p>
+        </div>
+    </section>
+
+    <section class="about-footer">
+        <h2>هل لديك فكرة لمشروعك؟</h2>
+        <p>ابدأ بتحديد احتياجاتك ودعنا نساعدك في تحويلها إلى برنامج.</p>
+        <a href="{% url 'configurator' %}" class="about-button">
+            ابدأ الآن
+        </a>
+    </section>
+
+</div>
+
+<style>
+.about-page {
+    max-width: 1100px;
+    margin: 45px auto;
+    padding: 20px;
+    color: #F8FAFC;
+}
+
+.about-hero {
+    background: linear-gradient(135deg, #192D49, #0D1423);
+    border: 1px solid #30435D;
+    border-radius: 20px;
+    padding: 65px 30px;
+    text-align: center;
+}
+
+.about-label {
+    color: #60A5FA;
+    letter-spacing: 3px;
+}
+
+.about-hero h1 {
+    font-size: 38px;
+    margin: 20px 0;
+}
+
+.about-hero h1 span {
+    color: #60A5FA;
+}
+
+.about-hero p,
+.about-section p,
+.about-card p,
+.about-footer p {
+    color: #94A3B8;
+    line-height: 2;
+}
+
+.about-button {
+    display: inline-block;
+    background: #2563EB;
+    color: white;
+    text-decoration: none;
+    padding: 13px 25px;
+    border-radius: 9px;
+    margin-top: 15px;
+}
+
+.about-section {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.about-section h2,
+.about-footer h2 {
+    color: #60A5FA;
+}
+
+.about-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.about-card {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 14px;
+    padding: 25px;
+}
+
+.about-card h3 {
+    color: #60A5FA;
+}
+
+.about-footer {
+    text-align: center;
+    background: #192D49;
+    border-radius: 16px;
+    padding: 40px 20px;
+    margin-top: 45px;
+}
+
+@media (max-width: 700px) {
+    .about-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .about-hero h1 {
+        font-size: 27px;
+    }
+}
+</style>
+
+{% endblock %}

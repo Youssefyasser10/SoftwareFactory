@@ -1,0 +1,213 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>طريقة الدفع | Software Factory</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0d1423;
+            color: #f8fafc;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .payment-card {
+            background: #182438;
+            border: 1px solid #26364e;
+            border-radius: 18px;
+            padding: 35px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 35px;
+        }
+
+        .order-summary {
+            background: #0d1423;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .order-summary div {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 10px 0;
+        }
+
+        .price {
+            color: #60a5fa;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .method {
+            background: #22334c;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .method:hover {
+            border-color: #3b82f6;
+            transform: translateY(-3px);
+        }
+
+        .method input {
+            margin-bottom: 15px;
+        }
+
+        .method h3 {
+            margin: 8px 0;
+        }
+
+        .method p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .continue-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: 0;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            font-size: 17px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .whatsapp {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            .methods {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="payment-card">
+
+        <h1>اختر طريقة الدفع</h1>
+
+        <p class="subtitle">
+            اختر وسيلة الدفع المناسبة لإكمال طلبك.
+        </p>
+
+        <div class="order-summary">
+
+            <div>
+                <span>رقم الطلب</span>
+                <strong>#{{ order.id }}</strong>
+            </div>
+
+            <div>
+                <span>البرنامج</span>
+                <strong>{{ order.program }}</strong>
+            </div>
+
+            <div>
+                <span>السعر الإجمالي</span>
+                <strong class="price">${{ order.total_price }}</strong>
+            </div>
+
+        </div>
+
+        <form method="POST" action="{% url 'select_payment' %}">
+            {% csrf_token %}
+
+            <div class="methods">
+
+                <label class="method">
+                    <input
+                        type="radio"
+                        name="payment_method"
+                        value="vodafone_cash"
+                        required
+                    >
+
+                    <h3>🔴 Vodafone Cash</h3>
+                    <p>الدفع باستخدام محفظة فودافون كاش.</p>
+                </label>
+
+                <label class="method">
+                    <input
+                        type="radio"
+                        name="payment_method"
+                        value="orange_cash"
+                        required
+                    >
+
+                    <h3>🟠 Orange Cash</h3>
+                    <p>الدفع باستخدام محفظة أورنج كاش.</p>
+                </label>
+
+            </div>
+
+            <button type="submit" class="continue-btn">
+                متابعة
+            </button>
+
+        </form>
+
+        <a href="https://wa.me/01201033575" class="whatsapp" target="_blank">
+            01201033575 تحتاج إلى مساعدة؟ تواصل معنا عبر WhatsApp
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

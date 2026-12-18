@@ -48,8 +48,10 @@
     </section>
 
 
-    <div class="config-layout">
+    <form method="POST" action="{% url 'review_order' %}" id="configurator-form">
+    {% csrf_token %}
 
+    <div class="config-layout">
         <section class="config-content">
 
 
@@ -105,7 +107,58 @@
             </div>
 
 
+            <div class="section-card" id="modules-section">
 
+                <div class="section-heading">
+                    <span class="step-number">02</span>
+                    <div>
+                        <h2>أقسام البرنامج</h2>
+                        <p>اختر الوظائف التي تريدها داخل برنامجك.</p>
+                    </div>
+                </div>
+
+                {% for program_id, modules in modules_by_program.items %}
+
+                    <div
+                        class="modules-group"
+                        data-program="{{ program_id }}"
+                        {% if program_id != "school" %}hidden{% endif %}
+                    >
+
+                        <div class="features-grid">
+
+                            {% for module in modules %}
+
+                                <label class="feature-card">
+
+                                    <input
+                                        type="checkbox"
+                                        name="modules"
+                                        value="{{ module.id }}"
+                                        data-price="{{ module.price }}"
+                                        data-days="{{ module.days }}"
+                                    >
+
+                                    <span class="feature-check"></span>
+
+                                    <span class="feature-info">
+                                        <strong>{{ module.name }}</strong>
+                                        <small>
+                                            إضافة ${{ module.price }} -
+                                            {{ module.days }} أيام
+                                        </small>
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
             <!-- 02 - نوع التنفيذ -->
             <div class="section-card">
 
@@ -317,7 +370,35 @@
 
             </div>
 
+            <!-- ألوان البرنامج -->
+            <section class="config-section">
+                <div class="section-heading">
+                    <span>06</span>
+                    <h2>ألوان البرنامج</h2>
+                </div>
 
+                <div class="color-options">
+
+                    <label class="color-card">
+                        <span>اللون الأساسي</span>
+                        <input
+                            type="color"
+                            name="primary_color"
+                            value="#2563EB"
+                        >
+                    </label>
+
+                    <label class="color-card">
+                        <span>اللون الثانوي</span>
+                        <input
+                            type="color"
+                            name="secondary_color"
+                            value="#0D9488"
+                        >
+                    </label>
+
+                </div>
+            </section>
 
             <!-- 05 - المميزات الإضافية -->
             <div class="section-card">
@@ -438,7 +519,7 @@
 
 
             <button
-                type="button"
+                type="submit"
                 class="review-button"
                 id="review-btn"
             >
@@ -452,13 +533,13 @@
             </p>
 
         </aside>
-
+        
     </div>
-
+    </form>
 </main>
 
 
-<script src="{% static 'products/js/configurator.js' %}"></script>
+<script src="{% static 'products/js/configurator.js' %}?v=2"></script>
 
 </body>
 </html>

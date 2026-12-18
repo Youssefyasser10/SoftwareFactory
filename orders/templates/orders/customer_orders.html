@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}طلباتي | SoftwareFactory{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+    <h1>طلباتي 📦</h1>
+    <p>تابع جميع طلبات البرامج الخاصة بك.</p>
+
+    {% for order in orders %}
+        <div class="dashboard-card">
+            <h3>طلب رقم #{{ order.id }}</h3>
+
+            <p>البرنامج: {{ order.program }}</p>
+            <p>السعر: {{ order.total_price }} دولار</p>
+            <p>تاريخ الطلب: {{ order.created_at|date:"Y-m-d" }}</p>
+            <p>الحالة: {{ order.get_status_display }}</p>
+        </div>
+    {% empty %}
+        <div class="dashboard-card">
+            <h3>لا توجد طلبات حتى الآن</h3>
+            <p>يمكنك البدء بإنشاء برنامجك الأول.</p>
+            <a href="{% url 'configurator' %}">إنشاء طلب جديد</a>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

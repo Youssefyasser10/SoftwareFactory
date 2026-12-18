@@ -1,5 +1,7 @@
 
 from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.core.mail import send_mail
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib import messages
@@ -10,8 +12,9 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.utils import timezone
 from datetime import timedelta
-from core.models import Visitor
 from django.contrib.auth.models import User
+from orders.models import Order, FreeServiceRequest
+from core.models import Visitor, ContactMessage
 def get_dashboard_url(user):
     try:
         role = user.profile.role
@@ -42,6 +45,7 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
+            request.session.set_expiry(60 * 60 * 24 * 30)
             return redirect(get_dashboard_url(user))
 
         messages.error(request, 'اسم المستخدم أو كلمة المرور غير صحيحة.')
@@ -80,8 +84,10 @@ def register_customer(request):
             )
 
             login(request, user)
+            request.session.set_expiry(60 * 60 * 24 * 30)
             return redirect(get_dashboard_url(user))
-
+    orders = Order.objects.select_related("customer").order_by("-created_at")
+    programmers = User.objects.filter(profile__role="programmer")
     return render(request, 'accounts/register.html')
 
 def get_user_role(user):
@@ -98,7 +104,13 @@ def logout_view(request):
 def manager_dashboard(request):
     if get_user_role(request.user) != 'manager':
         return redirect(get_dashboard_url(request.user))
-
+    orders = Order.objects.select_related("customer").order_by("-created_at")
+    programmers = User.objects.filter(profile__role="programmer")
+    free_requests = FreeServiceRequest.objects.select_related(
+    "customer"
+    ).order_by("-created_at")
+    contact_messages = ContactMessage.objects.all()
+    unread_messages = ContactMessage.objects.filter(is_read=False).count()
     today = timezone.localdate()
     last_week = timezone.now() - timedelta(days=7)
 
@@ -116,15 +128,66 @@ def manager_dashboard(request):
         'total_customers': User.objects.filter(
             profile__role='customer'
         ).count(),
+        "orders": orders,
+        "programmers": programmers,
+        "free_requests": free_requests,
+        "free_status_choices": FreeServiceRequest.STATUS_CHOICES,
+        "contact_messages": contact_messages,
+        "unread_messages": unread_messages,
     }
-
+    
     return render(
         request,
         'accounts/dashboard_manager.html',
         context
     )
 
+@login_required
+@require_POST
+def reply_to_message(request, message_id):
+    if get_user_role(request.user) != "manager":
+        return redirect(get_dashboard_url(request.user))
 
+    contact_message = get_object_or_404(
+        ContactMessage,
+        id=message_id
+    )
+
+    reply = request.POST.get("reply", "").strip()
+
+    if not reply:
+        messages.error(request, "اكتب الرد أولاً.")
+        return redirect("manager_dashboard")
+
+    contact_message.reply = reply
+    contact_message.replied_at = timezone.now()
+    contact_message.email_sent = False
+    contact_message.save()
+
+    try:
+        send_mail(
+            subject=f"رد على رسالتك: {contact_message.subject}",
+            message=reply,
+            from_email=None,
+            recipient_list=[contact_message.email],
+            fail_silently=False,
+        )
+
+        contact_message.email_sent = True
+        contact_message.save(update_fields=["email_sent"])
+
+        messages.success(
+            request,
+            "تم حفظ الرد وإرساله بالبريد الإلكتروني."
+        )
+
+    except Exception:
+        messages.warning(
+            request,
+            "تم حفظ الرد داخل الموقع، لكن تعذر إرسال البريد الإلكتروني."
+        )
+
+    return redirect("manager_dashboard")
 @login_required
 def programmer_dashboard(request):
     if get_user_role(request.user) != 'programmer':

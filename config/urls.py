@@ -19,5 +19,6 @@ urlpatterns = [
         {"sitemaps": {"static": StaticViewSitemap}},
         name="django.contrib.sitemaps.views.sitemap",
     ),
+    path("orders/", include("orders.urls")),
 ]
 

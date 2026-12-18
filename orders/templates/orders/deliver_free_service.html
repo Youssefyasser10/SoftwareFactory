@@ -1,0 +1,128 @@
+
+{% extends "base.html" %}
+
+{% block title %}تسليم الخدمة | SoftwareFactory{% endblock %}
+
+{% block content %}
+
+<div class="delivery-page">
+    <div class="delivery-card">
+
+        <h1>تسليم الخدمة للعميل</h1>
+        <p class="subtitle">طلب رقم #{{ service_request.id }}</p>
+
+        <div class="request-info">
+            <p><strong>العميل:</strong> {{ service_request.customer.username }}</p>
+            <p><strong>نوع الخدمة:</strong> {{ service_request.get_service_type_display }}</p>
+            <p><strong>وصف الطلب:</strong></p>
+            <p>{{ service_request.description }}</p>
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              action="{% url 'deliver_free_service' service_request.id %}">
+
+            {% csrf_token %}
+
+            <label for="delivery_url">رابط الصفحة أو البرنامج</label>
+            <input
+                type="url"
+                id="delivery_url"
+                name="delivery_url"
+                value="{{ service_request.delivery_url }}"
+                placeholder="https://example.com"
+            >
+
+            <label for="delivery_file">ملف التسليم</label>
+            <input
+                type="file"
+                id="delivery_file"
+                name="delivery_file"
+            >
+
+            {% if service_request.delivery_file %}
+                <p>يوجد ملف تسليم مرفوع بالفعل.</p>
+            {% endif %}
+
+            <label for="delivery_notes">ملاحظات للعميل</label>
+            <textarea
+                id="delivery_notes"
+                name="delivery_notes"
+                rows="5"
+                placeholder="اكتب تعليمات التشغيل أو أي ملاحظات..."
+            >{{ service_request.delivery_notes }}</textarea>
+
+            <button type="submit">حفظ وتسليم الخدمة</button>
+
+        </form>
+    </div>
+</div>
+
+<style>
+.delivery-page {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.delivery-card {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 16px;
+    padding: 30px;
+    color: #F8FAFC;
+}
+
+.delivery-card h1 {
+    color: #60A5FA;
+}
+
+.subtitle {
+    color: #94A3B8;
+    margin-bottom: 25px;
+}
+
+.request-info {
+    background: #0D1423;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.delivery-card label {
+    display: block;
+    margin: 18px 0 8px;
+}
+
+.delivery-card input,
+.delivery-card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0D1423;
+    color: #F8FAFC;
+    border: 1px solid #30435D;
+    border-radius: 8px;
+    padding: 13px;
+    font-family: inherit;
+}
+
+.delivery-card button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 14px;
+    background: #2563EB;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.delivery-card button:hover {
+    background: #1D4ED8;
+}
+</style>
+
+{% endblock %}

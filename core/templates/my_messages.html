@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}رسائلي | Software Factory{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <h1>رسائلي 📩</h1>
+    <p>تابع رسائلك وردود إدارة Software Factory.</p>
+
+    {% for item in messages_list %}
+        <div class="dashboard-card">
+            <h3>{{ item.subject }}</h3>
+
+            <p><strong>رسالتك:</strong></p>
+            <p>{{ item.message|linebreaksbr }}</p>
+
+            <p>تاريخ الإرسال: {{ item.created_at|date:"Y-m-d H:i" }}</p>
+
+            {% if item.reply %}
+                <hr>
+                <h3>رد الإدارة</h3>
+                <p>{{ item.reply|linebreaksbr }}</p>
+                <small>
+                    تاريخ الرد: {{ item.replied_at|date:"Y-m-d H:i" }}
+                </small>
+            {% else %}
+                <p>لم يتم الرد على رسالتك حتى الآن.</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="dashboard-card">
+            <p>لم ترسل أي رسائل حتى الآن.</p>
+            <a href="{% url 'core:contact' %}">تواصل معنا</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

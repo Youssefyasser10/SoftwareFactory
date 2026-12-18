@@ -1,0 +1,147 @@
+
+{% extends "base.html" %}
+
+{% block title %}الخدمات المجانية | SoftwareFactory{% endblock %}
+
+{% block content %}
+<style>
+.free-services-page {
+    direction: rtl;
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 25px;
+    color: #F8FAFC;
+}
+
+.free-services-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.free-services-header h1 {
+    color: #3B82F6;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.free-services-header p {
+    color: #94A3B8;
+    line-height: 1.8;
+}
+
+.free-service-card {
+    background: #192D49;
+    border: 1px solid #263B59;
+    border-radius: 16px;
+    padding: 30px;
+}
+
+.free-service-card label {
+    display: block;
+    margin: 20px 0 10px;
+    font-weight: bold;
+}
+
+.free-service-card select,
+.free-service-card textarea {
+    width: 100%;
+    padding: 14px;
+    border-radius: 9px;
+    border: 1px solid #334155;
+    background: #0D1423;
+    color: #F8FAFC;
+    font-family: inherit;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.free-service-card textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.free-service-card button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 15px;
+    border: none;
+    border-radius: 9px;
+    background: #2563EB;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+}
+
+.free-service-card button:hover {
+    background: #1D4ED8;
+}
+
+.free-service-note {
+    margin-top: 20px;
+    color: #94A3B8;
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+    .free-services-page {
+        margin: 20px auto;
+        padding: 15px;
+    }
+
+    .free-service-card {
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="free-services-page">
+
+    <div class="free-services-header">
+        <h1>الخدمات المجانية</h1>
+        <p>
+            اطلب خدمة تقنية مجانية من فريق SoftwareFactory،
+            وسنراجع طلبك ونتواصل معك بشأن إمكانية تنفيذه.
+        </p>
+    </div>
+
+    <div class="free-service-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="service_type">نوع الخدمة</label>
+
+            <select name="service_type" id="service_type" required>
+                <option value="">اختر الخدمة المطلوبة</option>
+
+                {% for value, label in services %}
+                    <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="description">تفاصيل الخدمة</label>
+
+            <textarea
+                name="description"
+                id="description"
+                placeholder="اشرح لنا الخدمة التي تحتاج إليها بالتفصيل..."
+                required
+            ></textarea>
+
+            <button type="submit">
+                إرسال طلب الخدمة المجانية
+            </button>
+        </form>
+
+        <div class="free-service-note">
+            الخدمة مجانية، وسيتم مراجعة الطلب أولاً قبل الموافقة على تنفيذه.
+        </div>
+
+    </div>
+</div>
+{% endblock %}
