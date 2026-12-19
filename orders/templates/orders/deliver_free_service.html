@@ -1,22 +1,64 @@
 
 {% extends "base.html" %}
 
-{% block title %}تسليم الخدمة | SoftwareFactory{% endblock %}
+{% block title %}تسليم الخدمة | MOMKEN BARAMEGY{% endblock %}
 
 {% block content %}
 
 <div class="delivery-page">
+
+    <div class="delivery-header">
+        <div>
+            <h1>📦 تسليم الخدمة</h1>
+            <p>إرسال الخدمة النهائية إلى العميل ومتابعة عملية التسليم.</p>
+        </div>
+
+        <span class="request-number">
+            طلب #{{ service_request.id }}
+        </span>
+    </div>
+
     <div class="delivery-card">
 
-        <h1>تسليم الخدمة للعميل</h1>
-        <p class="subtitle">طلب رقم #{{ service_request.id }}</p>
+        <div class="section-title">
+            <h2>معلومات الطلب</h2>
+            <span class="current-status">
+                {{ service_request.get_status_display }}
+            </span>
+        </div>
 
         <div class="request-info">
-            <p><strong>العميل:</strong> {{ service_request.customer.username }}</p>
-            <p><strong>نوع الخدمة:</strong> {{ service_request.get_service_type_display }}</p>
-            <p><strong>وصف الطلب:</strong></p>
-            <p>{{ service_request.description }}</p>
+
+            <div class="info-item">
+                <span>اسم العميل</span>
+                <strong>{{ service_request.customer.username }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>البريد الإلكتروني</span>
+                <strong>{{ service_request.customer.email|default:"غير متوفر" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>نوع الخدمة</span>
+                <strong>{{ service_request.get_service_type_display }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>تاريخ الطلب</span>
+                <strong>{{ service_request.created_at|date:"Y/m/d" }}</strong>
+            </div>
+
         </div>
+
+        <div class="description-box">
+            <h3>وصف الخدمة المطلوبة</h3>
+            <p>{{ service_request.description|linebreaksbr }}</p>
+        </div>
+
+        <hr>
+
+        <h2>بيانات التسليم</h2>
 
         <form method="POST"
               enctype="multipart/form-data"
@@ -24,7 +66,8 @@
 
             {% csrf_token %}
 
-            <label for="delivery_url">رابط الصفحة أو البرنامج</label>
+            <label for="delivery_url">رابط الخدمة أو البرنامج</label>
+
             <input
                 type="url"
                 id="delivery_url"
@@ -33,7 +76,8 @@
                 placeholder="https://example.com"
             >
 
-            <label for="delivery_file">ملف التسليم</label>
+            <label for="delivery_file">رفع ملف التسليم</label>
+
             <input
                 type="file"
                 id="delivery_file"
@@ -41,59 +85,131 @@
             >
 
             {% if service_request.delivery_file %}
-                <p>يوجد ملف تسليم مرفوع بالفعل.</p>
+                <div class="existing-file">
+                    <span>📁 يوجد ملف تسليم محفوظ بالفعل.</span>
+                    <a href="{{ service_request.delivery_file.url }}"
+                       target="_blank" rel="noopener">
+                        عرض الملف الحالي
+                    </a>
+                    <small>رفع ملف جديد سيستبدل الملف السابق إذا كانت دالة العرض تحفظ الملف الجديد.</small>
+                </div>
             {% endif %}
 
-            <label for="delivery_notes">ملاحظات للعميل</label>
+            <label for="delivery_notes">رسالة وتعليمات للعميل</label>
+
             <textarea
                 id="delivery_notes"
                 name="delivery_notes"
-                rows="5"
-                placeholder="اكتب تعليمات التشغيل أو أي ملاحظات..."
+                rows="6"
+                placeholder="اكتب للعميل طريقة استخدام الخدمة أو تعليمات التشغيل..."
             >{{ service_request.delivery_notes }}</textarea>
 
-            <button type="submit">حفظ وتسليم الخدمة</button>
+            <button type="submit">
+                حفظ وإرسال التسليم
+            </button>
 
         </form>
+
     </div>
+
 </div>
 
 <style>
+
 .delivery-page {
-    max-width: 850px;
-    margin: 45px auto;
+    max-width: 1000px;
+    margin: 35px auto;
     padding: 20px;
+    color: #F8FAFC;
+}
+
+.delivery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.delivery-header h1 {
+    color: #60A5FA;
+    margin-bottom: 8px;
+}
+
+.delivery-header p {
+    color: #94A3B8;
+}
+
+.request-number {
+    background: #192D49;
+    border: 1px solid #30435D;
+    padding: 12px 18px;
+    border-radius: 9px;
 }
 
 .delivery-card {
     background: #192D49;
     border: 1px solid #30435D;
     border-radius: 16px;
-    padding: 30px;
-    color: #F8FAFC;
+    padding: 28px;
 }
 
-.delivery-card h1 {
-    color: #60A5FA;
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
 
-.subtitle {
-    color: #94A3B8;
-    margin-bottom: 25px;
+.current-status {
+    background: #263F60;
+    color: #93C5FD;
+    padding: 7px 13px;
+    border-radius: 8px;
 }
 
 .request-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 22px 0;
+}
+
+.info-item {
     background: #0D1423;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 25px;
-    line-height: 1.9;
+    padding: 15px;
+    border-radius: 10px;
     overflow-wrap: anywhere;
+}
+
+.info-item span {
+    display: block;
+    color: #94A3B8;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.description-box {
+    background: #0D1423;
+    padding: 18px;
+    border-radius: 10px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.description-box h3 {
+    color: #60A5FA;
+}
+
+.delivery-card hr {
+    border: none;
+    border-top: 1px solid #30435D;
+    margin: 25px 0;
 }
 
 .delivery-card label {
     display: block;
-    margin: 18px 0 8px;
+    margin: 20px 0 9px;
 }
 
 .delivery-card input,
@@ -108,21 +224,64 @@
     font-family: inherit;
 }
 
+.delivery-card input:focus,
+.delivery-card textarea:focus {
+    outline: none;
+    border-color: #3B82F6;
+}
+
+.existing-file {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 12px;
+    background: #0D1423;
+    padding: 13px;
+    border-radius: 8px;
+}
+
+.existing-file a {
+    color: #60A5FA;
+}
+
+.existing-file small {
+    width: 100%;
+    color: #94A3B8;
+}
+
 .delivery-card button {
     width: 100%;
     margin-top: 25px;
-    padding: 14px;
+    padding: 15px;
     background: #2563EB;
     color: white;
     border: none;
     border-radius: 9px;
     cursor: pointer;
+    font-family: inherit;
     font-size: 16px;
 }
 
 .delivery-card button:hover {
     background: #1D4ED8;
 }
+
+@media(max-width: 650px) {
+    .delivery-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .request-info {
+        grid-template-columns: 1fr;
+    }
+
+    .delivery-card {
+        padding: 18px;
+    }
+}
+
 </style>
 
 {% endblock %}

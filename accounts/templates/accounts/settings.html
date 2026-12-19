@@ -1,0 +1,210 @@
+
+{% extends "base.html" %}
+
+{% block title %}إعدادات الحساب | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.settings-container {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 20px;
+    color: #F8FAFC;
+    direction: rtl;
+}
+
+.settings-card {
+    background: #192D49;
+    border: 1px solid #29415F;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 25px;
+}
+
+.settings-card h2 {
+    margin-bottom: 22px;
+}
+
+.profile-photo {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.profile-photo img {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #3B82F6;
+}
+
+.settings-form label {
+    display: block;
+    margin: 16px 0 8px;
+}
+
+.settings-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border-radius: 9px;
+    border: 1px solid #475569;
+    background: #0D1423;
+    color: white;
+}
+
+.settings-form button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: #2563EB;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.settings-form button:hover {
+    background: #3B82F6;
+}
+
+.account-role {
+    color: #60A5FA;
+    margin-top: 8px;
+}
+
+@media(max-width:600px) {
+    .settings-card {
+        padding: 18px;
+    }
+}
+body {
+    background: #0D1423 !important;
+}
+
+.payment-container {
+    background: #0D1423;
+}
+
+.payment-card {
+    background: #192D49;
+}
+</style>
+
+<div class="settings-container">
+
+    <h1>إعدادات الحساب</h1>
+    <p style="color:#94A3B8;">
+        تحكم في بياناتك الشخصية وأمان حسابك.
+    </p>
+
+    <div class="settings-card">
+
+        <h2>البيانات الشخصية</h2>
+
+        <div class="profile-photo">
+            {% if profile.profile_image %}
+                <img src="{{ profile.profile_image.url }}" alt="الصورة الشخصية">
+            {% else %}
+                <div style="
+                    width:125px;
+                    height:125px;
+                    border-radius:50%;
+                    background:#2563EB;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    margin:auto;
+                    font-size:45px;
+                ">
+                    {{ request.user.username|first|upper }}
+                </div>
+            {% endif %}
+
+            <p class="account-role">
+                {{ profile.get_role_display }}
+            </p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="settings-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_profile">
+
+            <label>اسم المستخدم</label>
+            <input type="text" value="{{ request.user.username }}" disabled>
+
+            <label>الاسم الأول</label>
+            <input
+                type="text"
+                name="first_name"
+                value="{{ request.user.first_name }}"
+            >
+
+            <label>اسم العائلة</label>
+            <input
+                type="text"
+                name="last_name"
+                value="{{ request.user.last_name }}"
+            >
+
+            <label>البريد الإلكتروني</label>
+            <input
+                type="email"
+                name="email"
+                value="{{ request.user.email }}"
+                required
+            >
+
+            <label>الصورة الشخصية</label>
+            <input
+                type="file"
+                name="profile_image"
+                accept="image/*"
+            >
+
+            <button type="submit">حفظ التغييرات</button>
+        </form>
+
+    </div>
+
+    <div class="settings-card">
+
+        <h2>تغيير كلمة المرور</h2>
+
+        <form method="POST" class="settings-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="change_password">
+
+            <label>كلمة المرور الحالية</label>
+            <input
+                type="password"
+                name="current_password"
+                required
+            >
+
+            <label>كلمة المرور الجديدة</label>
+            <input
+                type="password"
+                name="new_password"
+                minlength="8"
+                required
+            >
+
+            <label>تأكيد كلمة المرور الجديدة</label>
+            <input
+                type="password"
+                name="confirm_password"
+                minlength="8"
+                required
+            >
+
+            <button type="submit">تغيير كلمة المرور</button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

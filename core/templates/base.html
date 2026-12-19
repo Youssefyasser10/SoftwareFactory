@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -6,51 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}Software Factory | تصميم برامج الإدارة{% endblock %}</title>
+    <title>{% block title %}MOMKEN BARAMEGY | تصميم برامج الإدارة{% endblock %}</title>
 
-    <meta name="description" content="أنشئ برنامج الإدارة المناسب لنشاطك التجاري مع Software Factory.">
+    <meta name="description" content="أنشئ برنامج الإدارة المناسب لنشاطك التجاري مع MOMKEN BARAMEGY.">
     <meta name="robots" content="index, follow">
-
     <meta name="google-site-verification" content="YgcbKCthbDf3ptdnMLLR83nNiWO6o7pzPShnoyNnL6E">
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
+
 <body>
 
+    <!-- الشريط العلوي -->
     <header class="main-header">
         <nav class="navbar">
-            <a href="{% url 'core:home' %}" class="logo">Software Factory</a>
 
-            <div class="nav-links">
-                <a href="{% url 'core:home' %}">الرئيسية</a>
-                <a href="{% url 'configurator' %}">صمم برنامجك</a>
-                <a href="{% url 'free_services' %}">الخدمات المجانية 🎁</a>
-                
-
+            <div class="nav-auth">
                 {% if user.is_authenticated %}
-                    {% if user.profile.role == 'customer' %}
-                        <a href="{% url 'customer_orders' %}">
-                            طلباتي 📦
-                        </a>
-
-                        <a href="{% url 'customer_free_deliveries' %}">
-                            استلام خدماتي 🎁
-                        </a>
-                        <a href="{% url 'core:about' %}">من نحن</a>
-                        <a href="{% url 'core:contact' %}">تواصل معنا</a>
-                        <a href="{% url 'core:my_messages' %}">
-                            رسائلي وردود الإدارة 📩
-                        </a>
-                    {% endif %}
-                    {% if user.profile.role == 'manager' %}
-                        <a href="{% url 'manager_dashboard' %}">لوحة التحكم</a>
-                    {% elif user.profile.role == 'programmer' %}
-                        <a href="{% url 'programmer_dashboard' %}">لوحة التحكم</a>
-                    {% else %}
-                        <a href="{% url 'customer_dashboard' %}">حسابي</a>
-                    {% endif %}
-
                     <form method="POST" action="{% url 'logout' %}" class="nav-logout">
                         {% csrf_token %}
                         <button type="submit">تسجيل الخروج</button>
@@ -60,15 +32,71 @@
                     <a href="{% url 'register' %}" class="nav-register">إنشاء حساب</a>
                 {% endif %}
             </div>
+
         </nav>
     </header>
 
-    <main>
+    <!-- القائمة الجانبية -->
+    <aside class="sidebar">
+
+        <a href="{% url 'core:home' %}" class="sidebar-logo">
+            MOMKEN BARAMEGY
+        </a>
+
+        <nav class="sidebar-links">
+
+            <a href="{% url 'core:home' %}">🏠 الرئيسية</a>
+
+            <a href="{% url 'configurator' %}">⚙️ صمم برنامجك</a>
+
+            <a href="{% url 'free_services' %}">🎁 الخدمات المجانية</a>
+
+            <a href="{% url 'core:about' %}">ℹ️ من نحن</a>
+
+            <a href="{% url 'core:contact' %}">📩 تواصل معنا</a>
+
+            {% if user.is_authenticated %}
+
+    {% if user.profile.role == 'customer' %}
+
+        <a href="{% url 'customer_dashboard' %}">👤 حسابي</a>
+        <a href="{% url 'customer_orders' %}">📦 طلباتي</a>
+        <a href="{% url 'customer_free_deliveries' %}">🎁 استلام خدماتي</a>
+        <a href="{% url 'core:my_messages' %}">💬 رسائلي وردود الإدارة</a>
+        <a href="{% url 'account_settings' %}">⚙️ إعدادات الحساب</a>
+
+    {% elif user.profile.role == 'manager' %}
+
+        <a href="{% url 'manager_dashboard' %}">📊 الرئيسية</a>
+        <a href="{% url 'manager_orders' %}">📦 إدارة الطلبات</a>
+        <a href="{% url 'manager_messages' %}">✉️ رسائل العملاء</a>
+        <a href="{% url 'manager_free_services' %}">
+    🎁 إدارة الخدمات المجانية
+        </a>
+        <a href="{% url 'manager_payments' %}">
+            مراجعة المدفوعات
+        </a>
+        <a href="{% url 'account_settings' %}">⚙️ إعدادات الحساب</a>
+    {% elif user.profile.role == 'programmer' %}
+
+        <a href="{% url 'programmer_dashboard' %}">💻 لوحة التحكم</a>
+
+    {% endif %}
+
+{% endif %}
+
+
+        </nav>
+
+    </aside>
+
+    <!-- محتوى الصفحة -->
+    <main class="main-content">
         {% block content %}{% endblock %}
     </main>
 
     <footer class="main-footer">
-        <p>© {% now "Y" %} Software Factory - جميع الحقوق محفوظة</p>
+        <p>© {% now "Y" %} MOMKEN BARAMEGY - جميع الحقوق محفوظة</p>
     </footer>
 
     {% block extra_js %}{% endblock %}

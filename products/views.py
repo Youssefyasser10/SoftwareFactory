@@ -304,16 +304,25 @@ def payment_methods(request):
         "products/payment_methods.html",
         {"order": order}
     )
+from decimal import Decimal, ROUND_HALF_UP
+from orders.models import Order, Payment
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from orders.models import Order
 
 
 @login_required
 def select_payment(request):
+
     if request.method != "POST":
-        return redirect("payment_methods")
+        return redirect("configurator")
+
+    payment_method = request.POST.get("payment_method")
+
+    # Orange Cash فقط متاح حاليًا
+    if payment_method != "orange_cash":
+        messages.error(request, "طريقة الدفع المتاحة حاليًا هي Orange Cash فقط.")
+        return redirect("configurator")
 
     order_id = request.session.get("current_order_id")
 
@@ -321,26 +330,61 @@ def select_payment(request):
         messages.error(request, "لم يتم العثور على الطلب.")
         return redirect("configurator")
 
-    try:
-        order = Order.objects.get(
-            id=order_id,
-            customer=request.user
-        )
-    except Order.DoesNotExist:
-        messages.error(request, "الطلب غير موجود.")
-        return redirect("configurator")
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+        customer=request.user
+    )
 
-    payment_method = request.POST.get("payment_method")
+    exchange_rate = Decimal("54.30")
 
-    allowed_methods = ["vodafone_cash", "orange_cash"]
+    deposit_amount = (
+        order.total_price * Decimal("0.20")
+    ).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP
+    )
 
-    if payment_method not in allowed_methods:
-        messages.error(request, "طريقة الدفع غير صحيحة.")
-        return redirect("payment_methods")
+    deposit_amount_egp = (
+        deposit_amount * exchange_rate
+    ).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP
+    )
 
     order.payment_method = payment_method
-    order.save(update_fields=["payment_method"])
+    order.status = "awaiting_payment"
+    order.save(update_fields=["payment_method", "status"])
 
-    messages.success(request, "تم تسجيل طريقة الدفع بنجاح.")
+    payment, created = Payment.objects.get_or_create(
+        order=order,
+        payment_type="deposit",
+        status="pending",
+        defaults={
+            "amount": deposit_amount,
+            "exchange_rate": exchange_rate,
+            "amount_egp": deposit_amount_egp,
+            "payment_method": payment_method,
+        }
+    )
 
-    return redirect("payment_methods")
+    if not created and not payment.proof_image:
+        payment.amount = deposit_amount
+        payment.exchange_rate = exchange_rate
+        payment.amount_egp = deposit_amount_egp
+        payment.payment_method = payment_method
+
+        payment.save(update_fields=[
+            "amount",
+            "exchange_rate",
+            "amount_egp",
+            "payment_method"
+        ])
+
+    return render(request, "orders/payment_instructions.html", {
+        "order": order,
+        "payment": payment,
+        "payment_method": payment_method,
+        "wallet_number": "01286822485",
+    })
+

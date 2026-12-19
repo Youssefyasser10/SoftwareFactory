@@ -1,4 +1,4 @@
-
+from django.db.models import Q
 from django.shortcuts import render, redirect
 from django.shortcuts import render, redirect, get_object_or_404
 from django.core.mail import send_mail
@@ -157,7 +157,7 @@ def reply_to_message(request, message_id):
 
     if not reply:
         messages.error(request, "اكتب الرد أولاً.")
-        return redirect("manager_dashboard")
+        return redirect("manager_messages")
 
     contact_message.reply = reply
     contact_message.replied_at = timezone.now()
@@ -187,7 +187,7 @@ def reply_to_message(request, message_id):
             "تم حفظ الرد داخل الموقع، لكن تعذر إرسال البريد الإلكتروني."
         )
 
-    return redirect("manager_dashboard")
+    return redirect("manager_messages")
 @login_required
 def programmer_dashboard(request):
     if get_user_role(request.user) != 'programmer':
@@ -202,3 +202,161 @@ def customer_dashboard(request):
         return redirect(get_dashboard_url(request.user))
 
     return render(request, 'accounts/dashboard_customer.html')
+@login_required
+def manager_orders(request):
+    if get_user_role(request.user) != "manager":
+        return redirect(get_dashboard_url(request.user))
+
+    orders = Order.objects.select_related(
+        "customer"
+    ).order_by("-created_at")
+
+    search_query = request.GET.get("q", "").strip()
+    status_filter = request.GET.get("status", "").strip()
+
+    if search_query:
+        search_filter = Q(program__icontains=search_query) | Q(
+            customer__username__icontains=search_query
+        )
+
+        if search_query.isdigit():
+            search_filter |= Q(id=int(search_query))
+
+        orders = orders.filter(search_filter)
+
+    if status_filter in dict(Order.STATUS_CHOICES):
+        orders = orders.filter(status=status_filter)
+
+    context = {
+        "orders": orders,
+        "search_query": search_query,
+        "status_filter": status_filter,
+        "status_choices": Order.STATUS_CHOICES,
+        "total_orders": Order.objects.count(),
+    }
+
+    return render(request, "accounts/manager_orders.html", context)
+
+
+@login_required
+@require_POST
+def update_order_status(request, order_id):
+    if get_user_role(request.user) != "manager":
+        return redirect(get_dashboard_url(request.user))
+
+    order = get_object_or_404(Order, id=order_id)
+    new_status = request.POST.get("status", "")
+
+    if new_status not in dict(Order.STATUS_CHOICES):
+        messages.error(request, "حالة الطلب غير صحيحة.")
+        return redirect("manager_orders")
+
+    order.status = new_status
+    order.save(update_fields=["status"])
+
+    messages.success(request, f"تم تحديث حالة الطلب رقم #{order.id}.")
+
+    return redirect("manager_orders")
+
+
+@login_required
+def manager_messages(request):
+    if get_user_role(request.user) != "manager":
+        return redirect(get_dashboard_url(request.user))
+
+    contact_messages = ContactMessage.objects.all().order_by("-created_at")
+
+    unread_messages = contact_messages.filter(is_read=False).count()
+
+    return render(
+        request,
+        "accounts/manager_messages.html",
+        {
+            "contact_messages": contact_messages,
+            "unread_messages": unread_messages,
+            "total_messages": contact_messages.count(),
+        }
+    )
+
+@login_required
+def account_settings(request):
+
+    profile, created = Profile.objects.get_or_create(
+        user=request.user,
+        defaults={"role": "customer"}
+    )
+
+    if request.method == "POST":
+
+        action = request.POST.get("action")
+
+        if action == "update_profile":
+
+            first_name = request.POST.get("first_name", "").strip()
+            last_name = request.POST.get("last_name", "").strip()
+            email = request.POST.get("email", "").strip()
+            profile_image = request.FILES.get("profile_image")
+
+            if email and User.objects.filter(
+                email=email
+            ).exclude(id=request.user.id).exists():
+
+                messages.error(request, "هذا البريد الإلكتروني مستخدم بالفعل.")
+
+            else:
+                request.user.first_name = first_name
+                request.user.last_name = last_name
+                request.user.email = email
+
+                request.user.save()
+
+                if profile_image:
+                    if profile_image.size > 5 * 1024 * 1024:
+                        messages.error(
+                            request,
+                            "حجم الصورة يجب ألا يتجاوز 5 ميجابايت."
+                        )
+                        return redirect("account_settings")
+
+                    profile.profile_image = profile_image
+                    profile.save(update_fields=["profile_image"])
+
+                messages.success(request, "تم تحديث بيانات حسابك بنجاح.")
+
+                return redirect("account_settings")
+
+        elif action == "change_password":
+
+            current_password = request.POST.get("current_password", "")
+            new_password = request.POST.get("new_password", "")
+            confirm_password = request.POST.get("confirm_password", "")
+
+            if not request.user.check_password(current_password):
+                messages.error(request, "كلمة المرور الحالية غير صحيحة.")
+
+            elif len(new_password) < 8:
+                messages.error(
+                    request,
+                    "كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف."
+                )
+
+            elif new_password != confirm_password:
+                messages.error(request, "كلمتا المرور غير متطابقتين.")
+
+            else:
+                request.user.set_password(new_password)
+                request.user.save()
+
+                from django.contrib.auth import update_session_auth_hash
+                update_session_auth_hash(request, request.user)
+
+                messages.success(request, "تم تغيير كلمة المرور بنجاح.")
+                return redirect("account_settings")
+
+    return render(
+        request,
+        "accounts/settings.html",
+        {
+            "profile": profile,
+        }
+    )

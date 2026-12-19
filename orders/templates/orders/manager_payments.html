@@ -1,0 +1,232 @@
+
+{% extends "base.html" %}
+
+{% block title %}مراجعة المدفوعات | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.payments-container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #f8fafc;
+}
+
+.payments-container h1 {
+    margin-bottom: 25px;
+}
+
+.payment-card {
+    background: #182438;
+    border: 1px solid #26364e;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.payment-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.payment-details p {
+    color: #94a3b8;
+    margin: 5px 0;
+}
+
+.payment-details strong {
+    color: #f8fafc;
+}
+
+.payment-image {
+    margin-top: 20px;
+}
+
+.payment-image img {
+    max-width: 100%;
+    width: 300px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+}
+
+.payment-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.payment-actions button {
+    border: 0;
+    padding: 11px 22px;
+    border-radius: 8px;
+    color: white;
+    font-family: Cairo, sans-serif;
+    cursor: pointer;
+}
+
+.verify-btn {
+    background: #16a34a;
+}
+
+.reject-btn {
+    background: #dc2626;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: #334155;
+}
+
+.empty {
+    background: #182438;
+    padding: 30px;
+    border-radius: 12px;
+    color: #94a3b8;
+    text-align: center;
+}
+.payment-actions textarea {
+    display: block;
+    width: 100%;
+    min-height: 75px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #0D1423;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    font-family: Cairo, sans-serif;
+    resize: vertical;
+}
+
+.payment-actions form {
+    flex: 1;
+    min-width: 200px;
+}
+</style>
+
+<div class="payments-container">
+
+    <h1>مراجعة المدفوعات</h1>
+
+    {% for payment in payments %}
+
+        <div class="payment-card">
+
+            <div class="payment-details">
+
+                <div>
+                    <p>رقم الدفعة</p>
+                    <strong>#{{ payment.id }}</strong>
+                </div>
+
+                <div>
+                    <p>رقم الطلب</p>
+                    <strong>#{{ payment.order.id }}</strong>
+                </div>
+
+                <div>
+                    <p>العميل</p>
+                    <strong>
+                        {{ payment.order.customer.username }}
+                    </strong>
+                </div>
+
+                <div>
+                    <p>نوع الدفعة</p>
+                    <strong>
+                        {% if payment.payment_type == "deposit" %}
+                            العربون الأول — 20%
+                        {% elif payment.payment_type == "final" %}
+                            الدفعة النهائية — 80%
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div>
+                    <p>المبلغ</p>
+                    <strong>{{ payment.amount }} دولار</strong>
+                </div>
+
+                <div>
+                    <p>طريقة الدفع</p>
+                    <strong>{{ payment.get_payment_method_display }}</strong>
+                </div>
+
+                <div>
+                    <p>رقم العملية</p>
+                    <strong>{{ payment.transaction_reference|default:"غير متوفر" }}</strong>
+                </div>
+
+                <div>
+                    <p>الحالة</p>
+                    <span class="status">
+                        {{ payment.get_status_display }}
+                    </span>
+                </div>
+
+            </div>
+
+            {% if payment.proof_image %}
+                <div class="payment-image">
+                    <p>إيصال التحويل:</p>
+                    <a href="{{ payment.proof_image.url }}" target="_blank">
+                        <img src="{{ payment.proof_image.url }}"
+                             alt="إيصال التحويل">
+                    </a>
+                </div>
+            {% endif %}
+
+            {% if payment.status == "pending" and payment.proof_image %}
+
+                <div class="payment-actions">
+
+                    <!-- تأكيد الدفع -->
+                    <form method="POST"
+                        action="{% url 'review_payment' payment.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="verify">
+
+                        <button class="verify-btn" type="submit">
+                            تأكيد استلام الدفع
+                        </button>
+                    </form>
+
+                    <!-- رفض الدفع مع توضيح السبب -->
+                    <form method="POST"
+                        action="{% url 'review_payment' payment.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+
+                        <textarea
+                            name="admin_notes"
+                            placeholder="اكتب سبب رفض التحويل..."
+                            required
+                            rows="3"></textarea>
+
+                        <button class="reject-btn" type="submit">
+                            رفض الدفع
+                        </button>
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            لا توجد مدفوعات مسجلة حتى الآن.
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

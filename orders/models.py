@@ -1,6 +1,5 @@
-
+from decimal import Decimal, ROUND_HALF_UP
 from django.db import models
-
 
 class Order(models.Model):
 
@@ -28,15 +27,19 @@ class Order(models.Model):
     build_type = models.CharField(max_length=50)
     platform = models.CharField(max_length=50)
     language = models.CharField(max_length=50)
+
     modules = models.JSONField(default=list, blank=True)
+
     primary_color = models.CharField(
-    max_length=7,
-    default="#2563EB"
+        max_length=7,
+        default="#2563EB"
     )
+
     secondary_color = models.CharField(
         max_length=7,
         default="#0D9488"
     )
+
     features = models.JSONField(default=list)
 
     total_price = models.DecimalField(
@@ -59,16 +62,123 @@ class Order(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+    demo_file = models.FileField(
+    upload_to="orders/demos/",
+    blank=True,
+    null=True
+)
 
+    demo_url = models.URLField(blank=True)
+
+    demo_notes = models.TextField(blank=True)
     def __str__(self):
         return f"Order #{self.id} - {self.program}"
+
+
+
+class Payment(models.Model):
+
+    PAYMENT_TYPE_CHOICES = [
+        ("deposit", "عربون"),
+        ("final", "دفعة نهائية"),
+    ]
+
+    PAYMENT_METHOD_CHOICES = [
+        ("vodafone_cash", "Vodafone Cash"),
+        ("orange_cash", "Orange Cash"),
+    ]
+
+    STATUS_CHOICES = [
+        ("pending", "بانتظار المراجعة"),
+        ("verified", "تم تأكيد الدفع"),
+        ("rejected", "تم رفض الدفع"),
+    ]
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="payments"
+    )
+
+    payment_type = models.CharField(
+        max_length=20,
+        choices=PAYMENT_TYPE_CHOICES
+    )
+
+    # المبلغ الأصلي بالدولار
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    # سعر الدولار وقت إنشاء الدفعة
+    exchange_rate = models.DecimalField(
+        max_digits=10,
+        decimal_places=4,
+        default=Decimal("54.30")
+    )
+
+    # المبلغ المطلوب دفعه بالجنيه
+    amount_egp = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00")
+    )
+
+    payment_method = models.CharField(
+        max_length=30,
+        choices=PAYMENT_METHOD_CHOICES
+    )
+
+    transaction_reference = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    proof_image = models.ImageField(
+        upload_to="payments/proofs/",
+        blank=True,
+        null=True
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="pending"
+    )
+
+    admin_notes = models.TextField(blank=True)
+
+    verified_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.amount_egp == Decimal("0.00"):
+            self.amount_egp = (
+                self.amount * self.exchange_rate
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Payment #{self.id} - Order #{self.order_id}"
+
+
+
 class FreeServiceRequest(models.Model):
 
     SERVICE_CHOICES = [
-        ("landing_page", "صفحة تعريفية"),
-        ("registration_form", "نموذج تسجيل أو طلب"),
-        ("simple_system", "برنامج إداري بسيط"),
-        ("consultation", "استشارة تقنية"),
+        ("landing_page", "صفحة هبوط"),
+        ("registration_form", "نموذج تسجيل"),
+        ("simple_system", "نظام بسيط"),
+        ("consultation", "استشارة"),
     ]
 
     STATUS_CHOICES = [
@@ -91,7 +201,7 @@ class FreeServiceRequest(models.Model):
     )
 
     description = models.TextField()
-        # بيانات تسليم الخدمة للعميل
+
     delivery_url = models.URLField(
         max_length=500,
         blank=True
@@ -103,9 +213,8 @@ class FreeServiceRequest(models.Model):
         null=True
     )
 
-    delivery_notes = models.TextField(
-        blank=True
-    )
+    delivery_notes = models.TextField(blank=True)
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -115,4 +224,4 @@ class FreeServiceRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Free Request #{self.id}"
+        return f"Free Request #{self.id} - {self.service_type}"

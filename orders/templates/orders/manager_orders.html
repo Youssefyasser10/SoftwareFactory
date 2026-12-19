@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block title %}إدارة الطلبات | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<div class="container" dir="rtl">
+
+    <h1>إدارة الطلبات</h1>
+    <p>متابعة طلبات العملاء وإدارة مراحل التنفيذ.</p>
+
+    {% for order in orders %}
+
+    <div class="order-card">
+
+        <h3>طلب رقم #{{ order.id }}</h3>
+
+        <p><strong>العميل:</strong> {{ order.customer.username }}</p>
+        <p><strong>البرنامج:</strong> {{ order.program }}</p>
+        <p><strong>السعر:</strong> ${{ order.total_price }}</p>
+        <p><strong>الحالة:</strong> {{ order.get_status_display }}</p>
+
+        <hr>
+
+        <h4>تحديث حالة الطلب</h4>
+
+        <form method="POST"
+              action="{% url 'update_order_status' order.id %}">
+            {% csrf_token %}
+
+            <select name="status">
+                <option value="in_progress">جاري التنفيذ</option>
+                <option value="completed">مكتمل</option>
+            </select>
+
+            <button type="submit">تحديث الحالة</button>
+        </form>
+
+        <hr>
+
+        <h4>الملف التجريبي</h4>
+
+        <form method="POST"
+              action="{% url 'upload_order_demo' order.id %}"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <label>رفع ملف تجريبي</label>
+            <input type="file" name="demo_file">
+
+            <label>رابط تجريبي</label>
+            <input type="url"
+                   name="demo_url"
+                   value="{{ order.demo_url }}">
+
+            <label>ملاحظات للعميل</label>
+            <textarea name="demo_notes">{{ order.demo_notes }}</textarea>
+
+            <button type="submit">حفظ الملف التجريبي</button>
+
+        </form>
+
+        {% if order.demo_file %}
+            <p>
+                <a href="{{ order.demo_file.url }}" target="_blank">
+                    عرض الملف التجريبي
+                </a>
+            </p>
+        {% endif %}
+
+        {% if order.demo_url %}
+            <p>
+                <a href="{{ order.demo_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    فتح الرابط التجريبي
+                </a>
+            </p>
+        {% endif %}
+
+        <hr>
+
+        <h4>الدفعة النهائية 80%</h4>
+
+        {% with final_payments=order.payments.all %}
+
+            {% for payment in final_payments %}
+
+                {% if payment.payment_type == "final" %}
+
+                    <div class="final-payment-status">
+
+                        <strong>تم إرسال طلب الدفعة النهائية بنجاح ✓</strong>
+
+                        <p>المبلغ: ${{ payment.amount }}</p>
+
+                        {% if payment.status == "pending" %}
+                            {% if payment.proof_image %}
+                                <span>إثبات الدفع قيد المراجعة.</span>
+                            {% else %}
+                                <span>بانتظار دفع العميل.</span>
+                            {% endif %}
+
+                        {% elif payment.status == "verified" %}
+                            <span>تم تأكيد استلام الدفعة بنجاح.</span>
+
+                        {% elif payment.status == "rejected" %}
+                            <span>تم رفض إثبات الدفع.</span>
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+            {% if not final_payments %}
+                <p class="waiting-status">
+                    لا توجد دفعة نهائية مسجلة حتى الآن.
+                </p>
+            {% endif %}
+
+        {% endwith %}
+
+        {% if order.status == "completed" %}
+            <form method="POST"
+                  action="{% url 'request_final_payment' order.id %}">
+                {% csrf_token %}
+                <button type="submit">
+                    طلب الدفعة النهائية 80%
+                </button>
+            </form>
+        {% else %}
+            <p class="waiting-status">
+                يجب إنهاء تنفيذ البرنامج أولًا.
+            </p>
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+        <p>لا توجد طلبات حتى الآن.</p>
+
+    {% endfor %}
+
+</div>
+
+<style>
+
+.order-card {
+    background: #192D49;
+    color: #F8FAFC;
+    padding: 22px;
+    margin: 20px 0;
+    border-radius: 14px;
+    border: 1px solid #304766;
+}
+
+.order-card label {
+    display: block;
+    margin: 12px 0 6px;
+}
+
+.order-card input,
+.order-card select,
+.order-card textarea {
+    width: 100%;
+    padding: 11px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border: 1px solid #3B82F6;
+    background: #0D1423;
+    color: white;
+    box-sizing: border-box;
+}
+
+.order-card button {
+    background: #2563EB;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.order-card button:hover {
+    background: #3B82F6;
+}
+
+.final-payment-status {
+    margin-top: 15px;
+    padding: 15px;
+    background: #123D32;
+    border: 1px solid #16A34A;
+    border-radius: 10px;
+    color: #DCFCE7;
+}
+
+.final-payment-status p {
+    margin: 8px 0;
+}
+
+.waiting-status {
+    color: #FBBF24;
+    background: #332B16;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+</style>
+
+{% endblock %}

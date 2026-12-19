@@ -15,4 +15,26 @@ urlpatterns = [
     views.reply_to_message,
     name="reply_to_message"
 ),
+path(
+    "dashboard/manager/orders/",
+    views.manager_orders,
+    name="manager_orders"
+),
+
+path(
+    "dashboard/manager/orders/<int:order_id>/update/",
+    views.update_order_status,
+    name="update_order_status"
+),
+
+path(
+    "dashboard/manager/messages/",
+    views.manager_messages,
+    name="manager_messages"
+),
+path(
+    "settings/",
+    views.account_settings,
+    name="account_settings"
+),
 ]

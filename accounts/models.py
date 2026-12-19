@@ -23,6 +23,11 @@ class Profile(models.Model):
         default='customer'
     )
 
+    profile_image = models.ImageField(
+        upload_to='profiles/',
+        blank=True,
+        null=True
+    )
+
     def __str__(self):
         return f"{self.user.username} - {self.get_role_display()}"
-

@@ -1,29 +1,195 @@
 {% extends "base.html" %}
 
-{% block title %}طلباتي | SoftwareFactory{% endblock %}
+{% block title %}طلباتي | MOMKEN BARAMEGY{% endblock %}
 
 {% block content %}
 
-<div class="dashboard-page">
+<div class="dashboard-page" dir="rtl">
+
     <h1>طلباتي 📦</h1>
-    <p>تابع جميع طلبات البرامج الخاصة بك.</p>
+    <p>تابع طلبات البرامج والمدفوعات الخاصة بك.</p>
 
     {% for order in orders %}
+
         <div class="dashboard-card">
+
             <h3>طلب رقم #{{ order.id }}</h3>
 
             <p>البرنامج: {{ order.program }}</p>
             <p>السعر: {{ order.total_price }} دولار</p>
             <p>تاريخ الطلب: {{ order.created_at|date:"Y-m-d" }}</p>
-            <p>الحالة: {{ order.get_status_display }}</p>
+            <p>حالة الطلب: {{ order.get_status_display }}</p>
+
+            <hr>
+
+            {% if order.demo_file or order.demo_url or order.demo_notes %}
+
+                <div class="demo-section">
+
+                    <h3>🧪 النسخة التجريبية</h3>
+
+                    <p>
+                        أصبح بإمكانك الاطلاع على النسخة التجريبية من برنامجك.
+                    </p>
+
+                    {% if order.demo_file %}
+                        <a href="{{ order.demo_file.url }}"
+                           class="demo-btn"
+                           target="_blank">
+                            تحميل الملف التجريبي
+                        </a>
+                    {% endif %}
+
+                    {% if order.demo_url %}
+                        <a href="{{ order.demo_url }}"
+                           class="demo-btn"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            فتح النسخة التجريبية
+                        </a>
+                    {% endif %}
+
+                    {% if order.demo_notes %}
+                        <div class="demo-notes">
+                            <strong>ملاحظات المدير:</strong>
+                            <p>{{ order.demo_notes|linebreaksbr }}</p>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% else %}
+
+                <p>لم يتم رفع النسخة التجريبية حتى الآن.</p>
+
+            {% endif %}
+
+            <hr>
+
+            <h4>المدفوعات</h4>
+
+{% for payment in order.payments.all %}
+
+    <div class="payment-card">
+
+        {% if payment.payment_type == "deposit" %}
+            <h4>💰 العربون الأول — 20%</h4>
+        {% elif payment.payment_type == "final" %}
+            <h4>💰 الدفعة النهائية — 80%</h4>
+
+            <p>
+                اكتمل تنفيذ برنامجك، ويمكنك الآن استكمال الدفع.
+            </p>
+
+            <a href="{% url 'retry_payment' payment.id %}"
+            class="demo-btn">
+                عرض تعليمات دفع الدفعة النهائية
+            </a>
+        {% endif %}
+
+        <p>المبلغ المطلوب: {{ payment.amount }} دولار</p>
+        <p>الحالة: {{ payment.get_status_display }}</p>
+
+        {% if payment.status == "rejected" %}
+
+            <div class="payment-rejection">
+                <strong>سبب الرفض:</strong>
+                <p>{{ payment.admin_notes|default:"لم يتم توضيح السبب." }}</p>
+            </div>
+
+            <a href="{% url 'retry_payment' payment.id %}"
+               class="retry-payment-btn">
+                إعادة إرسال إثبات الدفع
+            </a>
+
+            {% elif payment.status == "pending" %}
+
+                {% if payment.proof_image %}
+
+                    <p>إثبات الدفع قيد المراجعة.</p>
+
+                {% else %}
+
+                    {% if payment.payment_type == "final" %}
+                        <p>تم الانتهاء من تنفيذ برنامجك. يرجى مراجعة تعليمات دفع الدفعة النهائية.</p>
+
+                        <a href="{% url 'retry_payment' payment.id %}"
+                        class="retry-payment-btn">
+                            عرض تعليمات دفع الدفعة النهائية (80%)
+                        </a>
+                    {% else %}
+                        <a href="{% url 'retry_payment' payment.id %}"
+                        class="retry-payment-btn">
+                            دفع العربون (20%) ورفع الإيصال
+                        </a>
+                    {% endif %}
+
+                {% endif %}
+
+        {% elif payment.status == "verified" %}
+
+            <p>تم تأكيد استلام الدفعة بنجاح ✓</p>
+
+        {% endif %}
+
+    </div>
+
+{% empty %}
+
+    <p>لم يتم تسجيل أي دفعات لهذا الطلب حتى الآن.</p>
+
+{% endfor %}
         </div>
+
     {% empty %}
+
         <div class="dashboard-card">
             <h3>لا توجد طلبات حتى الآن</h3>
             <p>يمكنك البدء بإنشاء برنامجك الأول.</p>
             <a href="{% url 'configurator' %}">إنشاء طلب جديد</a>
         </div>
+
     {% endfor %}
+
 </div>
+
+<style>
+.demo-section {
+    background: #0D1423;
+    border: 1px solid #2563EB;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.demo-section h3 {
+    color: #60A5FA;
+}
+
+.demo-btn {
+    display: inline-block;
+    background: #2563EB;
+    color: white;
+    padding: 10px 16px;
+    margin: 8px 5px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.demo-btn:hover {
+    background: #3B82F6;
+}
+
+.demo-notes {
+    background: #192D49;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.demo-notes p {
+    color: #F8FAFC;
+}
+</style>
 
 {% endblock %}

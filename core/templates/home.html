@@ -1,20 +1,57 @@
 
 {% extends "base.html" %}
 
-{% block title %}الرئيسية | Software Factory{% endblock %}
+{% block title %}الرئيسية | MOMKEN BARAMEGY{% endblock %}
 
 {% block content %}
-<div class="hero">
-    <h1>حوّل فكرتك إلى برنامج احترافي</h1>
 
-    <p>
-        صمّم برنامج الإدارة المناسب لنشاطك التجاري،
-        واختر الخصائص التي تحتاجها بسهولة.
-    </p>
+<section class="home-hero">
 
-    <a href="{% url 'configurator' %}" class="hero-btn">
-        ابدأ تصميم برنامجك الآن
-        <span>←</span>
-    </a>
-</div>
+    <div class="hero-content">
+
+        <span class="hero-label">
+            MOMKEN BARAMEGY
+        </span>
+
+        <h1>
+            حوّل فكرتك إلى
+            <span>برنامج احترافي</span>
+        </h1>
+
+        <p>
+            صمّم برنامج الإدارة المناسب لنشاطك التجاري،
+            واختر الخصائص التي تحتاجها بسهولة،
+            واحصل على حل برمجي يناسب احتياجاتك.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{% url 'configurator' %}" class="hero-btn">
+                ابدأ تصميم برنامجك الآن
+                <span>←</span>
+            </a>
+        </div>
+
+        <div class="hero-bottom">
+            <span>حلول برمجية مرنة</span>
+            <span class="hero-dot"></span>
+            <span>تصميم حسب احتياجاتك</span>
+            <span class="hero-dot"></span>
+            <span>إدارة أسهل لأعمالك</span>
+        </div>
+
+    </div>
+
+    <div class="hero-decoration">
+        <div class="decoration-circle circle-one"></div>
+        <div class="decoration-circle circle-two"></div>
+        <div class="decoration-card">
+            <span class="decoration-icon">⌘</span>
+            <strong>MOMKEN BARAMEGY</strong>
+            <small>Build your own solution</small>
+        </div>
+    </div>
+
+</section>
+
 {% endblock %}
+

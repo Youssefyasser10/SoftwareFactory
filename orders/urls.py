@@ -36,4 +36,54 @@ urlpatterns = [
     name="customer_free_deliveries"
 ),
     path("my-orders/", views.customer_orders, name="customer_orders"),
+    path(
+    "manager/free-services/",
+    views.manager_free_services,
+    name="manager_free_services"
+),
+    path(
+    "payment/<int:payment_id>/submit-proof/",
+    views.submit_payment_proof,
+    name="submit_payment_proof"
+),
+        path(
+        "manager/payments/",
+        views.manager_payments,
+        name="manager_payments"
+    ),
+
+    path(
+        "manager/payments/<int:payment_id>/review/",
+        views.review_payment,
+        name="review_payment"
+    ),
+
+    path(
+        "payment/<int:payment_id>/retry/",
+        views.retry_payment,
+        name="retry_payment"
+    ),
+
+    path(
+        "manager/orders/",
+        views.manager_orders,
+        name="manager_orders"
+    ),
+
+    path(
+        "manager/orders/<int:order_id>/update-status/",
+        views.update_order_status,
+        name="update_order_status"
+    ),
+
+    path(
+        "manager/orders/<int:order_id>/request-final-payment/",
+        views.request_final_payment,
+        name="request_final_payment"
+    ),
+    path(
+    "manager/orders/<int:order_id>/upload-demo/",
+    views.upload_order_demo,
+    name="upload_order_demo"
+),
 ]

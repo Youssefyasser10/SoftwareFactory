@@ -1,496 +1,357 @@
+
 {% extends "base.html" %}
 
 {% block title %}لوحة تحكم المدير | SoftwareFactory{% endblock %}
 
 {% block content %}
-<div class="dashboard-page">
 
-    <div class="dashboard-header">
-        <h1>لوحة تحكم المدير</h1>
-        <p>مرحباً بك في مركز إدارة SoftwareFactory</p>
+<div class="manager-dashboard">
+
+    <div class="manager-welcome">
+        <div>
+            <span class="welcome-label">MOMKEN BARAMEGY</span>
+            <h1>لوحة تحكم المدير</h1>
+            <p>مرحباً بك، إليك ملخص أداء المنصة اليوم.</p>
+        </div>
+        <div class="welcome-icon">⚙️</div>
     </div>
 
-    <div class="dashboard-grid">
+    <!-- الإحصائيات -->
+    <div class="stats-grid">
 
-        <div class="dashboard-card">
-            <h3>إدارة العملاء</h3>
-            <p>عرض وإدارة حسابات العملاء.</p>
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div>
+                <p>إجمالي العملاء</p>
+                <h2>{{ total_customers }}</h2>
+            </div>
         </div>
 
-        <div class="dashboard-card">
-            <h3>إجمالي الزوار</h3>
-            <p>{{ total_visitors }}</p>
+        <div class="stat-card">
+            <div class="stat-icon">🌐</div>
+            <div>
+                <p>إجمالي الزوار</p>
+                <h2>{{ total_visitors }}</h2>
+            </div>
         </div>
 
-        <div class="dashboard-card">
-            <h3>زوار اليوم</h3>
-            <p>{{ today_visitors }}</p>
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div>
+                <p>زوار اليوم</p>
+                <h2>{{ today_visitors }}</h2>
+            </div>
         </div>
 
-        <div class="dashboard-card">
-            <h3>زوار آخر 7 أيام</h3>
-            <p>{{ weekly_visitors }}</p>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div>
+                <p>زوار آخر 7 أيام</p>
+                <h2>{{ weekly_visitors }}</h2>
+            </div>
         </div>
 
-        <div class="dashboard-card">
-            <h3>إجمالي العملاء</h3>
-            <p>{{ total_customers }}</p>
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div>
+                <p>إجمالي الطلبات</p>
+                <h2>{{ orders|length }}</h2>
+            </div>
         </div>
 
-        <div class="dashboard-card">
-            <h3>إدارة المبرمجين</h3>
-            <p>إدارة فريق العمل وتوزيع المشاريع.</p>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>إدارة الطلبات</h3>
-            <p>متابعة طلبات البرامج الجديدة.</p>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>إدارة المشاريع</h3>
-            <p>متابعة تنفيذ المشاريع وحالتها.</p>
+        <div class="stat-card">
+            <div class="stat-icon">✉️</div>
+            <div>
+                <p>رسائل غير مقروءة</p>
+                <h2>{{ unread_messages }}</h2>
+            </div>
         </div>
 
     </div>
 
-    <section class="orders-section">
-        <h2>طلبات العملاء</h2>
-        <p>جميع الطلبات المسجلة على المنصة.</p>
+    <!-- آخر الطلبات -->
+    <section class="dashboard-panel">
+
+        <div class="panel-header">
+            <div>
+                <h2>أحدث الطلبات</h2>
+                <p>آخر الطلبات المسجلة على المنصة.</p>
+            </div>
+            <span class="panel-icon">📦</span>
+        </div>
 
         {% if orders %}
-        <div class="orders-table-wrapper">
-            <table class="orders-table">
+        <div class="recent-orders">
+
+            <table>
                 <thead>
                     <tr>
                         <th>رقم الطلب</th>
                         <th>العميل</th>
                         <th>البرنامج</th>
-                        <th>الإضافات المطلوبة</th>
-                        <th>لغة البرنامج</th>
-                        <th>اللون الأساسي</th>
-                        <th>اللون الثانوي</th>
-                        <th>المنصة</th>
                         <th>السعر</th>
-                        <th>مدة التنفيذ</th>
                         <th>الحالة</th>
-                        <th>تاريخ الطلب</th>
+                        <th>التاريخ</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     {% for order in orders %}
+                    {% if forloop.counter <= 5 %}
                     <tr>
                         <td>#{{ order.id }}</td>
                         <td>{{ order.customer.username }}</td>
                         <td>{{ order.program }}</td>
-                        <td>
-                            {% if order.features %}
-                                {% for feature in order.features %}
-                                    {% if feature == "reports" %}
-                                        <span>تقارير وإحصائيات</span>
-                                    {% elif feature == "notifications" %}
-                                        <span>الإشعارات والتنبيهات</span>
-                                    {% elif feature == "users" %}
-                                        <span>إدارة المستخدمين والصلاحيات</span>
-                                    {% elif feature == "backup" %}
-                                        <span>النسخ الاحتياطي</span>
-                                    {% elif feature == "ai" %}
-                                        <span>مساعد الذكاء الاصطناعي</span>
-                                    {% elif feature == "payments" %}
-                                        <span>المدفوعات والفواتير</span>
-                                    {% endif %}
-                                    {% if not forloop.last %}، {% endif %}
-                                {% endfor %}
-                            {% else %}
-                                لا توجد إضافات
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if order.language == "ar" %}
-                                العربية
-                            {% elif order.language == "en" %}
-                                الإنجليزية
-                            {% elif order.language == "both" %}
-                                العربية والإنجليزية
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class="order-color">
-                                <span class="color-preview"
-                                    style="background-color: {{ order.primary_color }};"></span>
-                                <span>{{ order.primary_color }}</span>
-                            </div>
-                        </td>
-
-                        <td>
-                            <div class="order-color">
-                                <span class="color-preview"
-                                    style="background-color: {{ order.secondary_color }};"></span>
-                                <span>{{ order.secondary_color }}</span>
-                            </div>
-                        </td>
-                            <td>{{ order.platform }}</td>
-                            <td>{{ order.total_price }}</td>
-                            <td>{{ order.estimated_days }} أيام</td>
-                            <td>{{ order.get_status_display }}</td>
-                            <td>{{ order.created_at|date:"Y-m-d" }}</td>
+                        <td>{{ order.total_price }}</td>
+                        <td>{{ order.get_status_display }}</td>
+                        <td>{{ order.created_at|date:"Y-m-d" }}</td>
                     </tr>
+                    {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
-        </div>
 
+        </div>
         {% else %}
-            <div class="empty-orders">
-                <p>لا توجد طلبات حتى الآن.</p>
+            <div class="empty-state">
+                لا توجد طلبات حتى الآن.
             </div>
         {% endif %}
-        </section>
 
-<!-- طلبات الخدمات المجانية -->
-<section class="orders-section free-services-section">
+    </section>
 
-    <h2>طلبات الخدمات المجانية 🎁</h2>
-    <p>طلبات العملاء للحصول على الخدمات المجانية ومتابعة حالتها.</p>
+    <!-- ملخص النشاط -->
+    <div class="activity-grid">
 
-    {% if free_requests %}
-    <div class="orders-table-wrapper">
+        <div class="activity-card">
+            <span>🎁</span>
+            <div>
+                <h3>طلبات الخدمات المجانية</h3>
+                <p>{{ free_requests|length }} طلب مسجل</p>
+            </div>
+        </div>
 
-        <table class="orders-table">
-            <thead>
-                <tr>
-                    <th>رقم الطلب</th>
-                    <th>العميل</th>
-                    <th>نوع الخدمة</th>
-                    <th>تفاصيل الطلب</th>
-                    <th>الحالة</th>
-                    <th>تاريخ الإرسال</th>
-                    <th>التسليم</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for item in free_requests %}
-                <tr>
-                    <td>#{{ item.id }}</td>
-
-                    <td>{{ item.customer.username }}</td>
-
-                    <td>{{ item.get_service_type_display }}</td>
-
-                    <td class="free-description">
-                        {{ item.description }}
-                    </td>
-
-                    <td>
-                        <form method="POST"
-                            action="{% url 'update_free_service_status' item.id %}"
-                            class="status-form">
-
-                            {% csrf_token %}
-
-                            <select name="status" class="status-select">
-                                {% for value, label in free_status_choices %}
-                                    <option value="{{ value }}"
-                                        {% if item.status == value %}selected{% endif %}>
-                                        {{ label }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-
-                            <button type="submit" class="status-save">
-                                حفظ
-                            </button>
-
-                        </form>
-                    </td>
-
-                    <td>{{ item.created_at|date:"Y-m-d" }}</td>
-                    <td>
-                        <a href="{% url 'deliver_free_service_page' item.id %}"
-                        class="deliver-button">
-                            تسليم الخدمة
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="activity-card">
+            <span>✉️</span>
+            <div>
+                <h3>رسائل العملاء</h3>
+                <p>{{ unread_messages }} رسالة تحتاج للمراجعة</p>
+            </div>
+        </div>
 
     </div>
 
-    {% else %}
-        <div class="empty-orders">
-            <p>لا توجد طلبات خدمات مجانية حتى الآن.</p>
-        </div>
-    {% endif %}
-
-</section>
-
 </div>
-<section class="manager-section">
-    <h2>
-        رسائل العملاء ✉️
-        <span class="message-count">
-            {{ unread_messages }} غير مقروءة
-        </span>
-    </h2>
-
-    {% for item in contact_messages %}
-        <div class="contact-message-card">
-
-            <div class="contact-message-header">
-                <h3>{{ item.subject }}</h3>
-
-                {% if item.is_read %}
-                    <span class="read-status">تمت القراءة</span>
-                {% else %}
-                    <span class="unread-status">جديدة</span>
-                {% endif %}
-            </div>
-
-            <p><strong>الاسم:</strong> {{ item.name }}</p>
-            <p><strong>البريد:</strong> {{ item.email }}</p>
-            <p><strong>تاريخ الإرسال:</strong> {{ item.created_at|date:"Y-m-d H:i" }}</p>
-
-            <div class="contact-message-content">
-                {{ item.message|linebreaksbr }}
-            </div>
-
-            <form method="POST"
-                  action="{% url 'reply_to_message' item.id %}">
-
-                {% csrf_token %}
-
-                <label>الرد على الرسالة:</label>
-
-                <textarea
-                    name="reply"
-                    rows="4"
-                    placeholder="اكتب ردك هنا..."
-                    required>{{ item.reply }}</textarea>
-
-                <button type="submit">
-                    إرسال الرد 📩
-                </button>
-            </form>
-
-            {% if item.email_sent %}
-                <p class="read-status">تم إرسال الرد بالبريد الإلكتروني.</p>
-            {% elif item.reply %}
-                <p class="unread-status">
-                    الرد محفوظ داخل الموقع، لكن البريد لم يُرسل بنجاح.
-                </p>
-            {% endif %}
-
-        </div>
-
-    {% empty %}
-        <p>لا توجد رسائل من العملاء حتى الآن.</p>
-    {% endfor %}
-</section>
 
 <style>
-.manager-section {
-    margin-top: 35px;
+.manager-dashboard {
     color: #F8FAFC;
+    padding: 25px;
+    direction: rtl;
 }
 
-.message-count {
+.manager-welcome {
+    background: linear-gradient(120deg, #192D49, #0D1423);
+    border: 1px solid #30435D;
+    border-radius: 16px;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.welcome-label {
     color: #60A5FA;
-    font-size: 14px;
+    font-size: 12px;
+    letter-spacing: 2px;
 }
 
-.contact-message-card {
+.manager-welcome h1 {
+    font-size: 28px;
+    margin: 12px 0;
+}
+
+.manager-welcome p {
+    color: #94A3B8;
+    margin: 0;
+}
+
+.welcome-icon {
+    font-size: 55px;
+    background: #263B57;
+    padding: 15px;
+    border-radius: 15px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
     background: #192D49;
     border: 1px solid #30435D;
-    border-radius: 12px;
+    border-radius: 13px;
     padding: 20px;
-    margin: 15px 0;
-}
-
-.contact-message-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 15px;
 }
 
-.contact-message-header h3 {
-    color: #60A5FA;
+.stat-icon {
+    background: #263B57;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 23px;
 }
 
-.read-status,
-.unread-status {
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-}
-
-.read-status {
-    background: #064E3B;
-    color: #A7F3D0;
-}
-
-.unread-status {
-    background: #78350F;
-    color: #FDE68A;
-}
-
-.contact-message-content {
-    background: #0D1423;
-    padding: 15px;
-    border-radius: 8px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-</style>
-<style>
-.orders-section {
-    margin-top: 35px;
-}
-
-.orders-section h2 {
-    color: #F8FAFC;
-    margin-bottom: 10px;
-}
-
-.orders-section > p {
+.stat-card p {
     color: #94A3B8;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.stat-card h2 {
+    color: #60A5FA;
+    font-size: 25px;
+    margin: 0;
+}
+
+.dashboard-panel {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 14px;
+    padding: 22px;
     margin-bottom: 20px;
 }
 
-.orders-table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-    background: #192D49;
-    border-radius: 12px;
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
 }
 
-.orders-table {
+.panel-header h2 {
+    margin: 0 0 7px;
+    font-size: 19px;
+}
+
+.panel-header p {
+    color: #94A3B8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.panel-icon {
+    font-size: 25px;
+}
+
+.recent-orders {
+    overflow-x: auto;
+}
+
+.recent-orders table {
     width: 100%;
     border-collapse: collapse;
-    color: #F8FAFC;
-    min-width: 850px;
+    min-width: 650px;
 }
 
-.orders-table th,
-.orders-table td {
-    padding: 15px;
+.recent-orders th,
+.recent-orders td {
+    padding: 14px 10px;
     text-align: center;
     border-bottom: 1px solid #30435D;
+    font-size: 13px;
 }
 
-.orders-table th {
-    background: #0D1423;
+.recent-orders th {
     color: #60A5FA;
+    background: #0D1423;
 }
 
-.orders-table tr:hover {
+.recent-orders tr:hover {
     background: #223A59;
 }
 
-.empty-orders {
-    background: #192D49;
-    padding: 25px;
-    border-radius: 12px;
-    color: #94A3B8;
+.empty-state {
     text-align: center;
-}
-.order-color {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    direction: ltr;
-    white-space: nowrap;
+    padding: 25px;
+    color: #94A3B8;
 }
 
-.color-preview {
-    display: inline-block;
-    width: 25px;
-    height: 25px;
-    border-radius: 6px;
-    border: 2px solid #94A3B8;
-    flex-shrink: 0;
-}
-.free-services-section {
-    margin-bottom: 35px;
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
 }
 
-.free-description {
-    min-width: 250px;
-    max-width: 350px;
-    white-space: normal;
-    line-height: 1.7;
-}
-
-.free-status {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: #263B57;
-    color: #60A5FA;
-    font-size: 13px;
-    white-space: nowrap;
-}
-
-.status-completed {
-    background: #14532D;
-    color: #86EFAC;
-}
-
-.status-rejected {
-    background: #7F1D1D;
-    color: #FCA5A5;
-}
-
-.status-accepted {
-    background: #164E63;
-    color: #67E8F9;
-}
-.status-form {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.status-select {
-    background: #0D1423;
-    color: #F8FAFC;
+.activity-card {
+    background: #192D49;
     border: 1px solid #30435D;
-    border-radius: 7px;
-    padding: 8px;
+    border-radius: 13px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
-.status-save {
-    background: #2563EB;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    padding: 8px 12px;
-    cursor: pointer;
+.activity-card > span {
+    font-size: 28px;
 }
 
-.status-save:hover {
-    background: #1D4ED8;
-}
-.deliver-button {
-    display: inline-block;
-    background: #2563EB;
-    color: white;
-    text-decoration: none;
-    padding: 9px 14px;
-    border-radius: 8px;
-    white-space: nowrap;
-    transition: 0.2s;
+.activity-card h3 {
+    font-size: 15px;
+    margin: 0 0 7px;
 }
 
-.deliver-button:hover {
-    background: #1D4ED8;
+.activity-card p {
+    color: #94A3B8;
+    font-size: 13px;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .manager-dashboard {
+        padding: 12px;
+    }
+
+    .manager-welcome {
+        padding: 20px;
+    }
+
+    .manager-welcome h1 {
+        font-size: 21px;
+    }
+
+    .welcome-icon {
+        font-size: 35px;
+    }
+
+    .stats-grid,
+    .activity-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* خلفية لوحة تحكم المدير */
+.main-content:has(.manager-dashboard) {
+    background: #0D1423 !important;
+    color: #F8FAFC;
+    min-height: calc(100vh - 65px);
+}
+
+.manager-dashboard {
+    background: #0D1423;
+    min-height: calc(100vh - 65px);
 }
 </style>
 

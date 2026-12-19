@@ -1,0 +1,281 @@
+
+{% extends "base.html" %}
+
+{% block title %}رسائل العملاء | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+<div class="manager-page">
+
+    <div class="page-heading">
+        <div>
+            <span class="page-label">CUSTOMER SUPPORT</span>
+            <h1>رسائل العملاء ✉️</h1>
+            <p>استقبال رسائل العملاء والرد عليها من مكان واحد.</p>
+        </div>
+
+        <div class="message-stat">
+            <strong>{{ total_messages }}</strong>
+            <span>إجمالي الرسائل</span>
+            <small>{{ unread_messages }} غير مقروءة</small>
+        </div>
+    </div>
+
+    <section class="messages-container">
+
+        {% for item in contact_messages %}
+        <article class="message-card">
+
+            <div class="message-top">
+                <div>
+                    <h3>{{ item.subject }}</h3>
+                    <span class="message-date">
+                        {{ item.created_at|date:"Y-m-d H:i" }}
+                    </span>
+                </div>
+
+                {% if item.is_read %}
+                    <span class="status-read">تمت القراءة</span>
+                {% else %}
+                    <span class="status-unread">جديدة</span>
+                {% endif %}
+            </div>
+
+            <div class="sender-info">
+                <p><strong>الاسم:</strong> {{ item.name }}</p>
+                <p><strong>البريد:</strong> {{ item.email }}</p>
+            </div>
+
+            <div class="message-content">
+                {{ item.message|linebreaksbr }}
+            </div>
+
+            {% if item.reply %}
+            <div class="previous-reply">
+                <strong>الرد السابق:</strong>
+                <p>{{ item.reply|linebreaksbr }}</p>
+
+                {% if item.email_sent %}
+                    <span class="status-read">تم إرسال الرد بالبريد</span>
+                {% else %}
+                    <span class="status-unread">الرد محفوظ داخل الموقع</span>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <form method="POST"
+                  action="{% url 'reply_to_message' item.id %}"
+                  class="reply-form">
+
+                {% csrf_token %}
+
+                <label>الرد على العميل</label>
+
+                <textarea
+                    name="reply"
+                    rows="4"
+                    placeholder="اكتب ردك هنا..."
+                    required>{{ item.reply }}</textarea>
+
+                <button type="submit">إرسال الرد 📩</button>
+            </form>
+
+        </article>
+
+        {% empty %}
+        <div class="empty-state">
+            <span>📭</span>
+            <h3>لا توجد رسائل حالياً</h3>
+            <p>ستظهر هنا رسائل العملاء عند وصولها.</p>
+        </div>
+        {% endfor %}
+
+    </section>
+</div>
+
+<style>
+.manager-page {
+    direction: rtl;
+    color: #F8FAFC;
+    padding: 25px;
+    min-height: 100vh;
+}
+
+.page-heading {
+    background: linear-gradient(120deg,#192D49,#0D1423);
+    border: 1px solid #30435D;
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.page-label {
+    color: #60A5FA;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.page-heading h1 {
+    margin: 12px 0;
+}
+
+.page-heading p {
+    color: #94A3B8;
+    margin: 0;
+}
+
+.message-stat {
+    background: #263B57;
+    padding: 18px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    text-align: center;
+}
+
+.message-stat strong {
+    color: #60A5FA;
+    font-size: 27px;
+}
+
+.message-stat span,
+.message-stat small {
+    color: #CBD5E1;
+    font-size: 12px;
+}
+
+.messages-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.message-card {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.message-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.message-top h3 {
+    color: #60A5FA;
+    margin: 0 0 8px;
+}
+
+.message-date {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.status-read,
+.status-unread {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.status-read {
+    background: #064E3B;
+    color: #A7F3D0;
+}
+
+.status-unread {
+    background: #78350F;
+    color: #FDE68A;
+}
+
+.sender-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    color: #CBD5E1;
+    margin: 18px 0;
+}
+
+.message-content {
+    background: #0D1423;
+    padding: 18px;
+    border-radius: 9px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.previous-reply {
+    background: #263B57;
+    border-radius: 9px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.previous-reply p {
+    line-height: 1.8;
+}
+
+.reply-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.reply-form label {
+    color: #60A5FA;
+    font-weight: bold;
+}
+
+.reply-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0D1423;
+    color: #F8FAFC;
+    border: 1px solid #30435D;
+    border-radius: 9px;
+    padding: 14px;
+    resize: vertical;
+}
+
+.reply-form button {
+    align-self: flex-start;
+    background: #2563EB;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.reply-form button:hover {
+    background: #1D4ED8;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 50px;
+    background: #192D49;
+    border-radius: 14px;
+    color: #94A3B8;
+}
+
+.empty-state span {
+    font-size: 40px;
+}
+
+@media(max-width:600px) {
+    .manager-page { padding: 12px; }
+    .page-heading { padding: 18px; }
+    .page-heading h1 { font-size: 21px; }
+    .sender-info { flex-direction: column; gap: 5px; }
+}
+</style>
+{% endblock %}

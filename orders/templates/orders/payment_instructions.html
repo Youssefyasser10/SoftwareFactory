@@ -1,101 +1,259 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تعليمات الدفع | Software Factory</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+{% extends "base.html" %}
 
-    <style>
-        * { box-sizing: border-box; }
+{% block title %}تعليمات الدفع | MOMKEN BARAMEGY{% endblock %}
 
-        body {
-            margin: 0;
-            background: #0d1423;
-            color: #f8fafc;
-            font-family: 'Cairo', sans-serif;
-        }
+{% block content %}
 
-        .container {
-            max-width: 700px;
-            margin: 60px auto;
-            padding: 20px;
-        }
+<style>
+.payment-container {
+    max-width: 750px;
+    margin: 40px auto;
+    padding: 25px;
+    color: #F8FAFC;
+    direction: rtl;
+}
 
-        .card {
-            background: #182438;
-            border: 1px solid #26364e;
-            border-radius: 18px;
-            padding: 35px;
-            text-align: center;
-        }
+.payment-card {
+    background: #192D49;
+    border: 1px solid #29415f;
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 20px;
+}
 
-        h1 { margin-top: 0; }
+.payment-card h1,
+.payment-card h2 {
+    margin-bottom: 20px;
+    color: #fff;
+}
 
-        .info {
-            background: #0d1423;
-            border-radius: 12px;
-            padding: 20px;
-            margin: 25px 0;
-        }
+.payment-info {
+    background: #0D1423;
+    padding: 18px;
+    border-radius: 12px;
+    margin: 15px 0;
+}
 
-        .info p { color: #94a3b8; }
+.payment-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #29415f;
+    flex-wrap: wrap;
+}
 
-        .number {
-            font-size: 25px;
-            color: #60a5fa;
-            font-weight: bold;
-            direction: ltr;
-        }
+.payment-row:last-child {
+    border-bottom: none;
+}
 
-        .note {
-            color: #fbbf24;
-            font-size: 14px;
-        }
+.payment-value {
+    color: #60A5FA;
+    font-weight: bold;
+}
 
-        a {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 12px 25px;
-            border-radius: 9px;
-            background: #2563eb;
-            color: white;
-            text-decoration: none;
-        }
-    </style>
-</head>
+.wallet-number {
+    font-size: 25px;
+    font-weight: bold;
+    color: #34D399;
+    direction: ltr;
+    text-align: center;
+    padding: 15px;
+    background: #0D1423;
+    border-radius: 10px;
+    margin: 15px 0;
+}
 
-<body>
-<div class="container">
-    <div class="card">
+.payment-note {
+    color: #CBD5E1;
+    line-height: 1.9;
+    margin-top: 15px;
+}
 
-        <h1>تعليمات الدفع</h1>
+.payment-form label {
+    display: block;
+    margin: 15px 0 8px;
+}
 
-        <p>رقم الطلب: #{{ order.id }}</p>
+.payment-form input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    border: 1px solid #475569;
+    background: #0D1423;
+    color: white;
+    box-sizing: border-box;
+}
 
-        {% if payment_method == "vodafone_cash" %}
-            <h2>🔴 Vodafone Cash</h2>
-        {% elif payment_method == "orange_cash" %}
-            <h2>🟠 Orange Cash</h2>
-        {% endif %}
+.payment-form button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 10px;
+    background: #2563EB;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-        <div class="info">
-            <p>المبلغ المطلوب</p>
-            <div class="number">${{ order.total_price }}</div>
+.payment-form button:hover {
+    background: #3B82F6;
+}
 
-            <p>رقم المحفظة</p>
-            <div class="number">لم يتم تحديده بعد</div>
-        </div>
+.back-link {
+    display: block;
+    text-align: center;
+    color: #93C5FD;
+    margin-top: 20px;
+    text-decoration: none;
+}
+body {
+    background: #0D1423 !important;
+}
 
-        <p class="note">
-            لا ترسل أي بيانات مالية أو إثبات دفع قبل التأكد من بيانات المحفظة الرسمية.
+.payment-container {
+    background: #0D1423;
+}
+
+.payment-card {
+    background: #192D49;
+}
+</style>
+
+<div class="payment-container">
+
+    <div class="payment-card">
+
+        <h1>تعليمات دفع الطلب #{{ order.id }}</h1>
+
+        <p class="payment-note">
+            {% if payment.payment_type == "deposit" %}
+                يرجى دفع العربون لتأكيد طلبك وبدء إجراءات التنفيذ.
+            {% else %}
+                تم الانتهاء من تنفيذ برنامجك. يرجى دفع الدفعة النهائية لاستكمال عملية التسليم.
+            {% endif %}
         </p>
 
-        <a href="{% url 'configurator' %}">العودة إلى الصفحة الرئيسية</a>
+        <div class="payment-info">
+
+            <div class="payment-row">
+                <span>نوع الدفعة</span>
+                <span class="payment-value">
+                    {{ payment.get_payment_type_display }}
+                </span>
+            </div>
+
+            <div class="payment-row">
+                <span>المبلغ بالدولار</span>
+                <span class="payment-value">
+                    ${{ payment.amount }}
+                </span>
+            </div>
+
+            <div class="payment-row">
+                <span>سعر التحويل</span>
+                <span class="payment-value">
+                    {{ payment.exchange_rate }} جنيه
+                </span>
+            </div>
+
+            <div class="payment-row">
+                <span>المبلغ المطلوب بالجنيه المصري</span>
+                <span class="payment-value">
+                    {{ payment.amount_egp }} جنيه
+                </span>
+            </div>
+
+            <div class="payment-row">
+                <span>طريقة الدفع</span>
+                <span class="payment-value">
+                    {{ payment.get_payment_method_display }}
+                </span>
+            </div>
+
+        </div>
+
+        <h2>بيانات محفظة Orange Cash</h2>
+
+        <div class="wallet-number">
+            {{ wallet_number }}
+        </div>
+
+        <p class="payment-note">
+            1. افتح محفظة Orange Cash الخاصة بك.<br>
+            2. أرسل المبلغ الموضح بالجنيه المصري إلى رقم المحفظة أعلاه.<br>
+            3. احتفظ بإيصال التحويل ورقم العملية.<br>
+            4. ارفع صورة الإيصال وأرسل البيانات للمراجعة.
+        </p>
 
     </div>
+
+    <div class="payment-card">
+
+        <h2>إرسال إثبات الدفع</h2>
+
+        {% if payment.proof_image and payment.status == "pending" %}
+
+            <p class="payment-note">
+                تم إرسال إثبات الدفع بالفعل، وهو الآن قيد مراجعة الإدارة.
+            </p>
+
+        {% elif payment.status == "verified" %}
+
+            <p class="payment-note">
+                تم تأكيد هذه الدفعة بنجاح.
+            </p>
+
+        {% else %}
+
+            {% if payment.status == "rejected" %}
+                <p style="color:#FCA5A5;">
+                    سبب الرفض: {{ payment.admin_notes }}
+                </p>
+            {% endif %}
+
+            <form
+                method="POST"
+                action="{% url 'submit_payment_proof' payment.id %}"
+                enctype="multipart/form-data"
+                class="payment-form"
+            >
+
+                {% csrf_token %}
+
+                <label>رقم العملية</label>
+                <input
+                    type="text"
+                    name="transaction_reference"
+                    placeholder="أدخل رقم عملية التحويل"
+                    required
+                >
+
+                <label>صورة إيصال الدفع</label>
+                <input
+                    type="file"
+                    name="proof_image"
+                    accept="image/*"
+                    required
+                >
+
+                <button type="submit">
+                    إرسال إثبات الدفع
+                </button>
+
+            </form>
+
+        {% endif %}
+
+        <a href="{% url 'customer_orders' %}" class="back-link">
+            العودة إلى طلباتي
+        </a>
+
+    </div>
+
 </div>
-</body>
-</html>
+
+{% endblock %}
