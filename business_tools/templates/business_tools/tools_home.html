@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+
+{% block title %}مركز أدوات الأعمال | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.tools-page {
+    direction: rtl;
+    max-width: 1320px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #F8FAFC;
+}
+
+/* HERO */
+.tools-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 55px 45px;
+    border-radius: 26px;
+    background:
+        radial-gradient(circle at 10% 20%, rgba(59,130,246,.25), transparent 35%),
+        linear-gradient(125deg, #192D49, #0D1423 75%);
+    border: 1px solid rgba(96,165,250,.2);
+    margin-bottom: 35px;
+}
+
+.tools-hero::after {
+    content: "⚡";
+    position: absolute;
+    left: 55px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 115px;
+    opacity: .09;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+}
+
+.hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 30px;
+    background: rgba(59,130,246,.14);
+    border: 1px solid rgba(96,165,250,.2);
+    color: #93C5FD;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.tools-hero h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 900;
+    line-height: 1.4;
+    margin: 22px 0 12px;
+}
+
+.tools-hero h1 span {
+    color: #60A5FA;
+}
+
+.tools-hero p {
+    color: #A8B8CC;
+    font-size: 15px;
+    line-height: 2;
+    max-width: 650px;
+    margin: 0;
+}
+
+/* SECTION */
+.tools-section {
+    margin-top: 42px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 21px;
+    font-weight: 900;
+    margin: 0;
+}
+
+.section-heading p {
+    color: #8193AA;
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+.section-count {
+    color: #93C5FD;
+    background: rgba(37,99,235,.12);
+    border: 1px solid rgba(59,130,246,.2);
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* GRID */
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* CARD */
+.tool-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 245px;
+    padding: 23px;
+    background: linear-gradient(145deg, #152238, #101A2B);
+    border: 1px solid #263750;
+    border-radius: 19px;
+    overflow: hidden;
+    transition: .25s ease;
+}
+
+.tool-card:hover {
+    transform: translateY(-5px);
+    border-color: #3B82F6;
+    box-shadow: 0 15px 35px rgba(0,0,0,.22);
+}
+
+.tool-card::before {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    left: -65px;
+    bottom: -65px;
+    background: rgba(37,99,235,.08);
+    border-radius: 50%;
+    transition: .3s;
+}
+
+.tool-card:hover::before {
+    transform: scale(1.5);
+}
+
+.tool-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.tool-icon {
+    width: 53px;
+    height: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: linear-gradient(145deg, rgba(59,130,246,.22), rgba(37,99,235,.07));
+    border: 1px solid rgba(96,165,250,.16);
+    font-size: 25px;
+}
+
+.tool-status {
+    font-size: 10px;
+    font-weight: 800;
+    color: #86EFAC;
+    background: rgba(34,197,94,.09);
+    border: 1px solid rgba(34,197,94,.17);
+    border-radius: 20px;
+    padding: 6px 10px;
+}
+
+.tool-status.new {
+    color: #FCD34D;
+    background: rgba(245,158,11,.09);
+    border-color: rgba(245,158,11,.2);
+}
+
+.tool-card h3 {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    position: relative;
+}
+
+.tool-card p {
+    font-size: 12px;
+    line-height: 2;
+    color: #94A3B8;
+    margin: 0 0 20px;
+    flex: 1;
+    position: relative;
+}
+
+.tool-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    background: rgba(37,99,235,.13);
+    border: 1px solid rgba(59,130,246,.2);
+    border-radius: 11px;
+    color: #93C5FD !important;
+    text-decoration: none !important;
+    font-size: 12px;
+    font-weight: 800;
+    position: relative;
+    transition: .2s;
+}
+
+.tool-link:hover {
+    background: #2563EB;
+    color: white !important;
+    border-color: #2563EB;
+}
+
+.tool-link span {
+    font-size: 17px;
+    transition: .2s;
+}
+
+.tool-link:hover span {
+    transform: translateX(-4px);
+}
+
+/* FOOTER */
+.tools-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 35px;
+    padding: 22px;
+    border-radius: 17px;
+    background: linear-gradient(120deg, #15243A, #111C2E);
+    border: 1px solid #293D59;
+}
+
+.footer-icon {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(37,99,235,.15);
+    border-radius: 13px;
+    font-size: 21px;
+}
+
+.tools-footer strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.tools-footer p {
+    color: #94A3B8;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+@media(max-width: 950px) {
+    .tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .tools-page {
+        padding: 12px;
+    }
+
+    .tools-hero {
+        padding: 35px 23px;
+    }
+
+    .tools-hero::after {
+        left: 15px;
+        font-size: 75px;
+    }
+
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tool-card {
+        min-height: 220px;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+    }
+}
+</style>
+
+<div class="tools-page">
+
+    <section class="tools-hero">
+        <div class="hero-content">
+
+            <span class="hero-label">
+                ✦ SMART BUSINESS CENTER
+            </span>
+
+            <h1>
+                كل أدوات أعمالك في <span>مكان واحد</span>
+            </h1>
+
+            <p>
+                مركز متكامل يساعدك على إدارة حساباتك، تنظيم أعمالك،
+                متابعة عملائك، وإنشاء مستندات احترافية.
+                أدوات عملية مصممة لتوفير وقتك وتسهيل إدارة نشاطك التجاري.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- الأدوات الحالية -->
+    <section class="tools-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>🧰 الأدوات الأساسية</h2>
+                <p>أدواتك اليومية لإدارة العمليات التجارية والحسابات.</p>
+            </div>
+
+            <span class="section-count">4 أدوات</span>
+        </div>
+
+        <div class="tools-grid">
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">🧾</div>
+                    <span class="tool-status">متاحة الآن</span>
+                </div>
+                <h3>إنشاء الفواتير</h3>
+                <p>أنشئ فواتير احترافية مع المنتجات والكميات والخصومات والضرائب والإجمالي والطباعة.</p>
+                <a href="{% url 'business_tools:invoice_generator' %}" class="tool-link">
+                    <span>إنشاء فاتورة</span><span>←</span>
+                </a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">📑</div>
+                    <span class="tool-status">متاحة الآن</span>
+                </div>
+                <h3>عروض الأسعار</h3>
+                <p>جهّز عروض أسعار منظمة لعملائك مع تفاصيل الخدمات والكميات والخصومات والإجمالي.</p>
+                <a href="{% url 'business_tools:quotation_generator' %}" class="tool-link">
+                    <span>إنشاء عرض سعر</span><span>←</span>
+                </a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">📦</div>
+                    <span class="tool-status">متاحة الآن</span>
+                </div>
+                <h3>حاسبة المخزون</h3>
+                <p>تابع المنتجات والكميات وقيمة المخزون واكتشف المنتجات التي تحتاج إلى إعادة التوريد.</p>
+                <a href="{% url 'business_tools:inventory_calculator' %}" class="tool-link">
+                    <span>إدارة المخزون</span><span>←</span>
+                </a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">📊</div>
+                    <span class="tool-status">متاحة الآن</span>
+                </div>
+                <h3>حاسبة الأرباح</h3>
+                <p>احسب الإيرادات والتكاليف وصافي الأرباح ونسب الربحية لمتابعة أداء نشاطك.</p>
+                <a href="{% url 'business_tools:profit_calculator' %}" class="tool-link">
+                    <span>حساب الأرباح</span><span>←</span>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- الأدوات الجديدة -->
+    <section class="tools-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>🚀 أدوات الإدارة المتقدمة</h2>
+                <p>مجموعة جديدة لتوسيع قدرات مركز الأعمال.</p>
+            </div>
+
+            <span class="section-count">6 أدوات</span>
+        </div>
+
+        <div class="tools-grid">
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">⚖️</div>
+                    <span class="tool-status new">جديدة</span>
+                </div>
+                <h3>حاسبة نقطة التعادل</h3>
+                <p>حدد حجم المبيعات المطلوب لتغطية التكاليف ومعرفة نقطة بداية تحقيق الأرباح.</p>
+                <a href="{% url 'business_tools:break_even_calculator' %}" class="tool-link">
+                    <span>حساب نقطة التعادل</span><span>←</span>
+                </a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">👨‍💼</div>
+                    <span class="tool-status new">جديدة</span>
+                </div>
+                <h3>حاسبة الرواتب</h3>
+                <p>احسب الرواتب والبدلات والخصومات والعمل الإضافي وصافي مستحقات الموظفين.</p>
+                <a href="{% url 'business_tools:salary_calculator' %}" class="tool-link">
+                    <span>حساب الرواتب</span><span>←</span>
+                </a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">💸</div>
+                    <span class="tool-status new">جديدة</span>
+                </div>
+                <h3>إدارة المصروفات</h3>
+                <p>سجل مصروفات نشاطك وصنفها وتابع إجمالياتك وتقاريرك الشهرية.</p>
+                <a href="{% url 'business_tools:expenses_manager' %}" class="tool-link">
+                    <span>إدارة المصروفات</span><span>←</span>
+                </a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">🧮</div>
+                    <span class="tool-status new">جديدة</span>
+                </div>
+                <h3>حاسبة الضرائب</h3>
+                <p>احسب الضريبة والمبلغ قبلها وبعدها وفق النسبة التي تدخلها.</p>
+                <a href="{% url 'business_tools:tax_calculator' %}" class="tool-link">
+                    <span>حساب الضرائب</span><span>←</span>
+                </a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">📈</div>
+                    <span class="tool-status new">جديدة</span>
+                </div>
+                <h3>تقارير الأعمال</h3>
+                <p>أنشئ تقارير منظمة عن الإيرادات والمصروفات والأرباح واطبعها أو احفظها PDF.</p>
+                <a href="{% url 'business_tools:business_reports' %}" class="tool-link">
+                    <span>إنشاء تقرير</span><span>←</span>
+                </a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon">🤝</div>
+                    <span class="tool-status new">جديدة</span>
+                </div>
+                <h3>إدارة العملاء CRM</h3>
+                <p>أنشئ قاعدة بيانات للعملاء وتابع بيانات التواصل والملاحظات وحالة التعاملات.</p>
+                <a href="{% url 'business_tools:crm' %}" class="tool-link">
+                    <span>إدارة العملاء</span><span>←</span>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="tools-footer">
+        <div class="footer-icon">💡</div>
+        <div>
+            <strong>إدارة أعمالك أصبحت أسهل</strong>
+            <p>
+                استخدم أدوات MOMKEN BARAMEGY لتنظيم حساباتك ومستنداتك
+                ومتابعة نشاطك التجاري من مكان واحد.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

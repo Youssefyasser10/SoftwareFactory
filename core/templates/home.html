@@ -1,4 +1,4 @@
-
+```html
 {% extends "base.html" %}
 
 {% block title %}الرئيسية | MOMKEN BARAMEGY{% endblock %}
@@ -10,18 +10,20 @@
     <div class="hero-content">
 
         <span class="hero-label">
+            <span class="hero-label-dot"></span>
             MOMKEN BARAMEGY
         </span>
 
         <h1>
             حوّل فكرتك إلى
             <span>برنامج احترافي</span>
+            يناسب أعمالك
         </h1>
 
         <p>
             صمّم برنامج الإدارة المناسب لنشاطك التجاري،
-            واختر الخصائص التي تحتاجها بسهولة،
-            واحصل على حل برمجي يناسب احتياجاتك.
+            واختر الخصائص التي تحتاجها، وحدد احتياجاتك
+            لتحصل على حل برمجي مصمم خصيصًا لك.
         </p>
 
         <div class="hero-actions">
@@ -44,14 +46,77 @@
     <div class="hero-decoration">
         <div class="decoration-circle circle-one"></div>
         <div class="decoration-circle circle-two"></div>
+
         <div class="decoration-card">
             <span class="decoration-icon">⌘</span>
             <strong>MOMKEN BARAMEGY</strong>
             <small>Build your own solution</small>
+
+            <div class="decoration-line"></div>
+
+            <div class="decoration-status">
+                <span></span>
+                حلول تناسب احتياجاتك
+            </div>
         </div>
     </div>
 
 </section>
 
-{% endblock %}
+<section class="home-features">
 
+    <div class="home-section-heading">
+        <span>لماذا MOMKEN BARAMEGY؟</span>
+        <h2>كل ما تحتاجه لإدارة أعمالك</h2>
+        <p>
+            ابدأ باختيار نوع البرنامج، ثم حدد الخصائص التي تناسب طريقة عملك.
+        </p>
+    </div>
+
+    <div class="features-grid">
+
+        <article class="feature-card">
+            <div class="feature-icon">⚙</div>
+            <h3>تخصيص البرنامج</h3>
+            <p>
+                اختر نوع البرنامج والخصائص التي تحتاجها بدلًا من استخدام
+                نظام لا يناسب طبيعة عملك.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">▦</div>
+            <h3>إدارة أكثر تنظيمًا</h3>
+            <p>
+                اجمع المهام والبيانات والعمليات الإدارية في نظام واحد
+                يساعدك على تنظيم أعمالك.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">♧</div>
+            <h3>متابعة طلبك</h3>
+            <p>
+                تابع حالة طلبك ومدفوعاتك واستلام الملفات من خلال حسابك
+                على المنصة.
+            </p>
+        </article>
+
+    </div>
+
+</section>
+
+<section class="home-cta">
+    <div>
+        <span>ابدأ الآن</span>
+        <h2>جاهز تصمم برنامجك؟</h2>
+        <p>حدد احتياجاتك وابدأ في إنشاء طلبك بسهولة.</p>
+    </div>
+
+    <a href="{% url 'configurator' %}" class="hero-btn">
+        صمّم برنامجك
+        <span>←</span>
+    </a>
+</section>
+
+{% endblock %}

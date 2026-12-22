@@ -89,6 +89,7 @@
     color: #94a3b8;
     text-align: center;
 }
+
 .payment-actions textarea {
     display: block;
     width: 100%;
@@ -101,11 +102,31 @@
     border-radius: 8px;
     font-family: Cairo, sans-serif;
     resize: vertical;
+    box-sizing: border-box;
 }
 
 .payment-actions form {
     flex: 1;
     min-width: 200px;
+}
+
+@media (max-width: 600px) {
+    .payments-container {
+        padding: 12px;
+        margin: 15px auto;
+    }
+
+    .payment-card {
+        padding: 16px;
+    }
+
+    .payment-actions form {
+        min-width: 100%;
+    }
+
+    .payment-actions button {
+        width: 100%;
+    }
 }
 </style>
 
@@ -148,18 +169,55 @@
                 </div>
 
                 <div>
-                    <p>المبلغ</p>
-                    <strong>{{ payment.amount }} دولار</strong>
+                    <p>العملة</p>
+                    <strong>
+                        {% if payment.currency == "EGP" %}
+                            جنيه مصري
+                        {% else %}
+                            دولار أمريكي
+                        {% endif %}
+                    </strong>
                 </div>
 
                 <div>
+                    <p>المبلغ المطلوب</p>
+                    <strong>
+                        {% if payment.currency == "EGP" %}
+                            {{ payment.amount }} جنيه مصري
+                        {% else %}
+                            ${{ payment.amount }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+                {% if payment.currency == "USD" %}
+                    <div>
+                        <p>سعر الصرف وقت إنشاء الدفعة</p>
+                        <strong>
+                            {{ payment.exchange_rate }} جنيه
+                        </strong>
+                    </div>
+
+                    <div>
+                        <p>المعادل بالجنيه المصري</p>
+                        <strong>
+                            {{ payment.amount_egp }} جنيه
+                        </strong>
+                    </div>
+                {% endif %}
+
+                <div>
                     <p>طريقة الدفع</p>
-                    <strong>{{ payment.get_payment_method_display }}</strong>
+                    <strong>
+                        {{ payment.get_payment_method_display }}
+                    </strong>
                 </div>
 
                 <div>
                     <p>رقم العملية</p>
-                    <strong>{{ payment.transaction_reference|default:"غير متوفر" }}</strong>
+                    <strong>
+                        {{ payment.transaction_reference|default:"غير متوفر" }}
+                    </strong>
                 </div>
 
                 <div>
@@ -175,8 +233,10 @@
                 <div class="payment-image">
                     <p>إيصال التحويل:</p>
                     <a href="{{ payment.proof_image.url }}" target="_blank">
-                        <img src="{{ payment.proof_image.url }}"
-                             alt="إيصال التحويل">
+                        <img
+                            src="{{ payment.proof_image.url }}"
+                            alt="إيصال التحويل"
+                        >
                     </a>
                 </div>
             {% endif %}
@@ -185,9 +245,8 @@
 
                 <div class="payment-actions">
 
-                    <!-- تأكيد الدفع -->
                     <form method="POST"
-                        action="{% url 'review_payment' payment.id %}">
+                          action="{% url 'review_payment' payment.id %}">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="verify">
 
@@ -196,9 +255,8 @@
                         </button>
                     </form>
 
-                    <!-- رفض الدفع مع توضيح السبب -->
                     <form method="POST"
-                        action="{% url 'review_payment' payment.id %}">
+                          action="{% url 'review_payment' payment.id %}">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="reject">
 

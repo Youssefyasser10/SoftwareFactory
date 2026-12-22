@@ -1,7 +1,7 @@
 
 from django.urls import path
 from . import views
-
+app_name = "accounts"
 urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('register/', views.register_customer, name='register'),
@@ -36,5 +36,16 @@ path(
     "settings/",
     views.account_settings,
     name="account_settings"
+),
+path("setup-manager/", views.setup_manager, name="setup_manager"),
+path(
+    "dashboard/manager/community/",
+    views.manager_community_projects,
+    name="manager_community_projects"
+),
+path(
+    "dashboard/manager/community/<int:project_id>/update/",
+    views.manager_update_community_project,
+    name="manager_update_community_project"
 ),
 ]

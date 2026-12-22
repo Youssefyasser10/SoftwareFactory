@@ -5,146 +5,632 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D1423">
+
     <title>مراجعة الطلب | MOMKEN BARAMEGY</title>
 
-    <link rel="stylesheet" href="{% static 'products/css/configurator.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --bg: #0D1423;
+            --panel: #182438;
+            --border: #2B405D;
+            --blue: #2563EB;
+            --blue-light: #60A5FA;
+            --green: #10B981;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background: #0d1423;
-            color: #f8fafc;
-            font-family: Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            padding: 35px 18px 60px;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(37,99,235,.13), transparent 38%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
         }
 
         .review-container {
-            max-width: 850px;
-            margin: 60px auto;
-            padding: 30px;
-            background: #182438;
-            border-radius: 18px;
+            width: 100%;
+            max-width: 950px;
+            margin: auto;
         }
 
-        h1 {
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: .4px;
+        }
+
+        .brand span {
+            color: var(--blue-light);
+        }
+
+        .home-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .home-link:hover {
+            color: var(--blue-light);
+        }
+
+        .page-heading {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 35px;
+        }
+
+        .step-label {
+            display: inline-block;
+            padding: 7px 16px;
+            background: rgba(37,99,235,.14);
+            border: 1px solid rgba(96,165,250,.25);
+            border-radius: 30px;
+            color: var(--blue-light);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 13px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(25px, 5vw, 34px);
+            font-weight: 900;
+            margin: 0 0 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .progress-track {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin: 25px 0 35px;
+        }
+
+        .progress-step {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .progress-step.done {
+            background: rgba(16,185,129,.15);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .progress-step.active {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: white;
+            box-shadow: 0 0 18px rgba(37,99,235,.35);
+        }
+
+        .progress-line {
+            width: 55px;
+            height: 2px;
+            background: var(--border);
+        }
+
+        .review-card {
+            background: linear-gradient(145deg, #182438, #142137);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 27px;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,.13);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 22px;
+        }
+
+        .section-icon {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: rgba(37,99,235,.15);
+            font-size: 17px;
+            flex-shrink: 0;
         }
 
         .review-row {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(148,163,184,.12);
+        }
+
+        .review-row:last-child {
+            border-bottom: 0;
+        }
+
+        .row-label {
+            color: var(--muted);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .row-value {
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 700;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .program-name {
+            color: var(--blue-light);
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .feature-item {
+            display: flex;
+            justify-content: space-between;
             gap: 15px;
-            padding: 16px 0;
-            border-bottom: 1px solid #334155;
+            padding: 10px 0;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(148,163,184,.08);
         }
 
-        .review-row span:first-child {
-            color: #94a3b8;
+        .feature-item:last-child {
+            border-bottom: 0;
         }
 
-        .features-list {
+        .feature-name {
+            color: var(--text);
+        }
+
+        .feature-price {
+            color: var(--blue-light);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .empty-features,
+        .no-notes {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .color-preview {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .color-circle {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,.25);
+            box-shadow: 0 3px 10px rgba(0,0,0,.2);
+            flex-shrink: 0;
+        }
+
+        .notes-box {
+            background: rgba(13,20,35,.65);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 12px;
+            color: #CBD5E1;
+            font-size: 13px;
             line-height: 2;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
-        .total {
-            color: #60a5fa;
-            font-size: 22px;
-            font-weight: bold;
+        .days-value {
+            color: var(--green);
+        }
+
+        .price-card {
+            border: 1px solid rgba(96,165,250,.3);
+            background: linear-gradient(145deg, rgba(37,99,235,.12), rgba(24,36,56,.95));
+        }
+
+        .price-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 11px 0;
+            color: var(--muted);
+            font-size: 13px;
+            border-bottom: 1px solid rgba(148,163,184,.12);
+        }
+
+        .price-line strong {
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .total-line {
+            border: 0;
+            margin-top: 10px;
+            padding-top: 20px;
+        }
+
+        .total-label {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .total-price {
+            font-size: 27px;
+            font-weight: 900;
+            color: var(--blue-light);
+        }
+
+        .currency-label {
+            color: var(--muted);
+            font-size: 11px;
+            text-align: left;
+            margin-top: 3px;
+        }
+
+        .security-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 12px;
+            background: rgba(16,185,129,.08);
+            border: 1px solid rgba(16,185,129,.18);
+            color: #A7F3D0;
+            font-size: 12px;
+            line-height: 1.9;
         }
 
         .actions {
             display: flex;
-            gap: 12px;
-            margin-top: 30px;
+            gap: 14px;
+            margin-top: 28px;
         }
 
         .actions a,
         .actions button {
-            flex: 1;
-            padding: 14px;
+            min-height: 53px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             border: 0;
-            border-radius: 9px;
-            text-align: center;
+            border-radius: 11px;
+            padding: 13px 18px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
             text-decoration: none;
-            font-size: 16px;
             cursor: pointer;
-        }
-
-        .confirm-btn {
-            background: #2563eb;
-            color: white;
+            transition: .2s;
         }
 
         .back-btn {
-            background: #334155;
+            background: #26374F;
             color: white;
+            border: 1px solid var(--border) !important;
+        }
+
+        .back-btn:hover {
+            background: #334A69;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: white;
+            box-shadow: 0 7px 20px rgba(37,99,235,.22);
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37,99,235,.35);
+        }
+
+        .actions form {
+            flex: 1;
+            margin: 0;
+        }
+
+        .actions > a {
+            flex: 1;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 22px 12px 40px;
+            }
+
+            .review-card {
+                padding: 19px 15px;
+                border-radius: 15px;
+            }
+
+            .top-bar {
+                margin-bottom: 25px;
+            }
+
+            .brand {
+                font-size: 15px;
+            }
+
+            .review-row {
+                gap: 10px;
+            }
+
+            .row-label,
+            .row-value {
+                font-size: 12px;
+            }
+
+            .program-name {
+                font-size: 15px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions form {
+                width: 100%;
+            }
+
+            .progress-line {
+                width: 35px;
+            }
+
+            .total-price {
+                font-size: 23px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="review-container">
+<main class="review-container">
 
-    <h1>مراجعة اختياراتك</h1>
+    <header class="top-bar">
+        <div class="brand">MOMKEN <span>BARAMEGY</span></div>
+        <a href="{% url 'core:home' %}" class="home-link">⌂ العودة للرئيسية</a>
+    </header>
 
-    <div class="review-row">
-        <span>البرنامج</span>
-        <strong>{{ program }}</strong>
+    <section class="page-heading">
+        <span class="step-label">الخطوة الثانية من ثلاث خطوات</span>
+        <h1>مراجعة طلبك</h1>
+        <p>راجع جميع اختياراتك وتأكد من التفاصيل قبل تأكيد الطلب.</p>
+    </section>
+
+    <div class="progress-track">
+        <div class="progress-step done">✓</div>
+        <div class="progress-line"></div>
+        <div class="progress-step active">2</div>
+        <div class="progress-line"></div>
+        <div class="progress-step">3</div>
     </div>
 
-    <div class="review-row">
-        <span>نوع البناء</span>
-        <strong>{{ build_type }}</strong>
-    </div>
+    <!-- بيانات البرنامج -->
+    <section class="review-card">
 
-    <div class="review-row">
-        <span>المنصة</span>
-        <strong>{{ platform }}</strong>
-    </div>
+        <h2 class="section-title">
+            <span class="section-icon">💻</span>
+            بيانات البرنامج
+        </h2>
 
-    <div class="review-row">
-        <span>اللغة</span>
-        <strong>{{ language }}</strong>
-    </div>
-
-    <div class="review-row">
-        <span>الخصائص الإضافية</span>
-
-        <div class="features-list">
-            {% for feature in features %}
-                <div>{{ feature.name }}</div>
-            {% empty %}
-                <div>لا توجد خصائص إضافية</div>
-            {% endfor %}
+        <div class="review-row">
+            <span class="row-label">البرنامج المختار</span>
+            <strong class="program-name">{{ program }}</strong>
         </div>
-    </div>
 
-    <div class="review-row">
-        <span>مدة التنفيذ التقديرية</span>
-        <strong>{{ total_days }} أيام</strong>
-    </div>
+        <div class="review-row">
+            <span class="row-label">نوع التنفيذ</span>
+            <strong class="row-value">{{ build_type }}</strong>
+        </div>
 
-    <div class="review-row">
-        <span>السعر الإجمالي</span>
-        <strong class="total">${{ total_price }}</strong>
-    </div>
+        <div class="review-row">
+            <span class="row-label">منصة التشغيل</span>
+            <strong class="row-value">{{ platform }}</strong>
+        </div>
 
+        <div class="review-row">
+            <span class="row-label">لغة البرنامج</span>
+            <strong class="row-value">{{ language }}</strong>
+        </div>
+
+    </section>
+
+    <!-- الإضافات -->
+    <section class="review-card">
+
+        <h2 class="section-title">
+            <span class="section-icon">⚙️</span>
+            الإضافات المختارة
+        </h2>
+
+        {% for feature in features %}
+            <div class="feature-item">
+                <span class="feature-name">✓ {{ feature.name }}</span>
+                <span class="feature-price">
+                    {{ feature.price|floatformat:2 }} ج.م
+                </span>
+            </div>
+        {% empty %}
+            <div class="empty-features">
+                لم يتم اختيار إضافات إضافية.
+            </div>
+        {% endfor %}
+
+    </section>
+
+    <!-- الألوان -->
+    <section class="review-card">
+
+        <h2 class="section-title">
+            <span class="section-icon">🎨</span>
+            ألوان البرنامج
+        </h2>
+
+        <div class="color-preview">
+
+            <div class="color-item">
+                <span
+                    class="color-circle"
+                    style="background-color: {{ primary_color|default:'#2563EB' }};">
+                </span>
+                <span>اللون الأساسي</span>
+            </div>
+
+            <div class="color-item">
+                <span
+                    class="color-circle"
+                    style="background-color: {{ secondary_color|default:'#0D9488' }};">
+                </span>
+                <span>اللون الثانوي</span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ملاحظات العميل -->
+    <section class="review-card">
+
+        <h2 class="section-title">
+            <span class="section-icon">📝</span>
+            ملاحظاتك ومتطلباتك
+        </h2>
+
+        {% if customer_notes %}
+            <div class="notes-box">{{ customer_notes }}</div>
+        {% else %}
+            <div class="no-notes">
+                لم تتم إضافة ملاحظات.
+            </div>
+        {% endif %}
+
+    </section>
+
+    <!-- المدة -->
+    <section class="review-card">
+
+        <h2 class="section-title">
+            <span class="section-icon">⏱️</span>
+            مدة التنفيذ
+        </h2>
+
+        <div class="review-row">
+            <span class="row-label">المدة التقديرية لإعداد البرنامج</span>
+            <strong class="row-value days-value">
+                {{ total_days }} يوم
+            </strong>
+        </div>
+
+    </section>
+
+    <!-- السعر -->
+    <section class="review-card price-card">
+
+        <h2 class="section-title">
+            <span class="section-icon">💰</span>
+            ملخص التكلفة
+        </h2>
+
+        <div class="price-line">
+            <span>إجمالي البرنامج والتنفيذ والمنصة واللغة والإضافات</span>
+            <strong>{{ total_price|floatformat:2 }} ج.م</strong>
+        </div>
+
+        <div class="price-line total-line">
+            <span class="total-label">الإجمالي النهائي</span>
+            <div>
+                <div class="total-price">
+                    {{ total_price|floatformat:2 }} ج.م
+                </div>
+                <div class="currency-label">جنيه مصري</div>
+            </div>
+        </div>
+
+        <div class="security-note">
+            <span>🔒</span>
+            <span>
+                لن يتم إنشاء الطلب النهائي إلا بعد تأكيدك.
+                ستنتقل بعد ذلك إلى صفحة طرق الدفع المتاحة.
+            </span>
+        </div>
+
+    </section>
+
+    <!-- الأزرار -->
     <div class="actions">
 
         <a href="{% url 'configurator' %}" class="back-btn">
-            تعديل الاختيارات
+            ← تعديل الاختيارات
         </a>
 
-        <form method="POST" action="{% url 'confirm_order' %}" style="flex:1;">
+        <form method="POST" action="{% url 'confirm_order' %}">
             {% csrf_token %}
-            <button type="submit" class="confirm-btn" style="width:100%;">
-                تأكيد الطلب والمتابعة للدفع
+
+            <button type="submit" class="confirm-btn">
+                تأكيد الطلب والمتابعة للدفع ←
             </button>
         </form>
 
     </div>
 
-</div>
+</main>
 
 </body>
 </html>

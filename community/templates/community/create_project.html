@@ -1,0 +1,212 @@
+ {% extends "base.html" %}
+{% load static %}
+
+{% block title %}إضافة مشروع جديد | مجتمع MOMKEN BARAMEGY{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'community/css/community.css' %}">
+<link rel="stylesheet" href="{% static 'community/css/create_project.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="create-project-page">
+
+    <section class="create-project-hero">
+        <div class="create-project-hero-content">
+            <span class="create-project-eyebrow">MOMKEN BARAMEGY COMMUNITY</span>
+            <h1>شارك مشروعك مع المجتمع</h1>
+            <p>
+                اعرض أعمالك ومشاريعك، وعرّف الناس بمهاراتك وأفكارك.
+                سيتم مراجعة المشروع من الإدارة قبل نشره للعامة.
+            </p>
+        </div>
+
+        <div class="create-project-hero-icon">
+            <i class="fa-solid fa-rocket"></i>
+        </div>
+    </section>
+
+    <div class="create-project-layout">
+
+        <section class="create-project-card">
+
+            <div class="create-project-card-header">
+                <div>
+                    <span class="section-kicker">مشروع جديد</span>
+                    <h2>بيانات المشروع</h2>
+                    <p>املأ البيانات التالية بعناية لعرض مشروعك بشكل احترافي.</p>
+                </div>
+                <span class="create-project-step">01 / 01</span>
+            </div>
+
+            {% if messages %}
+                <div class="community-messages">
+                    {% for message in messages %}
+                        <div class="community-message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" class="create-project-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}">
+                        اسم المشروع <span>*</span>
+                    </label>
+                    {{ form.title }}
+                    {% for error in form.title.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}">
+                        وصف المشروع <span>*</span>
+                    </label>
+                    {{ form.description }}
+                    <small class="field-hint">
+                        اشرح فكرة المشروع وأهم وظائفه وما يقدمه للمستخدم.
+                    </small>
+                    {% for error in form.description.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.category.id_for_label }}">
+                            تصنيف المشروع <span>*</span>
+                        </label>
+                        {{ form.category }}
+                        {% for error in form.category.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.technologies.id_for_label }}">
+                            التقنيات المستخدمة
+                        </label>
+                        {{ form.technologies }}
+                        <small class="field-hint">
+                            مثال: Python, Django, HTML, CSS
+                        </small>
+                        {% for error in form.technologies.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.project_url.id_for_label }}">
+                        رابط المشروع
+                    </label>
+                    {{ form.project_url }}
+                    <small class="field-hint">
+                        رابط الموقع أو النسخة التجريبية إن وجد.
+                    </small>
+                    {% for error in form.project_url.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.cover_image.id_for_label }}">
+                        صورة غلاف المشروع
+                    </label>
+
+                    <div class="project-image-upload">
+                        <div class="upload-icon">
+                            <i class="fa-regular fa-image"></i>
+                        </div>
+
+                        <div class="upload-text">
+                            <strong>اختر صورة للمشروع</strong>
+                            <span>يفضل استخدام صورة واضحة تعبر عن المشروع.</span>
+                        </div>
+
+                        {{ form.cover_image }}
+                    </div>
+
+                    {% for error in form.cover_image.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+
+                    <div class="image-preview" id="imagePreview" hidden>
+                        <img id="previewImage" src="" alt="معاينة صورة المشروع">
+                        <button type="button" id="removePreview">إزالة الصورة</button>
+                    </div>
+                </div>
+
+                <div class="submission-notice">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>
+                        <strong>مراجعة المشروع قبل النشر</strong>
+                        <p>
+                            بعد إرسال المشروع، ستتم مراجعته من الإدارة.
+                            لن يظهر للعامة إلا بعد الموافقة عليه.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'community:home' %}" class="cancel-project-btn">
+                        إلغاء
+                    </a>
+
+                    <button type="submit" class="submit-project-btn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        إرسال المشروع للمراجعة
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+        <aside class="create-project-sidebar">
+
+            <div class="project-tips-card">
+                <div class="tips-icon">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+
+                <h3>نصائح لمشروع مميز</h3>
+
+                <ul>
+                    <li>اختر اسمًا واضحًا ومميزًا.</li>
+                    <li>اكتب وصفًا يشرح فكرة المشروع.</li>
+                    <li>أضف صورة غلاف مناسبة.</li>
+                    <li>اذكر التقنيات المستخدمة.</li>
+                    <li>أضف رابطًا تجريبيًا إن توفر.</li>
+                </ul>
+            </div>
+
+            <div class="project-status-card">
+                <div class="status-card-icon">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+                <h3>ماذا يحدث بعد الإرسال؟</h3>
+                <p>
+                    سيصل مشروعك إلى لوحة مراجعة الإدارة، وبعد الموافقة
+                    سيظهر في صفحة المجتمع ويمكن للزوار تصفحه.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'community/js/create_project.js' %}"></script>
+{% endblock %}

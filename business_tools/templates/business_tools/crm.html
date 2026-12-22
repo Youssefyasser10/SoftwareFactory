@@ -1,0 +1,980 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}إدارة العملاء CRM | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.crm-page {
+    direction: rtl;
+    color: #F8FAFC;
+    padding: 25px;
+    max-width: 1500px;
+    margin: auto;
+}
+
+.crm-header {
+    background: linear-gradient(135deg, #172B4D, #1D4ED8);
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.crm-header h1 {
+    margin: 0 0 10px;
+    font-size: 28px;
+}
+
+.crm-header p {
+    color: #DBEAFE;
+    margin: 0;
+}
+
+.crm-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.crm-stat {
+    background: #182438;
+    border: 1px solid #293B56;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.crm-stat span {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+.crm-stat strong {
+    display: block;
+    font-size: 27px;
+    margin-top: 10px;
+}
+
+.crm-layout {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.crm-panel {
+    background: #182438;
+    border: 1px solid #293B56;
+    border-radius: 17px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.crm-panel h2 {
+    font-size: 19px;
+    margin: 0 0 20px;
+}
+
+.crm-field {
+    margin-bottom: 15px;
+}
+
+.crm-field label {
+    display: block;
+    color: #CBD5E1;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.crm-field input,
+.crm-field select,
+.crm-field textarea,
+.crm-toolbar input,
+.crm-toolbar select {
+    width: 100%;
+    background: #0D1423;
+    border: 1px solid #334155;
+    color: #F8FAFC;
+    border-radius: 9px;
+    padding: 11px 12px;
+    outline: none;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.crm-field input:focus,
+.crm-field select:focus,
+.crm-field textarea:focus,
+.crm-toolbar input:focus,
+.crm-toolbar select:focus {
+    border-color: #3B82F6;
+}
+
+.crm-field textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.crm-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 17px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.crm-btn:hover {
+    opacity: .85;
+    transform: translateY(-1px);
+}
+
+.crm-btn-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.crm-btn-secondary {
+    background: #334155;
+    color: white;
+}
+
+.crm-btn-danger {
+    background: #7F1D1D;
+    color: #FECACA;
+}
+
+.crm-btn-success {
+    background: #065F46;
+    color: #D1FAE5;
+}
+
+.crm-form-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.crm-form-actions button {
+    flex: 1;
+}
+
+.crm-toolbar {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) 190px auto;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.crm-table-wrap {
+    overflow-x: auto;
+}
+
+.crm-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+}
+
+.crm-table th {
+    background: #111C2E;
+    color: #94A3B8;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 14px 12px;
+    text-align: right;
+}
+
+.crm-table td {
+    border-bottom: 1px solid #293B56;
+    padding: 14px 12px;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.crm-table tr:hover td {
+    background: #1D2D45;
+}
+
+.crm-customer-name {
+    font-weight: bold;
+    color: #F8FAFC;
+}
+
+.crm-muted {
+    color: #94A3B8;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.crm-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.status-lead {
+    background: #422006;
+    color: #FCD34D;
+}
+
+.status-interested {
+    background: #172554;
+    color: #93C5FD;
+}
+
+.status-customer {
+    background: #064E3B;
+    color: #6EE7B7;
+}
+
+.status-inactive {
+    background: #374151;
+    color: #D1D5DB;
+}
+
+.crm-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.crm-actions button {
+    font-size: 11px;
+    padding: 7px 9px;
+}
+
+.crm-empty {
+    text-align: center;
+    color: #94A3B8;
+    padding: 45px 15px;
+}
+
+.crm-notice {
+    background: #102B45;
+    border: 1px solid #1E4970;
+    color: #BFDBFE;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    margin-top: 20px;
+    line-height: 1.8;
+}
+
+.crm-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.crm-modal.active {
+    display: flex;
+}
+
+.crm-modal-content {
+    width: 100%;
+    max-width: 550px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #182438;
+    border: 1px solid #334155;
+    border-radius: 17px;
+    padding: 23px;
+}
+
+.crm-modal-content h2 {
+    margin-top: 0;
+}
+
+.crm-timeline {
+    margin-top: 20px;
+}
+
+.crm-timeline-item {
+    border-right: 2px solid #3B82F6;
+    padding: 5px 13px 15px;
+    margin-right: 5px;
+    margin-bottom: 10px;
+    background: #111C2E;
+    border-radius: 0 9px 9px 0;
+}
+
+.crm-timeline-item strong {
+    font-size: 13px;
+}
+
+.crm-timeline-item p {
+    color: #CBD5E1;
+    font-size: 13px;
+    margin: 7px 0;
+    white-space: pre-wrap;
+}
+
+.crm-timeline-item small {
+    color: #64748B;
+}
+
+@media (max-width: 1100px) {
+    .crm-stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .crm-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .crm-page {
+        padding: 12px;
+    }
+
+    .crm-header {
+        padding: 22px;
+    }
+
+    .crm-header h1 {
+        font-size: 22px;
+    }
+
+    .crm-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9px;
+    }
+
+    .crm-stat {
+        padding: 14px;
+    }
+
+    .crm-stat strong {
+        font-size: 22px;
+    }
+
+    .crm-toolbar {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="crm-page">
+
+    <div class="crm-header">
+        <h1>👥 إدارة علاقات العملاء CRM</h1>
+        <p>نظّم بيانات عملائك، تابع فرص البيع، وسجّل جميع تفاعلاتك معهم من مكان واحد.</p>
+    </div>
+
+    <div class="crm-stats">
+        <div class="crm-stat">
+            <span>إجمالي العملاء</span>
+            <strong id="statTotal">0</strong>
+        </div>
+
+        <div class="crm-stat">
+            <span>عملاء محتملون</span>
+            <strong id="statLeads">0</strong>
+        </div>
+
+        <div class="crm-stat">
+            <span>عملاء مهتمون</span>
+            <strong id="statInterested">0</strong>
+        </div>
+
+        <div class="crm-stat">
+            <span>عملاء حاليون</span>
+            <strong id="statCustomers">0</strong>
+        </div>
+
+        <div class="crm-stat">
+            <span>غير نشطين</span>
+            <strong id="statInactive">0</strong>
+        </div>
+    </div>
+
+    <div class="crm-layout">
+
+        <!-- نموذج إضافة وتعديل العملاء -->
+        <section class="crm-panel">
+
+            <h2 id="formTitle">➕ إضافة عميل جديد</h2>
+
+            <form id="customerForm">
+
+                <input type="hidden" id="customerId">
+
+                <div class="crm-field">
+                    <label>اسم العميل *</label>
+                    <input type="text" id="customerName" maxlength="120" required placeholder="اسم العميل">
+                </div>
+
+                <div class="crm-field">
+                    <label>اسم الشركة</label>
+                    <input type="text" id="customerCompany" maxlength="120" placeholder="اسم الشركة">
+                </div>
+
+                <div class="crm-field">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" id="customerPhone" maxlength="30" placeholder="رقم الهاتف">
+                </div>
+
+                <div class="crm-field">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="customerEmail" maxlength="254" placeholder="example@email.com">
+                </div>
+
+                <div class="crm-field">
+                    <label>حالة العميل</label>
+                    <select id="customerStatus">
+                        <option value="lead">عميل محتمل</option>
+                        <option value="interested">مهتم</option>
+                        <option value="customer">عميل حالي</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                </div>
+
+                <div class="crm-field">
+                    <label>مصدر العميل</label>
+                    <select id="customerSource">
+                        <option value="الموقع الإلكتروني">الموقع الإلكتروني</option>
+                        <option value="فيسبوك">فيسبوك</option>
+                        <option value="إحالة">إحالة من شخص</option>
+                        <option value="إعلان">إعلان</option>
+                        <option value="اتصال مباشر">اتصال مباشر</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+
+                <div class="crm-field">
+                    <label>موعد المتابعة القادمة</label>
+                    <input type="date" id="customerFollowUp">
+                </div>
+
+                <div class="crm-field">
+                    <label>ملاحظات أولية</label>
+                    <textarea id="customerNotes" maxlength="2000" placeholder="معلومات إضافية عن العميل..."></textarea>
+                </div>
+
+                <div class="crm-form-actions">
+                    <button type="submit" class="crm-btn crm-btn-primary" id="saveCustomerBtn">
+                        حفظ العميل
+                    </button>
+
+                    <button type="button" class="crm-btn crm-btn-secondary" id="cancelEditBtn" style="display:none">
+                        إلغاء
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- قائمة العملاء -->
+        <section class="crm-panel">
+
+            <h2>📋 قائمة العملاء</h2>
+
+            <div class="crm-toolbar">
+
+                <input
+                    type="search"
+                    id="searchCustomers"
+                    placeholder="ابحث بالاسم أو الهاتف أو الشركة..."
+                >
+
+                <select id="filterStatus">
+                    <option value="">كل الحالات</option>
+                    <option value="lead">عملاء محتملون</option>
+                    <option value="interested">مهتمون</option>
+                    <option value="customer">عملاء حاليون</option>
+                    <option value="inactive">غير نشطين</option>
+                </select>
+
+                <button type="button" class="crm-btn crm-btn-success" id="exportBtn">
+                    📥 تصدير CSV
+                </button>
+
+            </div>
+
+            <div class="crm-table-wrap">
+                <table class="crm-table">
+                    <thead>
+                        <tr>
+                            <th>العميل</th>
+                            <th>التواصل</th>
+                            <th>الحالة</th>
+                            <th>المتابعة القادمة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customersTable"></tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="crm-empty" style="display:none">
+                <div style="font-size:40px">👥</div>
+                <h3>لا يوجد عملاء حتى الآن</h3>
+                <p>ابدأ بإضافة أول عميل إلى قاعدة بياناتك.</p>
+            </div>
+
+            <div id="noResults" class="crm-empty" style="display:none">
+                لا توجد نتائج مطابقة لبحثك.
+            </div>
+
+        </section>
+
+    </div>
+
+    <div class="crm-notice">
+        ⚠️ يتم حفظ بيانات CRM حاليًا في التخزين المحلي للمتصفح.
+        البيانات متاحة على هذا المتصفح والجهاز فقط، ولا تتم مزامنتها مع حسابات المستخدمين أو الأجهزة الأخرى.
+        لا تستخدم هذه النسخة لتخزين بيانات عملاء سرية أو حساسة.
+    </div>
+
+</div>
+
+<!-- نافذة سجل المتابعة -->
+<div class="crm-modal" id="followUpModal">
+
+    <div class="crm-modal-content">
+
+        <h2>📝 سجل تواصل العميل</h2>
+
+        <p id="modalCustomerName" style="color:#94A3B8"></p>
+
+        <form id="followUpForm">
+
+            <input type="hidden" id="followUpCustomerId">
+
+            <div class="crm-field">
+                <label>نوع التواصل</label>
+                <select id="followUpType">
+                    <option value="مكالمة هاتفية">مكالمة هاتفية</option>
+                    <option value="رسالة">رسالة</option>
+                    <option value="اجتماع">اجتماع</option>
+                    <option value="بريد إلكتروني">بريد إلكتروني</option>
+                    <option value="متابعة أخرى">متابعة أخرى</option>
+                </select>
+            </div>
+
+            <div class="crm-field">
+                <label>تفاصيل التواصل *</label>
+                <textarea id="followUpDetails" required maxlength="2000" placeholder="اكتب ملخص التواصل مع العميل..."></textarea>
+            </div>
+
+            <div class="crm-field">
+                <label>موعد المتابعة القادمة</label>
+                <input type="date" id="nextFollowUp">
+            </div>
+
+            <button type="submit" class="crm-btn crm-btn-primary">
+                حفظ المتابعة
+            </button>
+
+        </form>
+
+        <div class="crm-timeline">
+            <h3>سجل التواصل السابق</h3>
+            <div id="followUpHistory"></div>
+        </div>
+
+        <button type="button" class="crm-btn crm-btn-secondary" id="closeModalBtn" style="width:100%;margin-top:15px">
+            إغلاق
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const STORAGE_KEY = "momken_crm_customers_v1";
+
+    const statusLabels = {
+        lead: "عميل محتمل",
+        interested: "مهتم",
+        customer: "عميل حالي",
+        inactive: "غير نشط"
+    };
+
+    let customers = [];
+
+    const $ = id => document.getElementById(id);
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function loadCustomers() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            customers = Array.isArray(saved) ? saved.filter(item =>
+                item && typeof item === "object" &&
+                typeof item.id === "string" &&
+                typeof item.name === "string"
+            ) : [];
+        } catch (error) {
+            customers = [];
+            alert("تعذر قراءة بيانات العملاء المحفوظة. لم يتم تحميل البيانات.");
+        }
+    }
+
+    function saveCustomers() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+            return true;
+        } catch (error) {
+            alert("تعذر حفظ البيانات. قد تكون مساحة التخزين ممتلئة.");
+            return false;
+        }
+    }
+
+    function generateId() {
+        if (window.crypto && crypto.randomUUID) {
+            return crypto.randomUUID();
+        }
+        return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function formatDate(date) {
+        if (!date) return "—";
+        return escapeHTML(date);
+    }
+
+    function getCustomer(id) {
+        return customers.find(customer => customer.id === id);
+    }
+
+    function updateStats() {
+        $("statTotal").textContent = customers.length;
+        $("statLeads").textContent = customers.filter(c => c.status === "lead").length;
+        $("statInterested").textContent = customers.filter(c => c.status === "interested").length;
+        $("statCustomers").textContent = customers.filter(c => c.status === "customer").length;
+        $("statInactive").textContent = customers.filter(c => c.status === "inactive").length;
+    }
+
+    function renderCustomers() {
+        updateStats();
+
+        const search = $("searchCustomers").value.trim().toLowerCase();
+        const status = $("filterStatus").value;
+
+        const filtered = customers.filter(customer => {
+            const searchable = [
+                customer.name,
+                customer.company,
+                customer.phone,
+                customer.email
+            ].join(" ").toLowerCase();
+
+            return searchable.includes(search) &&
+                (!status || customer.status === status);
+        });
+
+        const tbody = $("customersTable");
+        tbody.innerHTML = "";
+
+        $("emptyState").style.display =
+            customers.length === 0 ? "block" : "none";
+
+        $("noResults").style.display =
+            customers.length > 0 && filtered.length === 0 ? "block" : "none";
+
+        filtered.forEach(customer => {
+            const row = document.createElement("tr");
+
+            const statusClass = {
+                lead: "status-lead",
+                interested: "status-interested",
+                customer: "status-customer",
+                inactive: "status-inactive"
+            }[customer.status] || "status-inactive";
+
+            row.innerHTML = `
+                <td>
+                    <div class="crm-customer-name">${escapeHTML(customer.name)}</div>
+                    <div class="crm-muted">${escapeHTML(customer.company || "بدون شركة")}</div>
+                </td>
+
+                <td>
+                    <div>${escapeHTML(customer.phone || "لا يوجد هاتف")}</div>
+                    <div class="crm-muted">${escapeHTML(customer.email || "لا يوجد بريد")}</div>
+                </td>
+
+                <td>
+                    <span class="crm-status ${statusClass}">
+                        ${escapeHTML(statusLabels[customer.status] || "غير محدد")}
+                    </span>
+                </td>
+
+                <td>${formatDate(customer.followUp)}</td>
+
+                <td>
+                    <div class="crm-actions">
+                        <button class="crm-btn crm-btn-primary" data-action="edit" data-id="${escapeHTML(customer.id)}">تعديل</button>
+                        <button class="crm-btn crm-btn-success" data-action="history" data-id="${escapeHTML(customer.id)}">متابعة</button>
+                        <button class="crm-btn crm-btn-danger" data-action="delete" data-id="${escapeHTML(customer.id)}">حذف</button>
+                    </div>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    function resetForm() {
+        $("customerForm").reset();
+        $("customerId").value = "";
+        $("formTitle").textContent = "➕ إضافة عميل جديد";
+        $("saveCustomerBtn").textContent = "حفظ العميل";
+        $("cancelEditBtn").style.display = "none";
+    }
+
+    $("customerForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const id = $("customerId").value;
+
+        const data = {
+            name: $("customerName").value.trim(),
+            company: $("customerCompany").value.trim(),
+            phone: $("customerPhone").value.trim(),
+            email: $("customerEmail").value.trim(),
+            status: $("customerStatus").value,
+            source: $("customerSource").value,
+            followUp: $("customerFollowUp").value,
+            notes: $("customerNotes").value.trim()
+        };
+
+        if (!data.name) {
+            alert("من فضلك أدخل اسم العميل.");
+            return;
+        }
+
+        if (id) {
+            const customer = getCustomer(id);
+            if (!customer) return;
+
+            Object.assign(customer, data);
+            customer.updatedAt = new Date().toISOString();
+        } else {
+            customers.unshift({
+                id: generateId(),
+                ...data,
+                createdAt: new Date().toISOString(),
+                history: []
+            });
+        }
+
+        if (!saveCustomers()) return;
+
+        resetForm();
+        renderCustomers();
+    });
+
+    $("cancelEditBtn").addEventListener("click", resetForm);
+
+    $("customersTable").addEventListener("click", function (event) {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+
+        const id = button.dataset.id;
+        const action = button.dataset.action;
+        const customer = getCustomer(id);
+
+        if (!customer) return;
+
+        if (action === "edit") {
+            $("customerId").value = customer.id;
+            $("customerName").value = customer.name || "";
+            $("customerCompany").value = customer.company || "";
+            $("customerPhone").value = customer.phone || "";
+            $("customerEmail").value = customer.email || "";
+            $("customerStatus").value = customer.status || "lead";
+            $("customerSource").value = customer.source || "أخرى";
+            $("customerFollowUp").value = customer.followUp || "";
+            $("customerNotes").value = customer.notes || "";
+
+            $("formTitle").textContent = "✏️ تعديل بيانات العميل";
+            $("saveCustomerBtn").textContent = "حفظ التعديلات";
+            $("cancelEditBtn").style.display = "block";
+
+            $("customerName").focus();
+        }
+
+        if (action === "delete") {
+            if (!confirm(`هل أنت متأكد من حذف العميل "${customer.name}" وسجل متابعته؟`)) {
+                return;
+            }
+
+            customers = customers.filter(c => c.id !== id);
+
+            if (saveCustomers()) {
+                renderCustomers();
+                if ($("customerId").value === id) resetForm();
+            }
+        }
+
+        if (action === "history") {
+            openFollowUpModal(customer);
+        }
+    });
+
+    function openFollowUpModal(customer) {
+        $("followUpCustomerId").value = customer.id;
+        $("modalCustomerName").textContent = customer.name;
+        $("nextFollowUp").value = customer.followUp || "";
+        $("followUpDetails").value = "";
+
+        renderHistory(customer);
+
+        $("followUpModal").classList.add("active");
+    }
+
+    function renderHistory(customer) {
+        const history = Array.isArray(customer.history) ? customer.history : [];
+        const container = $("followUpHistory");
+
+        if (!history.length) {
+            container.innerHTML = '<div class="crm-empty">لا يوجد سجل تواصل سابق.</div>';
+            return;
+        }
+
+        container.innerHTML = history.map(item => `
+            <div class="crm-timeline-item">
+                <strong>${escapeHTML(item.type)}</strong>
+                <p>${escapeHTML(item.details)}</p>
+                <small>${escapeHTML(item.date)}</small>
+            </div>
+        `).join("");
+    }
+
+    $("followUpForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const customer = getCustomer($("followUpCustomerId").value);
+        if (!customer) return;
+
+        const details = $("followUpDetails").value.trim();
+        if (!details) {
+            alert("اكتب تفاصيل المتابعة أولاً.");
+            return;
+        }
+
+        if (!Array.isArray(customer.history)) {
+            customer.history = [];
+        }
+
+        customer.history.unshift({
+            type: $("followUpType").value,
+            details: details,
+            date: new Date().toLocaleString("ar-EG")
+        });
+
+        customer.followUp = $("nextFollowUp").value;
+        customer.updatedAt = new Date().toISOString();
+
+        if (!saveCustomers()) return;
+
+        $("followUpDetails").value = "";
+        renderHistory(customer);
+        renderCustomers();
+
+        alert("تم حفظ سجل المتابعة بنجاح.");
+    });
+
+    function closeModal() {
+        $("followUpModal").classList.remove("active");
+    }
+
+    $("closeModalBtn").addEventListener("click", closeModal);
+
+    $("followUpModal").addEventListener("click", function (event) {
+        if (event.target === this) closeModal();
+    });
+
+    $("searchCustomers").addEventListener("input", renderCustomers);
+    $("filterStatus").addEventListener("change", renderCustomers);
+
+    function exportCSV() {
+        if (!customers.length) {
+            alert("لا توجد بيانات لتصديرها.");
+            return;
+        }
+
+        const headers = [
+            "اسم العميل",
+            "الشركة",
+            "الهاتف",
+            "البريد الإلكتروني",
+            "الحالة",
+            "المصدر",
+            "المتابعة القادمة",
+            "الملاحظات",
+            "عدد المتابعات"
+        ];
+
+        const rows = customers.map(customer => [
+            customer.name,
+            customer.company,
+            customer.phone,
+            customer.email,
+            statusLabels[customer.status] || "",
+            customer.source,
+            customer.followUp,
+            customer.notes,
+            Array.isArray(customer.history) ? customer.history.length : 0
+        ]);
+
+        function csvCell(value) {
+            return '"' + String(value ?? "").replace(/"/g, '""') + '"';
+        }
+
+        const csv = [
+            headers.map(csvCell).join(","),
+            ...rows.map(row => row.map(csvCell).join(","))
+        ].join("\r\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "MOMKEN_CRM_Customers.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    }
+
+    $("exportBtn").addEventListener("click", exportCSV);
+
+    loadCustomers();
+    renderCustomers();
+
+})();
+</script>
+
+{% endblock %}

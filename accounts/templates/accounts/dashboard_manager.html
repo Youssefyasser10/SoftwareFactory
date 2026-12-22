@@ -1,29 +1,30 @@
-
 {% extends "base.html" %}
 
-{% block title %}لوحة تحكم المدير | SoftwareFactory{% endblock %}
+{% block title %}لوحة تحكم المدير | MOMKEN BARAMEGY{% endblock %}
 
 {% block content %}
 
 <div class="manager-dashboard">
 
-    <div class="manager-welcome">
+    <!-- Welcome -->
+    <section class="manager-welcome">
         <div>
             <span class="welcome-label">MOMKEN BARAMEGY</span>
             <h1>لوحة تحكم المدير</h1>
-            <p>مرحباً بك، إليك ملخص أداء المنصة اليوم.</p>
+            <p>مرحباً بك، إليك نظرة شاملة على أداء المنصة وإدارتها.</p>
         </div>
-        <div class="welcome-icon">⚙️</div>
-    </div>
 
-    <!-- الإحصائيات -->
-    <div class="stats-grid">
+        <div class="welcome-icon">⚙️</div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-grid">
 
         <div class="stat-card">
             <div class="stat-icon">👥</div>
             <div>
                 <p>إجمالي العملاء</p>
-                <h2>{{ total_customers }}</h2>
+                <h2>{{ total_customers|default:0 }}</h2>
             </div>
         </div>
 
@@ -31,7 +32,7 @@
             <div class="stat-icon">🌐</div>
             <div>
                 <p>إجمالي الزوار</p>
-                <h2>{{ total_visitors }}</h2>
+                <h2>{{ total_visitors|default:0 }}</h2>
             </div>
         </div>
 
@@ -39,7 +40,7 @@
             <div class="stat-icon">📅</div>
             <div>
                 <p>زوار اليوم</p>
-                <h2>{{ today_visitors }}</h2>
+                <h2>{{ today_visitors|default:0 }}</h2>
             </div>
         </div>
 
@@ -47,7 +48,7 @@
             <div class="stat-icon">📊</div>
             <div>
                 <p>زوار آخر 7 أيام</p>
-                <h2>{{ weekly_visitors }}</h2>
+                <h2>{{ weekly_visitors|default:0 }}</h2>
             </div>
         </div>
 
@@ -63,13 +64,90 @@
             <div class="stat-icon">✉️</div>
             <div>
                 <p>رسائل غير مقروءة</p>
-                <h2>{{ unread_messages }}</h2>
+                <h2>{{ unread_messages|default:0 }}</h2>
             </div>
         </div>
 
-    </div>
+        <div class="stat-card community-stat">
+            <div class="stat-icon">📝</div>
+            <div>
+                <p>منشورات تنتظر المراجعة</p>
+                <h2>{{ pending_projects_count|default:0 }}</h2>
+            </div>
+        </div>
 
-    <!-- آخر الطلبات -->
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="dashboard-panel">
+
+        <div class="panel-header">
+            <div>
+                <h2>إدارة المنصة</h2>
+                <p>انتقل مباشرة إلى القسم الذي تريد إدارته.</p>
+            </div>
+            <span class="panel-icon">🧭</span>
+        </div>
+
+        <div class="management-grid">
+
+            <a href="{% url 'manager_orders' %}"
+               class="management-card">
+
+                <span class="management-icon">📦</span>
+
+                <div>
+                    <h3>إدارة الطلبات</h3>
+                    <p>عرض الطلبات ومتابعة حالتها.</p>
+                </div>
+
+                <span class="management-arrow">←</span>
+            </a>
+
+            <a href="{% url 'accounts:manager_messages' %}"
+               class="management-card">
+
+                <span class="management-icon">✉️</span>
+
+                <div>
+                    <h3>رسائل العملاء</h3>
+                    <p>قراءة الرسائل والرد على العملاء.</p>
+                </div>
+
+                <span class="management-arrow">←</span>
+            </a>
+
+            <a href="#free-services"
+               class="management-card">
+
+                <span class="management-icon">🎁</span>
+
+                <div>
+                    <h3>الخدمات المجانية</h3>
+                    <p>الانتقال إلى ملخص طلبات الخدمات المجانية.</p>
+                </div>
+
+                <span class="management-arrow">←</span>
+            </a>
+
+            <a href="/accounts/dashboard/manager/community/"
+               class="management-card community-management">
+
+                <span class="management-icon">📝</span>
+
+                <div>
+                    <h3>مراجعة منشورات المجتمع</h3>
+                    <p>مراجعة المشاريع والموافقة عليها أو رفضها.</p>
+                </div>
+
+                <span class="management-arrow">←</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Recent Orders -->
     <section class="dashboard-panel">
 
         <div class="panel-header">
@@ -77,10 +155,15 @@
                 <h2>أحدث الطلبات</h2>
                 <p>آخر الطلبات المسجلة على المنصة.</p>
             </div>
-            <span class="panel-icon">📦</span>
+
+            <a href="{% url 'manager_orders' %}"
+               class="panel-action">
+                جميع الطلبات ←
+            </a>
         </div>
 
         {% if orders %}
+
         <div class="recent-orders">
 
             <table>
@@ -96,64 +179,114 @@
                 </thead>
 
                 <tbody>
-                    {% for order in orders %}
-                    {% if forloop.counter <= 5 %}
+                    {% for order in orders|slice:":5" %}
                     <tr>
                         <td>#{{ order.id }}</td>
                         <td>{{ order.customer.username }}</td>
                         <td>{{ order.program }}</td>
-                        <td>{{ order.total_price }}</td>
-                        <td>{{ order.get_status_display }}</td>
+                        <td>
+                            {{ order.total_price }}
+                            {{ order.get_currency_display }}
+                        </td>
+                        <td>
+                            <span class="order-status">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
                         <td>{{ order.created_at|date:"Y-m-d" }}</td>
                     </tr>
-                    {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
 
         </div>
+
         {% else %}
-            <div class="empty-state">
-                لا توجد طلبات حتى الآن.
-            </div>
+
+        <div class="empty-state">
+            <span>📦</span>
+            <p>لا توجد طلبات حتى الآن.</p>
+        </div>
+
         {% endif %}
 
     </section>
 
-    <!-- ملخص النشاط -->
-    <div class="activity-grid">
+    <!-- Activity Sections -->
+    <section class="activity-grid">
 
-        <div class="activity-card">
-            <span>🎁</span>
-            <div>
-                <h3>طلبات الخدمات المجانية</h3>
-                <p>{{ free_requests|length }} طلب مسجل</p>
+        <div class="activity-card" id="free-services">
+
+            <div class="activity-heading">
+                <span class="activity-icon">🎁</span>
+                <div>
+                    <h3>طلبات الخدمات المجانية</h3>
+                    <p>{{ free_requests|length }} طلب مسجل</p>
+                </div>
             </div>
+
+            <div class="activity-footer">
+                <span>طلبات العملاء للخدمات المجانية</span>
+            </div>
+
         </div>
 
         <div class="activity-card">
-            <span>✉️</span>
-            <div>
-                <h3>رسائل العملاء</h3>
-                <p>{{ unread_messages }} رسالة تحتاج للمراجعة</p>
+
+            <div class="activity-heading">
+                <span class="activity-icon">✉️</span>
+                <div>
+                    <h3>رسائل العملاء</h3>
+                    <p>{{ unread_messages }} رسالة تحتاج للمراجعة</p>
+                </div>
             </div>
+
+            <div class="activity-footer">
+                <a href="{% url 'accounts:manager_messages' %}">
+                    فتح الرسائل ←
+                </a>
+            </div>
+
         </div>
 
-    </div>
+        <div class="activity-card">
+
+            <div class="activity-heading">
+                <span class="activity-icon">📝</span>
+                <div>
+                    <h3>مجتمع المنصة</h3>
+                    <p>{{ pending_projects_count|default:0 }} منشور بانتظار المراجعة</p>
+                </div>
+            </div>
+
+            <div class="activity-footer">
+                <a href="/accounts/dashboard/manager/community/">
+                    مراجعة المنشورات ←
+                </a>
+            </div>
+
+        </div>
+
+    </section>
 
 </div>
 
 <style>
+
 .manager-dashboard {
-    color: #F8FAFC;
-    padding: 25px;
     direction: rtl;
+    color: #F8FAFC;
+    background: #0D1423;
+    min-height: calc(100vh - 65px);
+    padding: 25px;
 }
+
+/* Welcome */
 
 .manager-welcome {
     background: linear-gradient(120deg, #192D49, #0D1423);
     border: 1px solid #30435D;
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 30px;
     display: flex;
     align-items: center;
@@ -165,6 +298,7 @@
     color: #60A5FA;
     font-size: 12px;
     letter-spacing: 2px;
+    font-weight: 700;
 }
 
 .manager-welcome h1 {
@@ -178,11 +312,13 @@
 }
 
 .welcome-icon {
-    font-size: 55px;
+    font-size: 48px;
     background: #263B57;
-    padding: 15px;
+    padding: 17px;
     border-radius: 15px;
 }
+
+/* Statistics */
 
 .stats-grid {
     display: grid;
@@ -194,18 +330,25 @@
 .stat-card {
     background: #192D49;
     border: 1px solid #30435D;
-    border-radius: 13px;
+    border-radius: 14px;
     padding: 20px;
     display: flex;
     align-items: center;
     gap: 15px;
+    transition: .2s ease;
+}
+
+.stat-card:hover {
+    border-color: #3B82F6;
+    transform: translateY(-3px);
 }
 
 .stat-icon {
     background: #263B57;
     padding: 13px;
-    border-radius: 10px;
+    border-radius: 11px;
     font-size: 23px;
+    flex-shrink: 0;
 }
 
 .stat-card p {
@@ -220,18 +363,25 @@
     margin: 0;
 }
 
+.community-stat {
+    border-color: #36577B;
+}
+
+/* Panels */
+
 .dashboard-panel {
     background: #192D49;
     border: 1px solid #30435D;
-    border-radius: 14px;
+    border-radius: 15px;
     padding: 22px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 }
 
 .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 15px;
     margin-bottom: 20px;
 }
 
@@ -249,6 +399,81 @@
 .panel-icon {
     font-size: 25px;
 }
+
+.panel-action {
+    color: #60A5FA;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.panel-action:hover {
+    color: #93C5FD;
+}
+
+/* Management Cards */
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.management-card {
+    background: #0D1423;
+    border: 1px solid #30435D;
+    border-radius: 13px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: #F8FAFC;
+    transition: .2s ease;
+    min-width: 0;
+}
+
+.management-card:hover {
+    border-color: #3B82F6;
+    background: #203653;
+    transform: translateY(-2px);
+}
+
+.management-icon {
+    background: #263B57;
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.management-card h3 {
+    font-size: 15px;
+    margin: 0 0 6px;
+}
+
+.management-card p {
+    color: #94A3B8;
+    font-size: 12px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.management-arrow {
+    color: #60A5FA;
+    margin-right: auto;
+    font-size: 19px;
+}
+
+.community-management {
+    border-color: #36577B;
+}
+
+/* Orders Table */
 
 .recent-orders {
     overflow-x: auto;
@@ -277,11 +502,32 @@
     background: #223A59;
 }
 
+.order-status {
+    display: inline-block;
+    background: #263B57;
+    color: #BFDBFE;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+/* Empty State */
+
 .empty-state {
     text-align: center;
-    padding: 25px;
+    padding: 30px;
     color: #94A3B8;
 }
+
+.empty-state span {
+    font-size: 30px;
+}
+
+.empty-state p {
+    margin-bottom: 0;
+}
+
+/* Activity */
 
 .activity-grid {
     display: grid;
@@ -294,12 +540,16 @@
     border: 1px solid #30435D;
     border-radius: 13px;
     padding: 20px;
+    scroll-margin-top: 90px;
+}
+
+.activity-heading {
     display: flex;
     align-items: center;
     gap: 15px;
 }
 
-.activity-card > span {
+.activity-icon {
     font-size: 28px;
 }
 
@@ -314,13 +564,36 @@
     margin: 0;
 }
 
+.activity-footer {
+    border-top: 1px solid #30435D;
+    margin-top: 17px;
+    padding-top: 13px;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.activity-footer a {
+    color: #60A5FA;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.activity-footer a:hover {
+    color: #93C5FD;
+}
+
+/* Responsive */
+
 @media (max-width: 900px) {
+
     .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
 }
 
 @media (max-width: 600px) {
+
     .manager-dashboard {
         padding: 12px;
     }
@@ -334,25 +607,36 @@
     }
 
     .welcome-icon {
-        font-size: 35px;
+        font-size: 32px;
+        padding: 12px;
     }
 
     .stats-grid,
-    .activity-grid {
+    .activity-grid,
+    .management-grid {
         grid-template-columns: 1fr;
     }
+
+    .dashboard-panel {
+        padding: 15px;
+    }
+
+    .panel-header {
+        align-items: flex-start;
+    }
+
+    .management-card {
+        padding: 14px;
+    }
+
 }
-/* خلفية لوحة تحكم المدير */
+
 .main-content:has(.manager-dashboard) {
     background: #0D1423 !important;
     color: #F8FAFC;
     min-height: calc(100vh - 65px);
 }
 
-.manager-dashboard {
-    background: #0D1423;
-    min-height: calc(100vh - 65px);
-}
 </style>
 
 {% endblock %}

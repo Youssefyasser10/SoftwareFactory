@@ -21,7 +21,7 @@ SECRET_KEY = os.getenv(
     'django-insecure-local-development-only-key'
 )
 
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
@@ -80,7 +80,9 @@ INSTALLED_APPS = [
     'orders',
     'products',
     'core',
+    'community',
     "django.contrib.sitemaps",
+    "business_tools",
 ]
 
 MIDDLEWARE = [
@@ -165,6 +167,11 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Google Drive Configuration
+GOOGLE_DRIVE_CLIENT_ID = os.getenv("GOOGLE_DRIVE_CLIENT_ID", "")
+GOOGLE_DRIVE_CLIENT_SECRET = os.getenv("GOOGLE_DRIVE_CLIENT_SECRET", "")
+GOOGLE_DRIVE_REFRESH_TOKEN = os.getenv("GOOGLE_DRIVE_REFRESH_TOKEN", "")
+GOOGLE_DRIVE_FOLDER_ID = os.getenv("GOOGLE_DRIVE_FOLDER_ID", "")
 # Static files storage
 if DEBUG:
     STORAGES = {

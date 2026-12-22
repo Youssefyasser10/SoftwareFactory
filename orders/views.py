@@ -2,10 +2,44 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from decimal import Decimal, ROUND_HALF_UP
-from .models import Order, FreeServiceRequest, Payment
+from .models import Order, FreeServiceRequest, Payment, OrderProgressUpdate
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.db import transaction
+from django.db.models import Prefetch
+
+
+def calculate_payment_amounts(order, percentage):
+    exchange_rate = Decimal("54.30")
+
+    amount = (
+        order.total_price * percentage
+    ).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP
+    )
+
+    if order.currency == "EGP":
+        return {
+            "currency": "EGP",
+            "amount": amount,
+            "exchange_rate": Decimal("1.0000"),
+            "amount_egp": amount,
+        }
+
+    amount_egp = (
+        amount * exchange_rate
+    ).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP
+    )
+
+    return {
+        "currency": "USD",
+        "amount": amount,
+        "exchange_rate": exchange_rate,
+        "amount_egp": amount_egp,
+    }
 
 
 
@@ -17,8 +51,13 @@ def select_payment(request):
 
     payment_method = request.POST.get("payment_method")
 
-    if payment_method != "orange_cash":
-        messages.error(request, "طريقة الدفع المتاحة حاليًا هي Orange Cash فقط.")
+    wallet_numbers = {
+        "orange_cash": "01286822485",
+        "vodafone_cash": "0102699227",
+    }
+
+    if payment_method not in wallet_numbers:
+        messages.error(request, "من فضلك اختر طريقة دفع صحيحة.")
         return redirect("configurator")
 
     order_id = request.session.get("current_order_id")
@@ -33,20 +72,9 @@ def select_payment(request):
         customer=request.user
     )
 
-    exchange_rate = Decimal("54.30")
-
-    deposit_amount = (
-        order.total_price * Decimal("0.20")
-    ).quantize(
-        Decimal("0.01"),
-        rounding=ROUND_HALF_UP
-    )
-
-    deposit_amount_egp = (
-        deposit_amount * exchange_rate
-    ).quantize(
-        Decimal("0.01"),
-        rounding=ROUND_HALF_UP
+    amounts = calculate_payment_amounts(
+        order,
+        Decimal("0.20")
     )
 
     order.payment_method = payment_method
@@ -58,20 +86,20 @@ def select_payment(request):
         payment_type="deposit",
         status="pending",
         defaults={
-            "amount": deposit_amount,
-            "exchange_rate": exchange_rate,
-            "amount_egp": deposit_amount_egp,
+            **amounts,
             "payment_method": payment_method,
         }
     )
 
     if not created and not payment.proof_image:
-        payment.amount = deposit_amount
-        payment.exchange_rate = exchange_rate
-        payment.amount_egp = deposit_amount_egp
+        payment.currency = amounts["currency"]
+        payment.amount = amounts["amount"]
+        payment.exchange_rate = amounts["exchange_rate"]
+        payment.amount_egp = amounts["amount_egp"]
         payment.payment_method = payment_method
 
         payment.save(update_fields=[
+            "currency",
             "amount",
             "exchange_rate",
             "amount_egp",
@@ -82,9 +110,8 @@ def select_payment(request):
         "order": order,
         "payment": payment,
         "payment_method": payment_method,
-        "wallet_number": "01286822485",
+        "wallet_number": wallet_numbers[payment_method],
     })
-
 @login_required
 @require_POST
 def submit_payment_proof(request, payment_id):
@@ -277,7 +304,7 @@ def customer_orders(request):
 @login_required
 def manager_free_services(request):
     if not request.user.is_superuser and request.user.profile.role != "manager":
-        return redirect("manager_dashboard")
+        return redirect("accounts:manager_dashboard")
 
     free_requests = FreeServiceRequest.objects.select_related(
         "customer"
@@ -403,6 +430,7 @@ def review_payment(request, payment_id):
 
     messages.success(request, message)
     return redirect("manager_payments")
+
 @login_required
 def retry_payment(request, payment_id):
 
@@ -425,12 +453,22 @@ def retry_payment(request, payment_id):
         )
         return redirect("customer_orders")
 
+    wallet_numbers = {
+        "orange_cash": "01286822485",
+        "vodafone_cash": "0102699227",
+    }
+
     return render(request, "orders/payment_instructions.html", {
         "order": payment.order,
         "payment": payment,
         "payment_method": payment.payment_method,
-        "wallet_number": "01286822485",
+        "wallet_number": wallet_numbers.get(
+            payment.payment_method,
+            ""
+        ),
     })
+
+
 
 @login_required
 @require_POST
@@ -483,30 +521,17 @@ def request_final_payment(request, order_id):
             )
             return redirect("manager_orders")
 
-        exchange_rate = Decimal("54.30")
-
-        final_amount = (
-            order.total_price * Decimal("0.80")
-        ).quantize(
-            Decimal("0.01"),
-            rounding=ROUND_HALF_UP
-        )
-
-        final_amount_egp = (
-            final_amount * exchange_rate
-        ).quantize(
-            Decimal("0.01"),
-            rounding=ROUND_HALF_UP
+        amounts = calculate_payment_amounts(
+            order,
+            Decimal("0.80")
         )
 
         Payment.objects.create(
             order=order,
             payment_type="final",
-            amount=final_amount,
-            exchange_rate=exchange_rate,
-            amount_egp=final_amount_egp,
             payment_method=order.payment_method,
-            status="pending"
+            status="pending",
+            **amounts
         )
 
     messages.success(
@@ -520,12 +545,23 @@ def request_final_payment(request, order_id):
 def manager_orders(request):
 
     if not request.user.is_superuser:
-        if not hasattr(request.user, "profile") or request.user.profile.role != "manager":
+        if (
+            not hasattr(request.user, "profile")
+            or request.user.profile.role != "manager"
+        ):
             messages.error(request, "غير مسموح لك بالدخول.")
             return redirect("core:home")
 
-    orders = Order.objects.select_related("customer").prefetch_related(
-        "payments"
+    orders = Order.objects.select_related(
+        "customer"
+    ).prefetch_related(
+        Prefetch(
+            "payments",
+            queryset=Payment.objects.filter(
+                payment_type="final"
+            ).order_by("-created_at"),
+            to_attr="final_payments"
+        )
     ).order_by("-created_at")
 
     return render(
@@ -599,4 +635,79 @@ def upload_order_demo(request, order_id):
     order.save()
 
     messages.success(request, "تم حفظ الملف التجريبي بنجاح.")
+    return redirect("manager_orders")
+@login_required
+def order_tracking(request, order_id):
+    order = get_object_or_404(
+        Order.objects.filter(customer=request.user),
+        id=order_id
+    )
+
+    progress_updates = order.progress_updates.filter(
+        is_visible_to_customer=True
+    ).select_related("created_by").order_by("-created_at")
+
+    context = {
+        "order": order,
+        "progress_updates": progress_updates,
+    }
+
+    return render(
+        request,
+        "orders/order_tracking.html",
+        context
+    )
+@login_required
+@require_POST
+def add_order_progress(request, order_id):
+
+    if not (
+        request.user.is_superuser
+        or (
+            hasattr(request.user, "profile")
+            and request.user.profile.role == "manager"
+        )
+    ):
+        messages.error(request, "ليس لديك صلاحية لتنفيذ هذا الإجراء.")
+        return redirect("manager_orders")
+
+    order = get_object_or_404(Order, id=order_id)
+
+    title = request.POST.get("title", "").strip()
+    description = request.POST.get("description", "").strip()
+    progress_value = request.POST.get("progress_percentage", "").strip()
+
+    is_visible = request.POST.get("is_visible_to_customer") == "on"
+
+    if not title:
+        messages.error(request, "يرجى كتابة عنوان المرحلة.")
+        return redirect("manager_orders")
+
+    try:
+        progress_value = int(progress_value)
+    except (TypeError, ValueError):
+        messages.error(request, "نسبة الإنجاز غير صحيحة.")
+        return redirect("manager_orders")
+
+    if not 0 <= progress_value <= 100:
+        messages.error(request, "نسبة الإنجاز يجب أن تكون بين 0 و100.")
+        return redirect("manager_orders")
+
+    OrderProgressUpdate.objects.create(
+        order=order,
+        title=title,
+        description=description,
+        progress_percentage=progress_value,
+        is_visible_to_customer=is_visible,
+        created_by=request.user,
+    )
+
+    order.progress_percentage = progress_value
+    order.save(update_fields=["progress_percentage"])
+
+    messages.success(
+        request,
+        f"تم تحديث تنفيذ الطلب رقم #{order.id} بنجاح."
+    )
+
     return redirect("manager_orders")

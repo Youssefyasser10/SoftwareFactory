@@ -1,546 +1,858 @@
-
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>تصميم برنامجك | MOMKEN BARAMEGY</title>
+{% block title %}صمم برنامجك | MOMKEN BARAMEGY{% endblock %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'products/css/configurator.css' %}?v=6">
+{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'products/css/configurator.css' %}">
-</head>
+{% block content %}
 
-<body>
+<main class="configurator-page">
 
-<header class="topbar">
-    <div class="container nav-content">
+    <!-- ✨ Hero -->
+    <section class="configurator-hero">
 
-        <a href="/" class="brand">
-            <span class="brand-icon">SF</span>
-            <span>SOFTWARE <strong>FACTORY</strong></span>
-        </a>
+        <div class="hero-content">
+            <span class="hero-label">✦ MOMKEN BARAMEGY</span>
+            <a href="{% url 'core:home' %}" class="configurator-home-button">
+                🏠 العودة للرئيسية
+            </a>
+            <h1>صمم برنامج الإدارة الخاص بك</h1>
 
-        <a href="/" class="back-link">العودة للرئيسية ←</a>
+            <p>
+                ⚙️ اختار البرنامج المناسب لنشاطك، وحدد طريقة التنفيذ والمنصة
+                واللغة والإضافات التي تحتاجها، وشاهد التكلفة الإجمالية مباشرة.
+            </p>
 
-    </div>
-</header>
+            <div class="hero-stats">
 
+                <div class="hero-stat">
+                    <strong>115+</strong>
+                    <span>📦 برنامج إدارة</span>
+                </div>
 
-<main class="container page-wrapper">
+                <div class="hero-stat">
+                    <strong>13</strong>
+                    <span>🏢 مجال مختلف</span>
+                </div>
 
-    <section class="page-heading">
-        <span class="eyebrow">PROGRAM CONFIGURATOR</span>
+                <div class="hero-stat">
+                    <strong>11</strong>
+                    <span>🧩 إضافة اختيارية</span>
+                </div>
 
-        <h1>
-            صمّم برنامجك
-            <span>بالطريقة التي تناسبك</span>
-        </h1>
+            </div>
+        </div>
 
-        <p>
-            اختر النظام والمميزات التي تحتاج إليها،
-            وسنحسب لك التكلفة ومدة التنفيذ تلقائيًا.
-        </p>
+        <div class="hero-decoration">
+            <div class="hero-decoration-card">
+                <span class="decoration-icon">⚙️</span>
+                <strong>برنامجك على مقاسك</strong>
+                <span>✦ اختيارات مرنة تناسب احتياجات عملك</span>
+            </div>
+        </div>
+
     </section>
 
 
-    <form method="POST" action="{% url 'review_order' %}" id="configurator-form">
-    {% csrf_token %}
+    <!-- 🧭 Progress -->
+    <nav class="configurator-progress" aria-label="خطوات تصميم البرنامج">
 
-    <div class="config-layout">
-        <section class="config-content">
+        <a href="#program-section" class="progress-step active">
+            <span class="progress-number">01</span>
+            <span>📦 البرنامج</span>
+        </a>
 
+        <a href="#build-section" class="progress-step">
+            <span class="progress-number">02</span>
+            <span>🛠️ التنفيذ</span>
+        </a>
 
-            <!-- 01 - اختيار البرنامج -->
-            <div class="section-card">
+        <a href="#platform-section" class="progress-step">
+            <span class="progress-number">03</span>
+            <span>💻 المنصة</span>
+        </a>
 
-                <div class="section-heading">
-                    <span class="step-number">01</span>
+        <a href="#language-section" class="progress-step">
+            <span class="progress-number">04</span>
+            <span>🌐 اللغة</span>
+        </a>
 
-                    <div>
-                        <h2>اختر نوع البرنامج</h2>
-                        <p>ما نوع النظام الذي تحتاج إليه؟</p>
-                    </div>
-                </div>
+        <a href="#features-section" class="progress-step">
+            <span class="progress-number">05</span>
+            <span>🧩 الإضافات</span>
+        </a>
 
-                <div class="program-grid">
+        <a href="#notes-section" class="progress-step">
+            <span class="progress-number">06</span>
+            <span>🎨 التفاصيل</span>
+        </a>
 
-                    {% for program in programs %}
-
-                    <label class="program-card">
-
-                        <input
-                            type="radio"
-                            name="program"
-                            value="{{ program.id }}"
-                            data-price="{{ program.price }}"
-                            data-days="{{ program.days }}"
-                            {% if forloop.first %}checked{% endif %}
-                        >
-
-                        <span class="program-icon">
-                            {{ program.icon }}
-                        </span>
-
-                        <span class="program-name">
-                            {{ program.name }}
-                        </span>
-
-                        <span class="program-description">
-                            {{ program.description }}
-                        </span>
-
-                        <span class="program-price">
-                            يبدأ من ${{ program.price }}
-                        </span>
-
-                    </label>
-
-                    {% endfor %}
-
-                </div>
-
-            </div>
+    </nav>
 
 
-            <div class="section-card" id="modules-section">
+    <form method="POST" action="{% url 'review_order' %}" class="configurator-form" id="configurator-form">
 
-                <div class="section-heading">
-                    <span class="step-number">02</span>
-                    <div>
-                        <h2>أقسام البرنامج</h2>
-                        <p>اختر الوظائف التي تريدها داخل برنامجك.</p>
-                    </div>
-                </div>
+        {% csrf_token %}
 
-                {% for program_id, modules in modules_by_program.items %}
+        <div class="configurator-layout">
 
-                    <div
-                        class="modules-group"
-                        data-program="{{ program_id }}"
-                        {% if program_id != "school" %}hidden{% endif %}
-                    >
+            <div class="configurator-main">
 
-                        <div class="features-grid">
+                <!-- 01 📦 Program -->
+                <section class="config-section" id="program-section">
 
-                            {% for module in modules %}
+                    <div class="section-heading">
+                        <div class="step-number">01</div>
 
-                                <label class="feature-card">
-
-                                    <input
-                                        type="checkbox"
-                                        name="modules"
-                                        value="{{ module.id }}"
-                                        data-price="{{ module.price }}"
-                                        data-days="{{ module.days }}"
-                                    >
-
-                                    <span class="feature-check"></span>
-
-                                    <span class="feature-info">
-                                        <strong>{{ module.name }}</strong>
-                                        <small>
-                                            إضافة ${{ module.price }} -
-                                            {{ module.days }} أيام
-                                        </small>
-                                    </span>
-
-                                </label>
-
-                            {% endfor %}
-
+                        <div>
+                            <span class="section-kicker">📂 اختر مجال عملك</span>
+                            <h2>ما البرنامج الذي تحتاجه؟</h2>
+                            <p class="section-description">
+                                اختر برنامج الإدارة الذي يناسب طبيعة نشاطك.
+                                جميع الأسعار بالجنيه المصري.
+                            </p>
                         </div>
                     </div>
 
-                {% endfor %}
+                    <div class="section-toolbar">
 
-            </div>
-            <!-- 02 - نوع التنفيذ -->
-            <div class="section-card">
+                        <div class="config-search">
+                            <span class="search-icon">🔎</span>
 
-                <div class="section-heading">
-                    <span class="step-number">02</span>
+                            <input type="search" id="program-search" placeholder="ابحث عن برنامج..." autocomplete="off">
+                        </div>
 
-                    <div>
-                        <h2>نوع التنفيذ</h2>
-                        <p>اختر طريقة الحصول على برنامجك.</p>
+                        <span class="program-count">
+                            📦 {{ programs|length }} برنامج متاح
+                        </span>
+
                     </div>
-                </div>
 
-                <div class="option-grid">
+                    <div class="program-grid" id="program-grid">
 
-                    <label class="option-card">
+                        {% for program in programs %}
 
-                        <input
-                            type="radio"
-                            name="build_type"
-                            value="template"
-                            data-price="0"
-                            data-days="0"
-                            checked
-                        >
+                        <label class="option-card program-card">
 
-                        <span class="option-icon">⚡</span>
+                            <input type="radio" name="program" value="{{ program.id }}" data-price="{{ program.price }}"
+                                data-days="{{ program.days }}" data-name="{{ program.name }}" required>
 
-                        <span class="option-title">
-                            برنامج جاهز قابل للتخصيص
-                        </span>
+                            <span class="option-content">
 
-                        <span class="option-description">
-                            نظام جاهز نعدّله ليتناسب مع احتياجاتك.
-                        </span>
+                                <span class="program-card-top">
 
-                        <span class="option-description">
-                            بدون تكلفة إضافية
-                        </span>
+                                    <span class="option-icon">
+                                        {{ program.icon|default:"💻" }}
+                                    </span>
 
-                    </label>
+                                    <span class="option-price">
+                                        {{ program.price }} جنيه
+                                    </span>
 
+                                </span>
 
-                    <label class="option-card">
+                                <strong class="option-title">
+                                    {{ program.name }}
+                                </strong>
 
-                        <input
-                            type="radio"
-                            name="build_type"
-                            value="custom"
-                            data-price="15"
-                            data-days="3"
-                        >
+                                {% if program.description %}
+                                <span class="option-description">
+                                    {{ program.description }}
+                                </span>
+                                {% else %}
+                                <span class="option-description">
+                                    برنامج إدارة قابل للتخصيص حسب احتياجات نشاطك.
+                                </span>
+                                {% endif %}
 
-                        <span class="option-icon">🛠️</span>
+                                <span class="option-select-indicator">
+                                    <span></span>
+                                    ✓ اختر البرنامج
+                                </span>
 
-                        <span class="option-title">
-                            برنامج مخصص بالكامل
-                        </span>
+                            </span>
 
-                        <span class="option-description">
-                            نبني النظام وفق متطلباتك الخاصة.
-                        </span>
+                        </label>
 
-                        <span class="option-description">
-                            إضافة $15
-                        </span>
+                        {% empty %}
 
-                    </label>
+                        <div class="empty-state">
+                            <span class="empty-icon">📭</span>
+                            <h3>لا توجد برامج متاحة حاليًا</h3>
+                            <p>يرجى المحاولة مرة أخرى لاحقًا.</p>
+                        </div>
 
-                </div>
+                        {% endfor %}
 
-            </div>
-
-
-
-            <!-- 03 - المنصة -->
-            <div class="section-card">
-
-                <div class="section-heading">
-                    <span class="step-number">03</span>
-
-                    <div>
-                        <h2>المنصة المستهدفة</h2>
-                        <p>أين تريد تشغيل البرنامج؟</p>
                     </div>
-                </div>
 
-                <div class="choice-row">
-
-                    <label class="choice-item">
-
-                        <input
-                            type="radio"
-                            name="platform"
-                            value="desktop"
-                            data-price="0"
-                            data-days="0"
-                            checked
-                        >
-
-                        <span>🖥️</span>
-                        <strong>Desktop</strong>
-                        <small>مجانًا - مشمولة</small>
-
-                    </label>
-
-
-                    <label class="choice-item">
-
-                        <input
-                            type="radio"
-                            name="platform"
-                            value="web"
-                            data-price="10"
-                            data-days="2"
-                        >
-
-                        <span>🌐</span>
-                        <strong>Web</strong>
-                        <small>إضافة $10</small>
-
-                    </label>
-
-
-                    <label class="choice-item">
-
-                        <input
-                            type="radio"
-                            name="platform"
-                            value="mobile"
-                            data-price="15"
-                            data-days="3"
-                        >
-
-                        <span>📱</span>
-                        <strong>Mobile</strong>
-                        <small>إضافة $15</small>
-
-                    </label>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- 04 - اللغة -->
-            <div class="section-card">
-
-                <div class="section-heading">
-                    <span class="step-number">04</span>
-
-                    <div>
-                        <h2>لغة البرنامج</h2>
-                        <p>حدد اللغة التي سيستخدمها عملاؤك.</p>
+                    <div class="no-results" id="no-program-results" hidden>
+                        🔎 لم يتم العثور على برنامج بهذا الاسم.
                     </div>
-                </div>
 
-                <div class="choice-row language-row">
-
-                    <label class="choice-item">
-
-                        <input
-                            type="radio"
-                            name="language"
-                            value="ar"
-                            data-price="0"
-                            data-days="0"
-                            checked
-                        >
-
-                        <strong>العربية</strong>
-                        <small>مجانًا - مشمولة</small>
-
-                    </label>
+                </section>
 
 
-                    <label class="choice-item">
+                <!-- 02 🛠️ Build type -->
+                <section class="config-section" id="build-section">
 
-                        <input
-                            type="radio"
-                            name="language"
-                            value="en"
-                            data-price="3"
-                            data-days="1"
-                        >
+                    <div class="section-heading">
+                        <div class="step-number">02</div>
 
-                        <strong>الإنجليزية</strong>
-                        <small>إضافة $3</small>
-
-                    </label>
-
-
-                    <label class="choice-item">
-
-                        <input
-                            type="radio"
-                            name="language"
-                            value="both"
-                            data-price="5"
-                            data-days="1"
-                        >
-
-                        <strong>اللغتان</strong>
-                        <small>إضافة $5</small>
-
-                    </label>
-
-                </div>
-
-            </div>
-
-            <!-- ألوان البرنامج -->
-            <section class="config-section">
-                <div class="section-heading">
-                    <span>06</span>
-                    <h2>ألوان البرنامج</h2>
-                </div>
-
-                <div class="color-options">
-
-                    <label class="color-card">
-                        <span>اللون الأساسي</span>
-                        <input
-                            type="color"
-                            name="primary_color"
-                            value="#2563EB"
-                        >
-                    </label>
-
-                    <label class="color-card">
-                        <span>اللون الثانوي</span>
-                        <input
-                            type="color"
-                            name="secondary_color"
-                            value="#0D9488"
-                        >
-                    </label>
-
-                </div>
-            </section>
-
-            <!-- 05 - المميزات الإضافية -->
-            <div class="section-card">
-
-                <div class="section-heading">
-                    <span class="step-number">05</span>
-
-                    <div>
-                        <h2>المميزات الإضافية</h2>
-                        <p>أضف الوظائف التي تحتاج إليها.</p>
+                        <div>
+                            <span class="section-kicker">🛠️ طريقة إنشاء البرنامج</span>
+                            <h2>كيف تريد تنفيذ برنامجك؟</h2>
+                            <p class="section-description">
+                                حدد طريقة بناء البرنامج حسب احتياجاتك.
+                            </p>
+                        </div>
                     </div>
-                </div>
 
-                <div class="features-grid">
+                    <div class="option-grid two-columns">
 
-                    {% for feature in features %}
+                        <label class="option-card build-card">
 
-                    <label class="feature-card">
+                            <input type="radio" name="build_type" value="template" data-price="0" data-days="0"
+                                data-name="تنفيذ بقالب جاهز" required>
 
-                        <input
-                            type="checkbox"
-                            name="features"
-                            value="{{ feature.id }}"
-                            data-price="{{ feature.price }}"
-                            data-days="{{ feature.days }}"
-                        >
+                            <span class="option-content">
 
-                        <span class="feature-check"></span>
+                                <span class="option-icon">📋</span>
 
-                        <span class="feature-info">
+                                <strong class="option-title">
+                                    تنفيذ بقالب جاهز
+                                </strong>
 
-                            <strong>
-                                {{ feature.name }}
-                            </strong>
+                                <span class="option-description">
+                                    الاعتماد على قالب أساسي مناسب للبرنامج
+                                    مع ضبط الإعدادات والاختيارات المتاحة.
+                                </span>
 
-                            <small>
-                                إضافة ${{ feature.price }}
-                            </small>
+                                <span class="option-price">
+                                    🟢 بدون تكلفة إضافية
+                                </span>
 
+                            </span>
+
+                        </label>
+
+
+                        <label class="option-card build-card">
+
+                            <input type="radio" name="build_type" value="custom" data-price="50" data-days="3"
+                                data-name="تنفيذ مخصص">
+
+                            <span class="option-content">
+
+                                <span class="option-icon">✨</span>
+
+                                <strong class="option-title">
+                                    تنفيذ مخصص
+                                </strong>
+
+                                <span class="option-description">
+                                    تخصيص طريقة تنفيذ البرنامج وفق التفاصيل
+                                    والاحتياجات التي تحددها.
+                                </span>
+
+                                <span class="option-price">
+                                    💰 +50 جنيه
+                                </span>
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 03 💻 Platform -->
+                <section class="config-section" id="platform-section">
+
+                    <div class="section-heading">
+                        <div class="step-number">03</div>
+
+                        <div>
+                            <span class="section-kicker">💻 مكان تشغيل البرنامج</span>
+                            <h2>حدد المنصة المطلوبة</h2>
+                            <p class="section-description">
+                                يمكنك اختيار منصة واحدة أو الجمع بين الويب والموبايل.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="option-grid two-columns">
+
+                        <label class="option-card platform-card">
+
+                            <input type="radio" name="platform" value="desktop" data-price="0" data-days="0"
+                                data-name="Desktop" required>
+
+                            <span class="option-content">
+
+                                <span class="option-icon">🖥️</span>
+
+                                <strong class="option-title">
+                                    Desktop
+                                </strong>
+
+                                <span class="option-description">
+                                    برنامج يعمل على أجهزة الكمبيوتر.
+                                </span>
+
+                                <span class="option-price">
+                                    🟢 بدون تكلفة إضافية
+                                </span>
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="option-card platform-card">
+
+                            <input type="radio" name="platform" value="web" data-price="150" data-days="2"
+                                data-name="Web">
+
+                            <span class="option-content">
+
+                                <span class="option-icon">🌐</span>
+
+                                <strong class="option-title">
+                                    Web
+                                </strong>
+
+                                <span class="option-description">
+                                    برنامج يعمل من خلال متصفح الإنترنت.
+                                </span>
+
+                                <span class="option-price">
+                                    💰 +150 جنيه
+                                </span>
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="option-card platform-card">
+
+                            <input type="radio" name="platform" value="mobile" data-price="250" data-days="3"
+                                data-name="Mobile">
+
+                            <span class="option-content">
+
+                                <span class="option-icon">📱</span>
+
+                                <strong class="option-title">
+                                    Mobile
+                                </strong>
+
+                                <span class="option-description">
+                                    واجهة مخصصة للاستخدام على الهواتف.
+                                </span>
+
+                                <span class="option-price">
+                                    💰 +250 جنيه
+                                </span>
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="option-card platform-card">
+
+                            <input type="radio" name="platform" value="web_mobile" data-price="350" data-days="4"
+                                data-name="Web + Mobile">
+
+                            <span class="option-content">
+
+                                <span class="option-icon">📱</span>
+
+                                <strong class="option-title">
+                                    Web + Mobile
+                                </strong>
+
+                                <span class="option-description">
+                                    استخدام البرنامج من المتصفح والهواتف.
+                                </span>
+
+                                <span class="option-price">
+                                    💰 +350 جنيه
+                                </span>
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 04 🌐 Language -->
+                <section class="config-section" id="language-section">
+
+                    <div class="section-heading">
+                        <div class="step-number">04</div>
+
+                        <div>
+                            <span class="section-kicker">🌐 لغة واجهة البرنامج</span>
+                            <h2>اختر لغة البرنامج</h2>
+                            <p class="section-description">
+                                حدد اللغة التي تريد ظهور واجهة البرنامج بها.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="option-grid three-columns">
+
+                        <label class="option-card language-card">
+
+                            <input type="radio" name="language" value="ar" data-price="0" data-name="العربية" required>
+
+                            <span class="option-content">
+
+                                <span class="option-icon">🇪🇬</span>
+
+                                <strong class="option-title">
+                                    العربية
+                                </strong>
+
+                                <span class="option-description">
+                                    واجهة باللغة العربية.
+                                </span>
+
+                                <span class="option-price">
+                                    🟢 مجانًا
+                                </span>
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="option-card language-card">
+
+                            <input type="radio" name="language" value="en" data-price="0" data-name="English">
+
+                            <span class="option-content">
+
+                                <span class="option-icon">🇬🇧</span>
+
+                                <strong class="option-title">
+                                    English
+                                </strong>
+
+                                <span class="option-description">
+                                    واجهة باللغة الإنجليزية.
+                                </span>
+
+                                <span class="option-price">
+                                    🟢 مجانًا
+                                </span>
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="option-card language-card">
+
+                            <input type="radio" name="language" value="both" data-price="50"
+                                data-name="العربية والإنجليزية">
+
+                            <span class="option-content">
+
+                                <span class="option-icon">🌍</span>
+
+                                <strong class="option-title">
+                                    اللغتان معًا
+                                </strong>
+
+                                <span class="option-description">
+                                    واجهة تدعم العربية والإنجليزية.
+                                </span>
+
+                                <span class="option-price">
+                                    💰 +50 جنيه
+                                </span>
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 05 🧩 Features -->
+                <section class="config-section" id="features-section">
+
+                    <div class="section-heading">
+                        <div class="step-number">05</div>
+
+                        <div>
+                            <span class="section-kicker">🧩 تطوير إمكانيات البرنامج</span>
+                            <h2>اختر الإضافات التي تحتاجها</h2>
+                            <p class="section-description">
+                                جميع الإضافات اختيارية ومتاحة لجميع برامج الإدارة.
+                                يمكنك اختيار أكثر من إضافة.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="section-toolbar">
+
+                        <div class="config-search">
+                            <span class="search-icon">🔎</span>
+
+                            <input type="search" id="feature-search" placeholder="ابحث عن إضافة..." autocomplete="off">
+                        </div>
+
+                        <span class="program-count">
+                            🧩 إضافات اختيارية
                         </span>
 
-                    </label>
+                    </div>
 
-                    {% endfor %}
+                    <div class="features-grid" id="features-grid">
 
+                        {% for feature in features %}
+
+                        <label class="option-card feature-card">
+
+                            <input type="checkbox" name="features" value="{{ feature.id }}"
+                                data-price="{{ feature.price }}" data-days="{{ feature.days }}"
+                                data-name="{{ feature.name }}">
+
+                            <span class="option-content">
+
+                                <span class="feature-card-header">
+
+                                    <span class="feature-check">
+                                        <span></span>
+                                    </span>
+
+                                    <span class="option-price">
+                                        +{{ feature.price }} جنيه
+                                    </span>
+
+                                </span>
+
+                                <strong class="option-title">
+                                    {{ feature.name }}
+                                </strong>
+
+                                <span class="option-description">
+                                    🧩 إضافة اختيارية لتطوير إمكانيات البرنامج.
+                                </span>
+
+                            </span>
+
+                        </label>
+
+                        {% empty %}
+
+                        <div class="empty-state">
+                            <span class="empty-icon">📭</span>
+                            <h3>لا توجد إضافات متاحة حاليًا</h3>
+                            <p>يمكنك متابعة تصميم برنامجك دون إضافات.</p>
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="no-results" id="no-feature-results" hidden>
+                        🔎 لم يتم العثور على إضافة بهذا الاسم.
+                    </div>
+
+                </section>
+
+
+                <!-- 06 🎨 Colors -->
+                <section class="config-section" id="colors-section">
+
+                    <div class="section-heading">
+                        <div class="step-number">06</div>
+
+                        <div>
+                            <span class="section-kicker">🎨 الهوية البصرية</span>
+                            <h2>اختر ألوان برنامجك</h2>
+                            <p class="section-description">
+                                حدد اللون الأساسي والثانوي لواجهة البرنامج.
+                                اختيار الألوان مجاني.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="colors-layout">
+
+                        <div class="colors-grid">
+
+                            <div class="color-field">
+
+                                <label for="primary_color">
+                                    🎯 اللون الأساسي
+                                </label>
+
+                                <div class="color-input-wrapper">
+
+                                    <input type="color" name="primary_color" id="primary_color" value="#2563EB">
+
+                                    <span id="primary-color-value">
+                                        #2563EB
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="color-field">
+
+                                <label for="secondary_color">
+                                    🎨 اللون الثانوي
+                                </label>
+
+                                <div class="color-input-wrapper">
+
+                                    <input type="color" name="secondary_color" id="secondary_color" value="#0D9488">
+
+                                    <span id="secondary-color-value">
+                                        #0D9488
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="color-preview">
+
+                            <div class="preview-header" id="preview-header">
+
+                                <div class="preview-brand">
+                                    <span class="preview-brand-icon">M</span>
+                                    <strong>My Management</strong>
+                                </div>
+
+                                <span class="preview-menu">☰</span>
+
+                            </div>
+
+                            <div class="preview-body">
+
+                                <div class="preview-welcome">
+                                    <span>👋 مرحبًا بك</span>
+                                    <strong>لوحة التحكم</strong>
+                                </div>
+
+                                <div class="preview-cards">
+
+                                    <div class="preview-mini-card">
+                                        <span>📊 إجمالي البيانات</span>
+                                        <strong>1,250</strong>
+                                    </div>
+
+                                    <div class="preview-mini-card">
+                                        <span>⚡ العمليات</span>
+                                        <strong>85</strong>
+                                    </div>
+
+                                </div>
+
+                                <button type="button" class="preview-button" id="preview-primary">
+                                    زر تجريبي
+                                </button>
+
+                                <span class="preview-secondary" id="preview-secondary">
+                                    عنصر تجريبي
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 07 📝 Customer notes -->
+                <section class="config-section" id="notes-section">
+
+                    <div class="section-heading">
+                        <div class="step-number">07</div>
+
+                        <div>
+                            <span class="section-kicker">📝 تفاصيل إضافية</span>
+                            <h2>هل لديك ملاحظات أو طلبات خاصة؟</h2>
+                            <p class="section-description">
+                                اكتب أي تفاصيل تريد توضيحها لفريق التنفيذ.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="notes-field">
+
+                        <label for="customer_notes">
+                            📝 ملاحظاتك على البرنامج
+                        </label>
+
+                        <textarea name="customer_notes" id="customer_notes" rows="7" maxlength="5000"
+                            placeholder="اكتب هنا أي متطلبات إضافية أو تفاصيل خاصة بالبرنامج..."></textarea>
+
+                        <div class="notes-footer">
+
+                            <span>
+                                💡 الملاحظات تساعد فريق التنفيذ على فهم احتياجاتك.
+                            </span>
+
+                            <span class="notes-count">
+                                <span id="notes-count">0</span>
+                                / 5000
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 📱 Mobile summary -->
+                <div class="mobile-summary-link">
+                    <a href="#order-summary">
+                        📋 مراجعة ملخص الطلب والتكلفة
+                    </a>
                 </div>
 
             </div>
 
-        </section>
+
+            <!-- 📋 Order summary -->
+            <aside class="summary-sidebar" id="order-summary">
+
+                <div class="summary-card">
+
+                    <div class="summary-header">
+
+                        <span class="summary-icon">📋</span>
+
+                        <div>
+                            <h2>ملخص طلبك</h2>
+                            <p>التكلفة التقديرية للبرنامج</p>
+                        </div>
+
+                    </div>
 
 
+                    <div class="summary-body">
 
-        <!-- ملخص المشروع -->
-        <aside class="summary-card">
+                        <div class="summary-line">
+                            <span>📦 البرنامج</span>
+                            <strong id="summary-program">لم يتم الاختيار</strong>
+                        </div>
 
-            <div class="summary-top">
+                        <div class="summary-line">
+                            <span>🛠️ نوع التنفيذ</span>
+                            <strong id="summary-build">لم يتم الاختيار</strong>
+                        </div>
 
-                <span class="summary-label">
-                    YOUR PROJECT ESTIMATE
-                </span>
+                        <div class="summary-line">
+                            <span>💻 المنصة</span>
+                            <strong id="summary-platform">لم يتم الاختيار</strong>
+                        </div>
 
-                <h2>ملخص مشروعك</h2>
+                        <div class="summary-line">
+                            <span>🌐 اللغة</span>
+                            <strong id="summary-language">لم يتم الاختيار</strong>
+                        </div>
 
-                <p>تقدير فوري حسب اختياراتك.</p>
 
-            </div>
+                        <div class="summary-divider"></div>
 
 
-            <div class="summary-details">
+                        <div class="summary-features">
 
-                <div class="summary-line">
-                    <span>نوع البرنامج</span>
-                    <strong id="summary-program">إدارة المدارس</strong>
+                            <div class="summary-features-heading">
+                                <strong>🧩 الإضافات المختارة</strong>
+                                <span id="summary-features">0</span>
+                            </div>
+
+                            <ul class="summary-features-list" id="summary-feature-names">
+
+                                <li class="empty-summary">
+                                    لم تختر أي إضافات بعد
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+
+                        <div class="summary-divider"></div>
+
+
+                        <div class="summary-total">
+
+                            <span>💰 الإجمالي التقديري</span>
+
+                            <div class="total-price-wrapper">
+                                <strong id="total-price">0</strong>
+                                <span>جنيه مصري</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="summary-note">
+                            <span>ℹ️</span>
+
+                            <p>
+                                السعر النهائي يعتمد على الاختيارات المسجلة
+                                ومراجعة تفاصيل الطلب من فريق العمل.
+                            </p>
+                        </div>
+
+
+                        <button type="submit" class="submit-configurator" id="submit-configurator">
+
+                            <span>مراجعة الطلب</span>
+                            <span class="submit-arrow">←</span>
+
+                        </button>
+
+                        <p class="submit-caption">
+                            🔒 ستتم مراجعة تفاصيل طلبك قبل تأكيده.
+                        </p>
+
+                    </div>
+
                 </div>
 
-                <div class="summary-line">
-                    <span>نوع التنفيذ</span>
-                    <strong id="summary-build">برنامج جاهز قابل للتخصيص</strong>
-                </div>
+            </aside>
 
-                <div class="summary-line">
-                    <span>المنصة</span>
-                    <strong id="summary-platform">Desktop</strong>
-                </div>
+        </div>
 
-                <div class="summary-line">
-                    <span>اللغة</span>
-                    <strong id="summary-language">العربية</strong>
-                </div>
-
-            </div>
-
-
-            <div class="price-area">
-
-                <span>السعر التقديري</span>
-
-                <div class="price-value" id="total-price">
-                    $25
-                </div>
-
-                <small>USD - الدولار الأمريكي</small>
-
-            </div>
-
-
-            <div class="delivery-area">
-
-                <span>مدة التسليم التقديرية</span>
-
-                <strong>
-                    <span id="total-days">3</span>
-                    أيام
-                </strong>
-
-            </div>
-
-
-            <button
-                type="submit"
-                class="review-button"
-                id="review-btn"
-            >
-                مراجعة اختياراتي
-                <span>←</span>
-            </button>
-
-
-            <p class="disclaimer">
-                السعر والمدة تقديريان، وسيتم تأكيدهما بعد مراجعة تفاصيل المشروع.
-            </p>
-
-        </aside>
-        
-    </div>
     </form>
+
 </main>
 
+{% endblock %}
 
-<script src="{% static 'products/js/configurator.js' %}?v=2"></script>
 
-</body>
-</html>
-
+{% block extra_js %}
+<script src="{% static 'products/js/configurator.js' %}?v=7" defer></script>
+{% endblock %}

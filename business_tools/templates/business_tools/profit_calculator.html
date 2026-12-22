@@ -1,0 +1,697 @@
+{% extends "base.html" %}
+
+{% block title %}حاسبة الأرباح | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.profit-page {
+    direction: rtl;
+    color: #F8FAFC;
+    padding: 35px 15px 60px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.profit-header {
+    margin-bottom: 28px;
+}
+
+.profit-header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.profit-header p {
+    color: #94A3B8;
+    line-height: 1.8;
+}
+
+.profit-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.profit-card {
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.profit-card h2 {
+    font-size: 19px;
+    margin: 0 0 20px;
+    font-weight: 800;
+}
+
+.profit-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.profit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profit-field.full {
+    grid-column: 1 / -1;
+}
+
+.profit-field label {
+    color: #CBD5E1;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.profit-field input,
+.profit-field select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0D1423;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 13px;
+    color: #F8FAFC;
+    outline: none;
+    font-size: 14px;
+}
+
+.profit-field input:focus,
+.profit-field select:focus {
+    border-color: #3B82F6;
+}
+
+.profit-field small {
+    color: #94A3B8;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.profit-results {
+    position: sticky;
+    top: 20px;
+}
+
+.profit-main-result {
+    background: linear-gradient(135deg, #1D4ED8, #2563EB);
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+
+.profit-main-result span {
+    color: #DBEAFE;
+    font-size: 13px;
+}
+
+.profit-main-result strong {
+    display: block;
+    font-size: 32px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.profit-result-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #26364D;
+    font-size: 14px;
+}
+
+.profit-result-row:last-child {
+    border-bottom: none;
+}
+
+.profit-result-row span {
+    color: #94A3B8;
+}
+
+.profit-result-row strong {
+    color: #F8FAFC;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.profit-positive {
+    color: #34D399 !important;
+}
+
+.profit-negative {
+    color: #F87171 !important;
+}
+
+.profit-margin-box {
+    background: #0D1423;
+    border: 1px solid #26364D;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 18px;
+}
+
+.profit-margin-box div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.profit-progress {
+    height: 9px;
+    background: #26364D;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.profit-progress div {
+    height: 100%;
+    width: 0%;
+    background: #34D399;
+    border-radius: 20px;
+    transition: width .25s;
+}
+
+.profit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.profit-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.profit-btn.primary {
+    background: #2563EB;
+    color: white;
+}
+
+.profit-btn.secondary {
+    background: #26364D;
+    color: #F8FAFC;
+}
+
+.profit-note {
+    color: #94A3B8;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-top: 16px;
+}
+
+.profit-status {
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    margin-top: 15px;
+    display: none;
+}
+
+.profit-status.error {
+    display: block;
+    background: #451A1A;
+    color: #FCA5A5;
+}
+
+.profit-status.success {
+    display: block;
+    background: #064E3B;
+    color: #A7F3D0;
+}
+
+@media(max-width: 800px) {
+    .profit-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .profit-results {
+        position: static;
+    }
+}
+
+@media(max-width: 500px) {
+    .profit-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profit-field.full {
+        grid-column: auto;
+    }
+
+    .profit-header h1 {
+        font-size: 24px;
+    }
+
+    .profit-card {
+        padding: 17px;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+
+    #profitReport,
+    #profitReport * {
+        visibility: visible !important;
+    }
+
+    #profitReport {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 20px;
+    }
+
+    #profitReport .profit-main-result,
+    #profitReport .profit-card {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #ccc !important;
+    }
+
+    #profitReport span,
+    #profitReport strong,
+    #profitReport h2 {
+        color: black !important;
+    }
+
+    .profit-no-print {
+        display: none !important;
+    }
+}
+</style>
+
+<div class="profit-page">
+
+    <div class="profit-header">
+        <h1>📈 حاسبة الأرباح</h1>
+        <p>
+            احسب أرباح نشاطك التجاري، واعرف صافي الربح وهامش الربح،
+            وحدد سعر البيع المناسب لمنتجاتك.
+        </p>
+    </div>
+
+    <div class="profit-layout">
+
+        <div class="profit-no-print">
+
+            <div class="profit-card">
+
+                <h2>بيانات المبيعات والتكاليف</h2>
+
+                <div class="profit-form-grid">
+
+                    <div class="profit-field">
+                        <label for="profitCurrency">العملة</label>
+                        <select id="profitCurrency">
+                            <option value="جنيه">جنيه مصري</option>
+                            <option value="دولار">دولار أمريكي</option>
+                            <option value="ريال">ريال سعودي</option>
+                            <option value="درهم">درهم إماراتي</option>
+                            <option value="يورو">يورو</option>
+                        </select>
+                    </div>
+
+                    <div class="profit-field">
+                        <label for="profitQuantity">عدد الوحدات المباعة</label>
+                        <input type="number" id="profitQuantity" min="0" step="1" value="10">
+                    </div>
+
+                    <div class="profit-field">
+                        <label for="profitSalePrice">سعر بيع الوحدة</label>
+                        <input type="number" id="profitSalePrice" min="0" step="0.01" value="150">
+                    </div>
+
+                    <div class="profit-field">
+                        <label for="profitUnitCost">تكلفة شراء الوحدة</label>
+                        <input type="number" id="profitUnitCost" min="0" step="0.01" value="90">
+                    </div>
+
+                    <div class="profit-field">
+                        <label for="profitExpenses">المصروفات الإضافية</label>
+                        <input type="number" id="profitExpenses" min="0" step="0.01" value="100">
+                        <small>مثل الإيجار والشحن والكهرباء والرواتب.</small>
+                    </div>
+
+                    <div class="profit-field">
+                        <label for="profitDiscount">الخصم على إجمالي المبيعات</label>
+                        <input type="number" id="profitDiscount" min="0" max="100" step="0.01" value="0">
+                        <small>أدخل نسبة الخصم المئوية.</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="profit-card">
+
+                <h2>تحديد سعر البيع المستهدف</h2>
+
+                <div class="profit-form-grid">
+
+                    <div class="profit-field">
+                        <label for="targetMargin">هامش الربح المستهدف %</label>
+                        <input type="number" id="targetMargin" min="0" max="99.99" step="0.01" value="30">
+                    </div>
+
+                    <div class="profit-field">
+                        <label>طريقة الحساب</label>
+                        <select id="targetType">
+                            <option value="margin">هامش الربح من سعر البيع</option>
+                            <option value="markup">نسبة الزيادة على التكلفة</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <p class="profit-note">
+                    هامش الربح يختلف عن نسبة الزيادة على التكلفة.
+                    الحاسبة تعرض الطريقتين بشكل منفصل.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="profit-results">
+
+            <div class="profit-card" id="profitReport">
+
+                <h2>نتيجة تحليل الأرباح</h2>
+
+                <div class="profit-main-result">
+                    <span>صافي الربح</span>
+                    <strong id="netProfit">0 جنيه</strong>
+                </div>
+
+                <div class="profit-result-row">
+                    <span>إجمالي المبيعات قبل الخصم</span>
+                    <strong id="grossRevenue">0</strong>
+                </div>
+
+                <div class="profit-result-row">
+                    <span>قيمة الخصم</span>
+                    <strong id="discountValue">0</strong>
+                </div>
+
+                <div class="profit-result-row">
+                    <span>صافي الإيرادات</span>
+                    <strong id="netRevenue">0</strong>
+                </div>
+
+                <div class="profit-result-row">
+                    <span>إجمالي تكلفة المنتجات</span>
+                    <strong id="totalCost">0</strong>
+                </div>
+
+                <div class="profit-result-row">
+                    <span>المصروفات الإضافية</span>
+                    <strong id="extraExpenses">0</strong>
+                </div>
+
+                <div class="profit-result-row">
+                    <span>إجمالي التكاليف</span>
+                    <strong id="allCosts">0</strong>
+                </div>
+
+                <div class="profit-result-row">
+                    <span>هامش الربح</span>
+                    <strong id="profitMargin">0%</strong>
+                </div>
+
+                <div class="profit-result-row">
+                    <span>نسبة الربح على التكلفة</span>
+                    <strong id="profitMarkup">0%</strong>
+                </div>
+
+                <div class="profit-margin-box">
+                    <div>
+                        <span>نسبة هامش الربح</span>
+                        <strong id="marginLabel">0%</strong>
+                    </div>
+
+                    <div class="profit-progress">
+                        <div id="marginProgress"></div>
+                    </div>
+                </div>
+
+                <div class="profit-card" style="margin-top:20px;margin-bottom:0;">
+
+                    <h2>سعر البيع المقترح</h2>
+
+                    <div class="profit-result-row">
+                        <span>تكلفة الوحدة</span>
+                        <strong id="suggestedUnitCost">0</strong>
+                    </div>
+
+                    <div class="profit-result-row">
+                        <span>سعر البيع المقترح للوحدة</span>
+                        <strong id="suggestedPrice" class="profit-positive">0</strong>
+                    </div>
+
+                    <div class="profit-result-row">
+                        <span>الربح المتوقع للوحدة</span>
+                        <strong id="suggestedUnitProfit">0</strong>
+                    </div>
+
+                </div>
+
+                <div class="profit-actions profit-no-print">
+                    <button type="button" class="profit-btn primary" id="printProfit">
+                        طباعة التقرير
+                    </button>
+
+                    <button type="button" class="profit-btn secondary" id="resetProfit">
+                        إعادة ضبط
+                    </button>
+                </div>
+
+                <p class="profit-note">
+                    النتائج تقديرية وتعتمد على الأرقام التي تدخلها.
+                    لا تشمل الضرائب أو التكاليف غير المدخلة.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="profitStatus" class="profit-status"></div>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const ids = [
+        "profitCurrency",
+        "profitQuantity",
+        "profitSalePrice",
+        "profitUnitCost",
+        "profitExpenses",
+        "profitDiscount",
+        "targetMargin",
+        "targetType"
+    ];
+
+    const fields = {};
+
+    ids.forEach(id => {
+        fields[id] = document.getElementById(id);
+    });
+
+    const outputIds = [
+        "netProfit",
+        "grossRevenue",
+        "discountValue",
+        "netRevenue",
+        "totalCost",
+        "extraExpenses",
+        "allCosts",
+        "profitMargin",
+        "profitMarkup",
+        "marginLabel",
+        "suggestedUnitCost",
+        "suggestedPrice",
+        "suggestedUnitProfit"
+    ];
+
+    const outputs = {};
+
+    outputIds.forEach(id => {
+        outputs[id] = document.getElementById(id);
+    });
+
+    const status = document.getElementById("profitStatus");
+
+    function getNumber(field) {
+        const value = Number(field.value);
+        return Number.isFinite(value) ? value : 0;
+    }
+
+    function formatMoney(value) {
+        const currency = fields.profitCurrency.value;
+
+        return new Intl.NumberFormat("ar-EG", {
+            maximumFractionDigits: 2
+        }).format(value) + " " + currency;
+    }
+
+    function formatPercent(value) {
+        return new Intl.NumberFormat("ar-EG", {
+            maximumFractionDigits: 2
+        }).format(value) + "%";
+    }
+
+    function setValue(id, value) {
+        outputs[id].textContent = value;
+    }
+
+    function showStatus(message, type) {
+        status.textContent = message;
+        status.className = "profit-status " + type;
+    }
+
+    function calculate() {
+
+        const quantity = getNumber(fields.profitQuantity);
+        const salePrice = getNumber(fields.profitSalePrice);
+        const unitCost = getNumber(fields.profitUnitCost);
+        const expenses = getNumber(fields.profitExpenses);
+        const discountPercent = getNumber(fields.profitDiscount);
+        const targetPercent = getNumber(fields.targetMargin);
+
+        const invalid =
+            quantity < 0 ||
+            salePrice < 0 ||
+            unitCost < 0 ||
+            expenses < 0 ||
+            discountPercent < 0 ||
+            discountPercent > 100 ||
+            targetPercent < 0 ||
+            targetPercent >= 100;
+
+        if (invalid) {
+            showStatus(
+                "راجع القيم المدخلة: يجب أن تكون الكميات والتكاليف غير سالبة، والخصم بين 0 و100، وهامش الربح المستهدف أقل من 100%.",
+                "error"
+            );
+            return;
+        }
+
+        if (!Number.isInteger(quantity)) {
+            showStatus("عدد الوحدات المباعة يجب أن يكون عددًا صحيحًا.", "error");
+            return;
+        }
+
+        status.className = "profit-status";
+
+        const grossRevenue = quantity * salePrice;
+        const discountValue = grossRevenue * discountPercent / 100;
+        const netRevenue = grossRevenue - discountValue;
+
+        const totalCost = quantity * unitCost;
+        const allCosts = totalCost + expenses;
+
+        const netProfit = netRevenue - allCosts;
+
+        const margin = netRevenue > 0
+            ? (netProfit / netRevenue) * 100
+            : 0;
+
+        const markup = allCosts > 0
+            ? (netProfit / allCosts) * 100
+            : 0;
+
+        const target = targetPercent / 100;
+
+        const suggestedPrice = fields.targetType.value === "margin"
+            ? (unitCost / (1 - target))
+            : (unitCost * (1 + target));
+
+        const suggestedUnitProfit = suggestedPrice - unitCost;
+
+        setValue("netProfit", formatMoney(netProfit));
+        setValue("grossRevenue", formatMoney(grossRevenue));
+        setValue("discountValue", formatMoney(discountValue));
+        setValue("netRevenue", formatMoney(netRevenue));
+        setValue("totalCost", formatMoney(totalCost));
+        setValue("extraExpenses", formatMoney(expenses));
+        setValue("allCosts", formatMoney(allCosts));
+
+        setValue("profitMargin", formatPercent(margin));
+        setValue("profitMarkup", formatPercent(markup));
+        setValue("marginLabel", formatPercent(margin));
+
+        setValue("suggestedUnitCost", formatMoney(unitCost));
+        setValue("suggestedPrice", formatMoney(suggestedPrice));
+        setValue("suggestedUnitProfit", formatMoney(suggestedUnitProfit));
+
+        outputs.netProfit.className = netProfit >= 0
+            ? "profit-positive"
+            : "profit-negative";
+
+        outputs.profitMargin.className = margin >= 0
+            ? "profit-positive"
+            : "profit-negative";
+
+        outputs.profitMarkup.className = markup >= 0
+            ? "profit-positive"
+            : "profit-negative";
+
+        const progress = document.getElementById("marginProgress");
+
+        progress.style.width = Math.min(Math.max(margin, 0), 100) + "%";
+        progress.style.background = margin >= 0 ? "#34D399" : "#F87171";
+    }
+
+    ids.forEach(id => {
+        fields[id].addEventListener("input", calculate);
+        fields[id].addEventListener("change", calculate);
+    });
+
+    document.getElementById("printProfit").addEventListener("click", function () {
+        calculate();
+        window.print();
+    });
+
+    document.getElementById("resetProfit").addEventListener("click", function () {
+        fields.profitCurrency.value = "جنيه";
+        fields.profitQuantity.value = 10;
+        fields.profitSalePrice.value = 150;
+        fields.profitUnitCost.value = 90;
+        fields.profitExpenses.value = 100;
+        fields.profitDiscount.value = 0;
+        fields.targetMargin.value = 30;
+        fields.targetType.value = "margin";
+
+        calculate();
+        showStatus("تمت إعادة ضبط الحاسبة بنجاح.", "success");
+    });
+
+    calculate();
+
+})();
+</script>
+
+{% endblock %}

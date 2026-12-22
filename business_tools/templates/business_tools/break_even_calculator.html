@@ -1,0 +1,554 @@
+{% extends "base.html" %}
+
+{% block title %}حاسبة نقطة التعادل | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.be-page {
+    direction: rtl;
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 18px;
+    color: #F8FAFC;
+}
+
+.be-hero {
+    padding: 32px;
+    border-radius: 22px;
+    background: linear-gradient(125deg, #192D49, #0D1423);
+    border: 1px solid #293F5D;
+    margin-bottom: 25px;
+}
+
+.be-hero h1 {
+    font-size: 29px;
+    font-weight: 900;
+    margin: 0 0 12px;
+}
+
+.be-hero p {
+    color: #94A3B8;
+    line-height: 1.9;
+    margin: 0;
+    font-size: 14px;
+}
+
+.be-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.be-card {
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 19px;
+    padding: 25px;
+}
+
+.be-card h2 {
+    font-size: 18px;
+    margin: 0 0 22px;
+    font-weight: 800;
+}
+
+.be-field {
+    margin-bottom: 18px;
+}
+
+.be-field label {
+    display: block;
+    color: #CBD5E1;
+    font-size: 13px;
+    margin-bottom: 9px;
+    font-weight: 700;
+}
+
+.be-field input,
+.be-field select {
+    width: 100%;
+    padding: 13px;
+    background: #0D1728;
+    color: white;
+    border: 1px solid #33465F;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.be-field input:focus,
+.be-field select:focus {
+    border-color: #3B82F6;
+}
+
+.be-hint {
+    display: block;
+    color: #71839A;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.be-results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+}
+
+.be-result {
+    padding: 18px;
+    background: #17263D;
+    border: 1px solid #2C405C;
+    border-radius: 14px;
+}
+
+.be-result small {
+    display: block;
+    color: #94A3B8;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.be-result strong {
+    display: block;
+    font-size: 22px;
+    font-weight: 900;
+    color: #60A5FA;
+    overflow-wrap: anywhere;
+}
+
+.be-result.highlight {
+    background: rgba(37,99,235,.12);
+    border-color: #2563EB;
+}
+
+.be-result.green strong {
+    color: #4ADE80;
+}
+
+.be-result.orange strong {
+    color: #FBBF24;
+}
+
+.be-result.red strong {
+    color: #F87171;
+}
+
+.be-status {
+    padding: 16px;
+    border-radius: 12px;
+    margin-top: 18px;
+    background: #17263D;
+    border: 1px solid #33465F;
+    color: #CBD5E1;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.be-status.success {
+    border-color: #16A34A;
+    background: rgba(22,163,74,.09);
+}
+
+.be-status.warning {
+    border-color: #D97706;
+    background: rgba(217,119,6,.09);
+}
+
+.be-status.error {
+    border-color: #DC2626;
+    background: rgba(220,38,38,.09);
+}
+
+.be-progress {
+    height: 12px;
+    border-radius: 20px;
+    background: #26364D;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.be-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563EB, #4ADE80);
+    border-radius: 20px;
+    transition: .3s;
+}
+
+.be-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.be-btn {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.be-btn-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.be-btn-secondary {
+    background: #26364D;
+    color: white;
+}
+
+.be-explanation {
+    margin-top: 22px;
+    padding: 20px;
+    border-radius: 15px;
+    background: #111C2E;
+    border: 1px solid #26364D;
+    color: #94A3B8;
+    line-height: 2;
+    font-size: 13px;
+}
+
+.be-explanation strong {
+    color: #F8FAFC;
+}
+
+@media(max-width: 750px) {
+    .be-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .be-hero {
+        padding: 25px 20px;
+    }
+
+    .be-hero h1 {
+        font-size: 23px;
+    }
+}
+
+@media(max-width: 430px) {
+    .be-results {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #be-print-area,
+    #be-print-area * {
+        visibility: visible;
+    }
+
+    #be-print-area {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        background: white;
+        color: black;
+    }
+
+    .be-card,
+    .be-result,
+    .be-explanation {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #ccc !important;
+    }
+
+    .be-result strong,
+    .be-result small,
+    .be-explanation strong {
+        color: black !important;
+    }
+
+    .be-actions {
+        display: none;
+    }
+}
+</style>
+
+<div class="be-page">
+
+    <section class="be-hero">
+        <h1>⚖️ حاسبة نقطة التعادل</h1>
+        <p>
+            احسب عدد الوحدات التي يجب بيعها لتغطية جميع تكاليف مشروعك،
+            واعرف متى تبدأ في تحقيق الأرباح.
+        </p>
+    </section>
+
+    <div id="be-print-area">
+
+        <div class="be-layout">
+
+            <section class="be-card">
+
+                <h2>📝 بيانات المشروع</h2>
+
+                <div class="be-field">
+                    <label>اسم المشروع</label>
+                    <input type="text" id="beProject" placeholder="مثال: متجر إلكتروني">
+                </div>
+
+                <div class="be-field">
+                    <label>العملة</label>
+                    <select id="beCurrency">
+                        <option value="جنيه">جنيه مصري (EGP)</option>
+                        <option value="دولار">دولار (USD)</option>
+                        <option value="ريال">ريال سعودي (SAR)</option>
+                        <option value="درهم">درهم إماراتي (AED)</option>
+                        <option value="يورو">يورو (EUR)</option>
+                    </select>
+                </div>
+
+                <div class="be-field">
+                    <label>التكاليف الثابتة</label>
+                    <input type="number" id="beFixed" min="0" step="0.01" value="10000">
+                    <span class="be-hint">مثل الإيجار والرواتب والمصاريف الشهرية الثابتة.</span>
+                </div>
+
+                <div class="be-field">
+                    <label>سعر بيع الوحدة الواحدة</label>
+                    <input type="number" id="bePrice" min="0" step="0.01" value="200">
+                </div>
+
+                <div class="be-field">
+                    <label>التكلفة المتغيرة للوحدة</label>
+                    <input type="number" id="beVariable" min="0" step="0.01" value="120">
+                    <span class="be-hint">مثل تكلفة شراء أو تصنيع أو تغليف الوحدة.</span>
+                </div>
+
+                <div class="be-field">
+                    <label>عدد الوحدات المتوقع بيعها</label>
+                    <input type="number" id="beQuantity" min="0" step="1" value="200">
+                </div>
+
+                <div class="be-actions">
+                    <button class="be-btn be-btn-primary" type="button" onclick="calculateBreakEven()">
+                        احسب النتائج
+                    </button>
+
+                    <button class="be-btn be-btn-secondary" type="button" onclick="resetBreakEven()">
+                        إعادة ضبط
+                    </button>
+                </div>
+
+            </section>
+
+            <section class="be-card">
+
+                <h2>📊 نتائج التحليل</h2>
+
+                <div class="be-results">
+
+                    <div class="be-result highlight">
+                        <small>نقطة التعادل بالوحدات</small>
+                        <strong id="beUnits">125</strong>
+                    </div>
+
+                    <div class="be-result highlight">
+                        <small>قيمة مبيعات التعادل</small>
+                        <strong id="beSales">25,000</strong>
+                    </div>
+
+                    <div class="be-result green">
+                        <small>إجمالي الإيرادات المتوقعة</small>
+                        <strong id="beRevenue">40,000</strong>
+                    </div>
+
+                    <div class="be-result orange">
+                        <small>إجمالي التكاليف المتوقعة</small>
+                        <strong id="beCosts">34,000</strong>
+                    </div>
+
+                    <div class="be-result green">
+                        <small>صافي الربح أو الخسارة</small>
+                        <strong id="beProfit">6,000</strong>
+                    </div>
+
+                    <div class="be-result">
+                        <small>هامش المساهمة للوحدة</small>
+                        <strong id="beMargin">80</strong>
+                    </div>
+
+                </div>
+
+                <div id="beStatus" class="be-status">
+                    أدخل بيانات المشروع واضغط احسب النتائج.
+                </div>
+
+                <div class="be-field" style="margin-top:20px;">
+                    <label>نسبة الوصول إلى نقطة التعادل</label>
+                    <div class="be-progress">
+                        <div class="be-progress-fill" id="beProgress"></div>
+                    </div>
+                    <span class="be-hint" id="beProgressText">0%</span>
+                </div>
+
+            </section>
+
+        </div>
+
+        <div class="be-explanation">
+            <strong>💡 كيف يتم حساب نقطة التعادل؟</strong><br>
+            نقطة التعادل بالوحدات = التكاليف الثابتة ÷ (سعر بيع الوحدة − التكلفة المتغيرة للوحدة).<br>
+            قيمة مبيعات التعادل = نقطة التعادل بالوحدات × سعر بيع الوحدة.<br>
+            الربح المتوقع = الإيرادات − التكاليف الثابتة − التكاليف المتغيرة.
+            <br>
+            <span style="color:#FBBF24;">
+                ملاحظة: الحساب يفترض ثبات سعر البيع والتكلفة المتغيرة خلال الفترة، ولا يشمل الضرائب أو تغيرات الأسعار.
+            </span>
+        </div>
+
+    </div>
+
+    <div class="be-actions">
+        <button class="be-btn be-btn-primary" type="button" onclick="window.print()">
+            🖨️ طباعة النتائج
+        </button>
+    </div>
+
+</div>
+
+<script>
+const beFields = [
+    "beProject",
+    "beCurrency",
+    "beFixed",
+    "bePrice",
+    "beVariable",
+    "beQuantity"
+];
+
+function beNumber(id) {
+    return Number(document.getElementById(id).value);
+}
+
+function beFormat(value) {
+    return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+function calculateBreakEven() {
+
+    const fixed = beNumber("beFixed");
+    const price = beNumber("bePrice");
+    const variable = beNumber("beVariable");
+    const quantity = beNumber("beQuantity");
+    const currency = document.getElementById("beCurrency").value;
+
+    const status = document.getElementById("beStatus");
+    const progress = document.getElementById("beProgress");
+
+    if (
+        !Number.isFinite(fixed) ||
+        !Number.isFinite(price) ||
+        !Number.isFinite(variable) ||
+        !Number.isFinite(quantity) ||
+        fixed < 0 ||
+        price <= 0 ||
+        variable < 0 ||
+        quantity < 0
+    ) {
+        status.className = "be-status error";
+        status.textContent = "من فضلك أدخل قيمًا صحيحة، مع سعر بيع أكبر من صفر.";
+        return;
+    }
+
+    if (variable >= price) {
+        status.className = "be-status error";
+        status.textContent =
+            "التكلفة المتغيرة للوحدة يجب أن تكون أقل من سعر البيع. لا توجد نقطة تعادل قابلة للتحقيق بهذه البيانات.";
+        document.getElementById("beUnits").textContent = "غير متاحة";
+        document.getElementById("beSales").textContent = "غير متاحة";
+        document.getElementById("beProgressText").textContent = "غير متاح";
+        progress.style.width = "0%";
+        return;
+    }
+
+    const contribution = price - variable;
+    const breakEvenUnits = fixed / contribution;
+    const breakEvenSales = breakEvenUnits * price;
+
+    const revenue = price * quantity;
+    const variableCosts = variable * quantity;
+    const totalCosts = fixed + variableCosts;
+    const profit = revenue - totalCosts;
+
+    const achievedPercentage =
+        breakEvenUnits === 0
+        ? 100
+        : Math.min(100, (quantity / breakEvenUnits) * 100);
+
+    const money = value => `${beFormat(value)} ${currency}`;
+
+    document.getElementById("beUnits").textContent =
+        beFormat(breakEvenUnits);
+
+    document.getElementById("beSales").textContent =
+        money(breakEvenSales);
+
+    document.getElementById("beRevenue").textContent =
+        money(revenue);
+
+    document.getElementById("beCosts").textContent =
+        money(totalCosts);
+
+    document.getElementById("beProfit").textContent =
+        money(profit);
+
+    document.getElementById("beMargin").textContent =
+        money(contribution);
+
+    progress.style.width = achievedPercentage + "%";
+
+    document.getElementById("beProgressText").textContent =
+        beFormat(achievedPercentage) + "%";
+
+    if (profit > 0) {
+        status.className = "be-status success";
+        status.textContent =
+            `مشروعك يحقق ربحًا متوقعًا قدره ${money(profit)}. لقد تجاوزت نقطة التعادل.`;
+    } else if (profit < 0) {
+        status.className = "be-status warning";
+        status.textContent =
+            `المشروع يحقق خسارة متوقعة قدرها ${money(Math.abs(profit))}. تحتاج إلى بيع ${beFormat(Math.ceil(breakEvenUnits - quantity))} وحدة إضافية تقريبًا للوصول إلى نقطة التعادل.`;
+    } else {
+        status.className = "be-status success";
+        status.textContent =
+            "ممتاز! أنت عند نقطة التعادل تمامًا، حيث تغطي الإيرادات جميع التكاليف.";
+    }
+}
+
+function resetBreakEven() {
+
+    document.getElementById("beProject").value = "";
+    document.getElementById("beCurrency").value = "جنيه";
+    document.getElementById("beFixed").value = 10000;
+    document.getElementById("bePrice").value = 200;
+    document.getElementById("beVariable").value = 120;
+    document.getElementById("beQuantity").value = 200;
+
+    calculateBreakEven();
+}
+
+beFields.forEach(id => {
+    document.getElementById(id).addEventListener("input", calculateBreakEven);
+    document.getElementById(id).addEventListener("change", calculateBreakEven);
+});
+
+calculateBreakEven();
+</script>
+
+{% endblock %}

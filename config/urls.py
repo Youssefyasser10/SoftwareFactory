@@ -5,7 +5,7 @@ from django.contrib.sitemaps.views import sitemap
 from core.sitemaps import StaticViewSitemap
 from django.conf import settings
 from django.conf.urls.static import static
-
+from orders.file_views import protected_drive_file
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("core.urls")),
@@ -18,19 +18,19 @@ urlpatterns = [
         name="django.contrib.sitemaps.views.sitemap",
     ),
     path("orders/", include("orders.urls")),
+    path(
+    "drive-files/<str:file_id>/",
+    protected_drive_file,
+    name="protected_drive_file",
+),
+    path("community/", include("community.urls")),
+    path("tools/", include("business_tools.urls")),
 ]
-from django.conf import settings
-from django.conf.urls.static import static
 
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
-    )
-if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
+        document_root=settings.MEDIA_ROOT,
     )
 
 

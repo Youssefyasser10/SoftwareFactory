@@ -1,0 +1,1021 @@
+
+{% extends "base.html" %}
+
+{% block title %}حاسبة الرواتب | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.salary-page {
+    direction: rtl;
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 18px;
+    color: #F8FAFC;
+}
+
+.salary-hero {
+    padding: 32px;
+    border-radius: 22px;
+    background: linear-gradient(125deg,#192D49,#0D1423);
+    border: 1px solid #293F5D;
+    margin-bottom: 25px;
+}
+
+.salary-hero h1 {font-size:29px;font-weight:900;margin:0 0 12px}
+.salary-hero p {color:#94A3B8;line-height:1.9;margin:0}
+
+.salary-card {
+    background:#111C2E;
+    border:1px solid #26364D;
+    border-radius:19px;
+    padding:25px;
+    margin-bottom:20px;
+}
+
+.salary-card h2 {font-size:18px;margin:0 0 22px}
+
+.salary-layout {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.salary-field {margin-bottom:17px}
+
+.salary-field label {
+    display:block;
+    color:#CBD5E1;
+    font-size:13px;
+    margin-bottom:9px;
+    font-weight:700;
+}
+
+.salary-field input,
+.salary-field select {
+    width:100%;
+    padding:13px;
+    background:#0D1728;
+    color:white;
+    border:1px solid #33465F;
+    border-radius:10px;
+    outline:none;
+    box-sizing:border-box;
+    font-size:14px;
+}
+
+.salary-field input:focus,
+.salary-field select:focus {border-color:#3B82F6}
+
+.salary-results {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px;
+}
+
+.salary-result {
+    padding:17px;
+    background:#17263D;
+    border:1px solid #2C405C;
+    border-radius:14px;
+}
+
+.salary-result small {
+    display:block;
+    color:#94A3B8;
+    font-size:12px;
+    margin-bottom:10px;
+}
+
+.salary-result strong {
+    display:block;
+    font-size:20px;
+    color:#60A5FA;
+    overflow-wrap:anywhere;
+}
+
+.salary-result.red strong {color:#F87171}
+
+.salary-result.highlight {
+    grid-column:1/-1;
+    background:rgba(37,99,235,.13);
+    border-color:#2563EB;
+    padding:23px;
+}
+
+.salary-result.highlight strong {color:#4ADE80;font-size:29px}
+
+.salary-status {
+    padding:15px;
+    background:#17263D;
+    border:1px solid #33465F;
+    border-radius:12px;
+    margin-top:17px;
+    color:#CBD5E1;
+    line-height:1.9;
+    font-size:13px;
+}
+
+.salary-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:20px;
+}
+
+.salary-btn {
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    font-weight:800;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.salary-btn-primary {background:#2563EB;color:white}
+.salary-btn-secondary {background:#26364D;color:white}
+.salary-btn-success {background:#15803D;color:white}
+.salary-btn-danger {background:#991B1B;color:white}
+
+.salary-btn:hover {filter:brightness(1.15)}
+
+.employee-add-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr auto;
+    gap:12px;
+    align-items:end;
+}
+
+.employee-list {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:12px;
+    margin-top:20px;
+}
+
+.employee-item {
+    background:#17263D;
+    border:1px solid #33465F;
+    border-radius:12px;
+    padding:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+}
+
+.employee-item strong {display:block;font-size:14px}
+.employee-item small {color:#94A3B8;display:block;margin-top:5px}
+
+.employee-item button {
+    background:#7F1D1D;
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:7px 10px;
+    cursor:pointer;
+}
+
+.salary-table-wrap {overflow-x:auto}
+
+.salary-table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:850px;
+    font-size:13px;
+}
+
+.salary-table th,
+.salary-table td {
+    padding:13px 11px;
+    border-bottom:1px solid #293B53;
+    text-align:right;
+    white-space:nowrap;
+}
+
+.salary-table th {
+    background:#17263D;
+    color:#93C5FD;
+}
+
+.salary-table td {color:#CBD5E1}
+
+.salary-empty {
+    padding:25px;
+    text-align:center;
+    color:#94A3B8;
+    background:#17263D;
+    border-radius:12px;
+}
+
+.salary-summary {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.salary-summary-item {
+    padding:17px;
+    background:#17263D;
+    border:1px solid #33465F;
+    border-radius:12px;
+}
+
+.salary-summary-item small {display:block;color:#94A3B8;margin-bottom:8px}
+.salary-summary-item strong {font-size:19px;color:#4ADE80}
+
+.salary-explanation {
+    margin-top:22px;
+    padding:20px;
+    border-radius:15px;
+    background:#111C2E;
+    border:1px solid #26364D;
+    color:#94A3B8;
+    line-height:2;
+    font-size:13px;
+}
+
+.salary-explanation strong {color:#F8FAFC}
+
+@media(max-width:750px) {
+    .salary-layout {grid-template-columns:1fr}
+    .salary-hero {padding:25px 20px}
+    .salary-hero h1 {font-size:23px}
+    .employee-add-grid {grid-template-columns:1fr}
+    .salary-summary {grid-template-columns:1fr}
+}
+
+@media(max-width:430px) {
+    .salary-results {grid-template-columns:1fr}
+    .salary-result.highlight {grid-column:auto}
+}
+
+@media print {
+    body * {visibility:hidden}
+    #salary-print, #salary-print * {visibility:visible}
+    #salary-print {
+        position:absolute;
+        top:0;
+        right:0;
+        width:100%;
+        background:white;
+        color:black;
+    }
+    #salary-print .salary-card,
+    #salary-print .salary-result,
+    #salary-print .salary-explanation,
+    #salary-print .salary-status {
+        background:white!important;
+        color:black!important;
+        border:1px solid #ccc!important;
+    }
+    #salary-print strong,
+    #salary-print small,
+    #salary-print label,
+    #salary-print h1,
+    #salary-print h2,
+    #salary-print p {
+        color:black!important;
+    }
+    .salary-actions, .no-print {display:none!important}
+}
+</style>
+
+<div class="salary-page">
+
+    <section class="salary-hero">
+        <h1>👨‍💼 حاسبة وإدارة الرواتب</h1>
+        <p>
+            أضف الموظفين مرة واحدة، احسب رواتبهم واحفظها في سجل الرواتب،
+            ثم صدّر كشفًا مجمعًا بجميع المستحقات.
+        </p>
+    </section>
+
+    <!-- إدارة الموظفين -->
+    <section class="salary-card no-print">
+        <h2>👥 سجل الموظفين</h2>
+
+        <div class="employee-add-grid">
+            <div class="salary-field">
+                <label>اسم الموظف الجديد</label>
+                <input type="text" id="newEmployeeName" placeholder="اسم الموظف">
+            </div>
+
+            <div class="salary-field">
+                <label>المسمى الوظيفي</label>
+                <input type="text" id="newEmployeeJob" placeholder="مثال: محاسب">
+            </div>
+
+            <button type="button" class="salary-btn salary-btn-success"
+                    onclick="addEmployee()">
+                + إضافة موظف
+            </button>
+        </div>
+
+        <div class="employee-list" id="employeeList">
+            <div class="salary-empty">لم تتم إضافة موظفين بعد.</div>
+        </div>
+    </section>
+
+    <div id="salary-print">
+
+        <div class="salary-layout">
+
+            <section class="salary-card">
+                <h2>📝 بيانات الموظف والراتب</h2>
+
+                <div class="salary-field">
+                    <label>اختيار الموظف المسجل</label>
+                    <select id="salaryEmployeeSelect">
+                        <option value="">اختر موظفًا</option>
+                    </select>
+                </div>
+
+                <div class="salary-field">
+                    <label>اسم الموظف</label>
+                    <input type="text" id="salaryEmployee" placeholder="اسم الموظف">
+                </div>
+
+                <div class="salary-field">
+                    <label>المسمى الوظيفي</label>
+                    <input type="text" id="salaryJob" placeholder="المسمى الوظيفي">
+                </div>
+
+                <div class="salary-field">
+                    <label>شهر الراتب</label>
+                    <input type="month" id="salaryMonth">
+                </div>
+
+                <div class="salary-field">
+                    <label>العملة</label>
+                    <select id="salaryCurrency">
+                        <option value="جنيه">جنيه مصري (EGP)</option>
+                        <option value="دولار">دولار (USD)</option>
+                        <option value="ريال">ريال سعودي (SAR)</option>
+                        <option value="درهم">درهم إماراتي (AED)</option>
+                        <option value="يورو">يورو (EUR)</option>
+                    </select>
+                </div>
+
+                <div class="salary-field">
+                    <label>الراتب الأساسي</label>
+                    <input type="number" id="salaryBasic" min="0" step="0.01" value="5000">
+                </div>
+
+                <div class="salary-field">
+                    <label>البدلات</label>
+                    <input type="number" id="salaryAllowances" min="0" step="0.01" value="500">
+                </div>
+
+                <div class="salary-field">
+                    <label>الحوافز والمكافآت</label>
+                    <input type="number" id="salaryBonuses" min="0" step="0.01" value="300">
+                </div>
+
+                <div class="salary-field">
+                    <label>عدد ساعات العمل الإضافي</label>
+                    <input type="number" id="salaryOvertimeHours" min="0" step="0.5" value="0">
+                </div>
+
+                <div class="salary-field">
+                    <label>قيمة ساعة العمل الإضافي</label>
+                    <input type="number" id="salaryOvertimeRate" min="0" step="0.01" value="0">
+                </div>
+
+                <div class="salary-field">
+                    <label>الخصومات الأخرى</label>
+                    <input type="number" id="salaryDeductions" min="0" step="0.01" value="0">
+                </div>
+
+                <div class="salary-field">
+                    <label>السلف المستحقة الخصم</label>
+                    <input type="number" id="salaryAdvance" min="0" step="0.01" value="0">
+                </div>
+
+                <div class="salary-actions">
+                    <button type="button" class="salary-btn salary-btn-primary"
+                            onclick="calculateSalary()">
+                        احسب الراتب
+                    </button>
+
+                    <button type="button" class="salary-btn salary-btn-success"
+                            onclick="saveSalary()">
+                        💾 حفظ الراتب
+                    </button>
+
+                    <button type="button" class="salary-btn salary-btn-secondary"
+                            onclick="resetSalary()">
+                        إعادة ضبط
+                    </button>
+                </div>
+            </section>
+
+            <section class="salary-card">
+                <h2>📊 تفاصيل الراتب النهائي</h2>
+
+                <div class="salary-results">
+                    <div class="salary-result">
+                        <small>الراتب الأساسي</small>
+                        <strong id="resultBasic">5,000</strong>
+                    </div>
+
+                    <div class="salary-result">
+                        <small>إجمالي الإضافات</small>
+                        <strong id="resultAdditions">800</strong>
+                    </div>
+
+                    <div class="salary-result">
+                        <small>العمل الإضافي</small>
+                        <strong id="resultOvertime">0</strong>
+                    </div>
+
+                    <div class="salary-result red">
+                        <small>إجمالي الخصومات</small>
+                        <strong id="resultDeductions">0</strong>
+                    </div>
+
+                    <div class="salary-result highlight">
+                        <small>صافي الراتب المستحق</small>
+                        <strong id="resultNet">5,800 جنيه</strong>
+                    </div>
+                </div>
+
+                <div class="salary-status" id="salaryStatus">
+                    أدخل بيانات الموظف لحساب صافي الراتب.
+                </div>
+            </section>
+
+        </div>
+
+        <div class="salary-explanation">
+            <strong>💡 طريقة الحساب</strong><br>
+            إجمالي المستحقات = الراتب الأساسي + البدلات + الحوافز + العمل الإضافي.<br>
+            صافي الراتب = إجمالي المستحقات − الخصومات − السلف.<br>
+            العمل الإضافي = عدد الساعات × قيمة ساعة العمل الإضافي.
+            <br>
+            <span style="color:#FBBF24;">
+                ملاحظة: هذه حاسبة عامة وليست نظامًا قانونيًا لحساب ضرائب أو تأمينات الرواتب.
+                أدخل الخصومات وفق القواعد المطبقة على منشأتك.
+            </span>
+        </div>
+
+    </div>
+
+    <!-- سجل الرواتب -->
+    <section class="salary-card no-print">
+        <h2>📚 سجل الرواتب المحفوظة</h2>
+
+        <div class="salary-summary">
+            <div class="salary-summary-item">
+                <small>عدد كشوف الرواتب</small>
+                <strong id="savedSalaryCount">0</strong>
+            </div>
+
+            <div class="salary-summary-item">
+                <small>عدد الموظفين</small>
+                <strong id="savedEmployeeCount">0</strong>
+            </div>
+
+            <div class="salary-summary-item">
+                <small>عدد الشهور المسجلة</small>
+                <strong id="savedMonthCount">0</strong>
+            </div>
+        </div>
+
+        <div class="salary-field">
+            <label>تصفية حسب الشهر</label>
+            <input type="month" id="salaryFilterMonth">
+        </div>
+
+        <div class="salary-actions">
+            <button type="button" class="salary-btn salary-btn-success"
+                    onclick="exportSalaries()">
+                📥 تصدير كل الرواتب CSV
+            </button>
+
+            <button type="button" class="salary-btn salary-btn-primary"
+                    onclick="exportFilteredSalaries()">
+                📊 تصدير الشهر المحدد
+            </button>
+        </div>
+
+        <div class="salary-table-wrap" style="margin-top:20px">
+            <table class="salary-table">
+                <thead>
+                    <tr>
+                        <th>الموظف</th>
+                        <th>المسمى الوظيفي</th>
+                        <th>الشهر</th>
+                        <th>الأساسي</th>
+                        <th>الإضافات</th>
+                        <th>الخصومات</th>
+                        <th>الصافي المستحق</th>
+                        <th>العملة</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="salaryRecordsBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="salary-actions no-print">
+        <button type="button" class="salary-btn salary-btn-primary"
+                onclick="window.print()">
+            🖨️ طباعة كشف الراتب الحالي
+        </button>
+    </div>
+
+</div>
+
+<script>
+const EMPLOYEES_KEY = "momken_salary_employees_v1";
+const SALARIES_KEY = "momken_salary_records_v1";
+
+let employees = loadData(EMPLOYEES_KEY);
+let salaryRecords = loadData(SALARIES_KEY);
+
+let lastCalculation = null;
+
+function loadData(key) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveData(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+function makeId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+function salaryValue(id) {
+    return Number(document.getElementById(id).value);
+}
+
+function salaryFormat(value) {
+    return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function addEmployee() {
+    const name = document.getElementById("newEmployeeName").value.trim();
+    const job = document.getElementById("newEmployeeJob").value.trim();
+
+    if (!name) {
+        alert("اكتب اسم الموظف أولًا.");
+        return;
+    }
+
+    const exists = employees.some(
+        employee => employee.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (exists) {
+        alert("هذا الموظف موجود بالفعل في السجل.");
+        return;
+    }
+
+    employees.push({
+        id: makeId(),
+        name,
+        job
+    });
+
+    saveData(EMPLOYEES_KEY, employees);
+
+    document.getElementById("newEmployeeName").value = "";
+    document.getElementById("newEmployeeJob").value = "";
+
+    renderEmployees();
+    alert("تمت إضافة الموظف بنجاح.");
+}
+
+function renderEmployees() {
+    const list = document.getElementById("employeeList");
+    const select = document.getElementById("salaryEmployeeSelect");
+
+    select.innerHTML = '<option value="">اختر موظفًا</option>';
+
+    employees.forEach(employee => {
+        const option = document.createElement("option");
+        option.value = employee.id;
+        option.textContent = employee.name;
+        select.appendChild(option);
+    });
+
+    if (!employees.length) {
+        list.innerHTML = '<div class="salary-empty">لم تتم إضافة موظفين بعد.</div>';
+        return;
+    }
+
+    list.innerHTML = employees.map(employee => `
+        <div class="employee-item">
+            <div>
+                <strong>${escapeHTML(employee.name)}</strong>
+                <small>${escapeHTML(employee.job || "بدون مسمى وظيفي")}</small>
+            </div>
+            <button type="button" onclick="deleteEmployee('${employee.id}')">
+                حذف
+            </button>
+        </div>
+    `).join("");
+}
+
+function deleteEmployee(id) {
+    const employee = employees.find(item => item.id === id);
+
+    if (!employee) return;
+
+    if (!confirm(`هل تريد حذف الموظف ${employee.name} من قائمة الموظفين؟ سيظل سجل رواتبه المحفوظ موجودًا.`)) {
+        return;
+    }
+
+    employees = employees.filter(item => item.id !== id);
+    saveData(EMPLOYEES_KEY, employees);
+
+    if (document.getElementById("salaryEmployeeSelect").value === id) {
+        document.getElementById("salaryEmployeeSelect").value = "";
+    }
+
+    renderEmployees();
+    updateSalarySummary();
+}
+
+document.getElementById("salaryEmployeeSelect").addEventListener("change", function() {
+    const employee = employees.find(item => item.id === this.value);
+
+    if (!employee) return;
+
+    document.getElementById("salaryEmployee").value = employee.name;
+    document.getElementById("salaryJob").value = employee.job || "";
+});
+
+function getSalaryCalculation() {
+    const basic = salaryValue("salaryBasic");
+    const allowances = salaryValue("salaryAllowances");
+    const bonuses = salaryValue("salaryBonuses");
+    const overtimeHours = salaryValue("salaryOvertimeHours");
+    const overtimeRate = salaryValue("salaryOvertimeRate");
+    const deductions = salaryValue("salaryDeductions");
+    const advance = salaryValue("salaryAdvance");
+
+    const values = [
+        basic, allowances, bonuses, overtimeHours,
+        overtimeRate, deductions, advance
+    ];
+
+    if (values.some(value => !Number.isFinite(value) || value < 0)) {
+        return null;
+    }
+
+    const overtime = overtimeHours * overtimeRate;
+    const additions = allowances + bonuses;
+    const gross = basic + additions + overtime;
+    const totalDeductions = deductions + advance;
+    const net = gross - totalDeductions;
+
+    return {
+        basic,
+        allowances,
+        bonuses,
+        overtimeHours,
+        overtimeRate,
+        overtime,
+        additions,
+        gross,
+        deductions,
+        advance,
+        totalDeductions,
+        net,
+        currency: document.getElementById("salaryCurrency").value
+    };
+}
+
+function calculateSalary() {
+    const result = getSalaryCalculation();
+    const status = document.getElementById("salaryStatus");
+
+    if (!result) {
+        lastCalculation = null;
+        status.textContent = "من فضلك أدخل أرقامًا صحيحة غير سالبة في جميع الحقول.";
+        return false;
+    }
+
+    const money = value => `${salaryFormat(value)} ${result.currency}`;
+
+    document.getElementById("resultBasic").textContent = money(result.basic);
+    document.getElementById("resultAdditions").textContent = money(result.additions);
+    document.getElementById("resultOvertime").textContent = money(result.overtime);
+    document.getElementById("resultDeductions").textContent = money(result.totalDeductions);
+    document.getElementById("resultNet").textContent = money(result.net);
+
+    if (result.net < 0) {
+        status.style.borderColor = "#DC2626";
+        status.textContent = "تنبيه: إجمالي الخصومات أكبر من إجمالي المستحقات. راجع البيانات.";
+        lastCalculation = null;
+        return false;
+    }
+
+    status.style.borderColor = "#16A34A";
+
+    const employee = document.getElementById("salaryEmployee").value.trim();
+
+    status.textContent =
+        `تم حساب راتب ${employee || "الموظف"} بنجاح. إجمالي المستحقات ${money(result.gross)} وصافي المستحق ${money(result.net)}.`;
+
+    lastCalculation = result;
+    return true;
+}
+
+function saveSalary() {
+    if (!calculateSalary()) {
+        alert("راجع بيانات الراتب قبل الحفظ.");
+        return;
+    }
+
+    const employeeName = document.getElementById("salaryEmployee").value.trim();
+    const job = document.getElementById("salaryJob").value.trim();
+    const month = document.getElementById("salaryMonth").value;
+
+    if (!employeeName) {
+        alert("اكتب اسم الموظف أو اختر موظفًا من السجل.");
+        return;
+    }
+
+    if (!month) {
+        alert("اختر شهر الراتب.");
+        return;
+    }
+
+    const result = lastCalculation;
+    const selectedEmployeeId = document.getElementById("salaryEmployeeSelect").value;
+
+    const record = {
+        id: makeId(),
+        employeeId: selectedEmployeeId || "",
+        employeeName,
+        job,
+        month,
+        currency: result.currency,
+        basic: result.basic,
+        allowances: result.allowances,
+        bonuses: result.bonuses,
+        overtimeHours: result.overtimeHours,
+        overtimeRate: result.overtimeRate,
+        overtime: result.overtime,
+        additions: result.additions,
+        gross: result.gross,
+        deductions: result.deductions,
+        advance: result.advance,
+        totalDeductions: result.totalDeductions,
+        net: result.net,
+        savedAt: new Date().toISOString()
+    };
+
+    const existingIndex = salaryRecords.findIndex(item =>
+        item.employeeName.toLowerCase() === employeeName.toLowerCase() &&
+        item.month === month &&
+        item.currency === result.currency
+    );
+
+    if (existingIndex !== -1) {
+        if (!confirm("يوجد راتب محفوظ لهذا الموظف في نفس الشهر وبنفس العملة. هل تريد استبداله بالحساب الجديد؟")) {
+            return;
+        }
+
+        record.id = salaryRecords[existingIndex].id;
+        salaryRecords[existingIndex] = record;
+    } else {
+        salaryRecords.push(record);
+    }
+
+    saveData(SALARIES_KEY, salaryRecords);
+    renderSalaryRecords();
+    alert("تم حفظ الراتب بنجاح.");
+}
+
+function renderSalaryRecords() {
+    const body = document.getElementById("salaryRecordsBody");
+
+    if (!salaryRecords.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="9">
+                    <div class="salary-empty">لا توجد رواتب محفوظة حتى الآن.</div>
+                </td>
+            </tr>
+        `;
+        updateSalarySummary();
+        return;
+    }
+
+    const filterMonth = document.getElementById("salaryFilterMonth").value;
+
+    const records = salaryRecords
+        .filter(record => !filterMonth || record.month === filterMonth)
+        .sort((a, b) => b.month.localeCompare(a.month));
+
+    if (!records.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="9">
+                    <div class="salary-empty">لا توجد رواتب في الشهر المحدد.</div>
+                </td>
+            </tr>
+        `;
+        updateSalarySummary();
+        return;
+    }
+
+    body.innerHTML = records.map(record => `
+        <tr>
+            <td>${escapeHTML(record.employeeName)}</td>
+            <td>${escapeHTML(record.job || "-")}</td>
+            <td>${escapeHTML(record.month)}</td>
+            <td>${salaryFormat(record.basic)}</td>
+            <td>${salaryFormat(record.additions)}</td>
+            <td>${salaryFormat(record.totalDeductions)}</td>
+            <td style="color:#4ADE80;font-weight:800">${salaryFormat(record.net)}</td>
+            <td>${escapeHTML(record.currency)}</td>
+            <td>
+                <button type="button" class="salary-btn salary-btn-danger"
+                    onclick="deleteSalaryRecord('${record.id}')">
+                    حذف
+                </button>
+            </td>
+        </tr>
+    `).join("");
+
+    updateSalarySummary();
+}
+
+function updateSalarySummary() {
+    document.getElementById("savedSalaryCount").textContent = salaryRecords.length;
+
+    const employeeNames = new Set(
+        salaryRecords.map(record => record.employeeName.toLowerCase())
+    );
+
+    const months = new Set(salaryRecords.map(record => record.month));
+
+    document.getElementById("savedEmployeeCount").textContent = employeeNames.size;
+    document.getElementById("savedMonthCount").textContent = months.size;
+}
+
+function deleteSalaryRecord(id) {
+    if (!confirm("هل تريد حذف كشف الراتب المحفوظ؟")) return;
+
+    salaryRecords = salaryRecords.filter(record => record.id !== id);
+    saveData(SALARIES_KEY, salaryRecords);
+    renderSalaryRecords();
+}
+
+function exportCSV(records, filename) {
+    if (!records.length) {
+        alert("لا توجد رواتب لتصديرها.");
+        return;
+    }
+
+    const headers = [
+        "اسم الموظف",
+        "المسمى الوظيفي",
+        "الشهر",
+        "العملة",
+        "الراتب الأساسي",
+        "البدلات",
+        "الحوافز",
+        "ساعات إضافية",
+        "قيمة ساعة إضافية",
+        "إجمالي العمل الإضافي",
+        "إجمالي الإضافات",
+        "إجمالي المستحقات",
+        "الخصومات الأخرى",
+        "السلف",
+        "إجمالي الخصومات",
+        "صافي الراتب المستحق"
+    ];
+
+    const rows = records.map(record => [
+        record.employeeName,
+        record.job,
+        record.month,
+        record.currency,
+        record.basic,
+        record.allowances,
+        record.bonuses,
+        record.overtimeHours,
+        record.overtimeRate,
+        record.overtime,
+        record.additions,
+        record.gross,
+        record.deductions,
+        record.advance,
+        record.totalDeductions,
+        record.net
+    ]);
+
+    const escapeCSV = value =>
+        `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+    const csv = "\uFEFF" + [
+        headers.map(escapeCSV).join(","),
+        ...rows.map(row => row.map(escapeCSV).join(","))
+    ].join("\r\n");
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+function exportSalaries() {
+    exportCSV(salaryRecords, "MOMKEN_ALL_SALARIES.csv");
+}
+
+function exportFilteredSalaries() {
+    const month = document.getElementById("salaryFilterMonth").value;
+
+    if (!month) {
+        alert("اختر الشهر الذي تريد تصدير رواتبه.");
+        return;
+    }
+
+    const records = salaryRecords.filter(record => record.month === month);
+
+    exportCSV(records, `MOMKEN_SALARIES_${month}.csv`);
+}
+
+function resetSalary() {
+    document.getElementById("salaryEmployeeSelect").value = "";
+    document.getElementById("salaryEmployee").value = "";
+    document.getElementById("salaryJob").value = "";
+    document.getElementById("salaryCurrency").value = "جنيه";
+
+    document.getElementById("salaryBasic").value = 5000;
+    document.getElementById("salaryAllowances").value = 500;
+    document.getElementById("salaryBonuses").value = 300;
+    document.getElementById("salaryOvertimeHours").value = 0;
+    document.getElementById("salaryOvertimeRate").value = 0;
+    document.getElementById("salaryDeductions").value = 0;
+    document.getElementById("salaryAdvance").value = 0;
+
+    calculateSalary();
+}
+
+const salaryInputIds = [
+    "salaryBasic",
+    "salaryAllowances",
+    "salaryBonuses",
+    "salaryOvertimeHours",
+    "salaryOvertimeRate",
+    "salaryDeductions",
+    "salaryAdvance"
+];
+
+salaryInputIds.forEach(id => {
+    document.getElementById(id).addEventListener("input", calculateSalary);
+});
+
+document.getElementById("salaryCurrency").addEventListener("change", calculateSalary);
+document.getElementById("salaryFilterMonth").addEventListener("change", renderSalaryRecords);
+
+const today = new Date();
+const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+
+document.getElementById("salaryMonth").value = currentMonth;
+
+renderEmployees();
+renderSalaryRecords();
+calculateSalary();
+</script>
+
+{% endblock %}

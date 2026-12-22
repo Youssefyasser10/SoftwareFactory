@@ -1,0 +1,1674 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مجتمع ممكن برمجى | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   MOMKEN BARAMEGY COMMUNITY
+========================================= */
+
+.community-page {
+    direction: rtl;
+    color: #F8FAFC;
+    padding: 28px 0 65px;
+    min-height: 80vh;
+}
+
+.community-page * {
+    box-sizing: border-box;
+}
+
+.community-container {
+    width: min(1200px, 94%);
+    margin: auto;
+}
+
+/* HERO */
+
+.community-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 55px 38px;
+    border: 1px solid rgba(59, 130, 246, .2);
+    border-radius: 25px;
+    background:
+        radial-gradient(circle at 10% 20%, rgba(37, 99, 235, .23), transparent 35%),
+        linear-gradient(135deg, #172944, #0D1423 75%);
+    margin-bottom: 28px;
+}
+
+.community-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    left: -90px;
+    bottom: -160px;
+    border-radius: 50%;
+    background: rgba(37, 99, 235, .13);
+    filter: blur(10px);
+}
+
+.community-overline {
+    display: inline-block;
+    color: #60A5FA;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+}
+
+.community-hero h1 {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(25px, 4vw, 39px);
+    line-height: 1.5;
+    font-weight: 900;
+    margin: 0 0 13px;
+}
+
+.community-hero p {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+    color: #B8C6D9;
+    font-size: 15px;
+    line-height: 2;
+    margin: 0;
+}
+
+.community-hero-actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.community-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 19px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.community-btn-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.community-btn-primary:hover {
+    background: #1D4ED8;
+    transform: translateY(-2px);
+    color: white;
+}
+
+.community-btn-secondary {
+    background: rgba(255,255,255,.06);
+    border-color: rgba(255,255,255,.12);
+    color: #E2E8F0;
+}
+
+.community-btn-secondary:hover {
+    background: rgba(255,255,255,.11);
+    color: white;
+}
+
+/* INFO STRIP */
+
+.community-info-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.community-info-card {
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 16px;
+    padding: 17px;
+}
+
+.community-info-card strong {
+    display: block;
+    color: #60A5FA;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.community-info-card span {
+    color: #94A3B8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* TOOLBAR */
+
+.community-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 23px;
+}
+
+.community-section-title h2 {
+    font-size: 23px;
+    font-weight: 900;
+    margin: 0 0 6px;
+}
+
+.community-section-title p {
+    color: #94A3B8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.community-filters {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-bottom: 22px;
+    padding: 15px;
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 16px;
+}
+
+.community-search {
+    flex: 1 1 250px;
+}
+
+.community-search input,
+.community-filters select {
+    width: 100%;
+    height: 43px;
+    padding: 0 13px;
+    color: #F8FAFC;
+    background: #0D1423;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.community-search input:focus,
+.community-filters select:focus {
+    border-color: #3B82F6;
+}
+
+.community-filters select {
+    flex: 0 1 180px;
+}
+
+.community-filters select option {
+    background: #111C2E;
+    color: white;
+}
+
+.community-filter-btn {
+    height: 43px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563EB;
+    color: white;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.community-reset-btn {
+    height: 43px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    color: #CBD5E1;
+    text-decoration: none;
+    background: rgba(255,255,255,.05);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+/* PROJECT GRID */
+
+.community-projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.showcase-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 19px;
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+.showcase-card:hover {
+    transform: translateY(-3px);
+    border-color: #3B82F6;
+}
+
+.showcase-cover {
+    position: relative;
+    height: 225px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1E3A5F, #111C2E);
+}
+
+.showcase-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .35s ease;
+}
+
+.showcase-card:hover .showcase-cover img {
+    transform: scale(1.035);
+}
+
+.showcase-cover-placeholder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #60A5FA;
+    font-size: 50px;
+}
+
+.showcase-category {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    background: rgba(13, 20, 35, .88);
+    border: 1px solid rgba(255,255,255,.13);
+    color: #BFDBFE;
+    font-size: 11px;
+    font-weight: 800;
+    backdrop-filter: blur(8px);
+}
+
+.showcase-body {
+    padding: 19px;
+}
+
+.showcase-owner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.showcase-avatar {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1E3A5F;
+    color: #BFDBFE;
+    font-size: 15px;
+    font-weight: 900;
+    border: 1px solid #3B82F6;
+}
+
+.showcase-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.showcase-owner-info {
+    min-width: 0;
+}
+
+.showcase-owner-info strong {
+    display: block;
+    color: #E2E8F0;
+    font-size: 13px;
+    margin-bottom: 3px;
+}
+
+.showcase-owner-info small {
+    color: #64748B;
+    font-size: 11px;
+}
+
+.showcase-title {
+    color: #F8FAFC;
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.6;
+    margin: 0 0 9px;
+    overflow-wrap: anywhere;
+}
+
+.showcase-description {
+    color: #AAB8CB;
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 0 0 15px;
+    overflow-wrap: anywhere;
+}
+
+.showcase-technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 17px;
+}
+
+.showcase-tech {
+    padding: 5px 9px;
+    color: #93C5FD;
+    background: rgba(37,99,235,.12);
+    border: 1px solid rgba(59,130,246,.2);
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.showcase-stats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    border-top: 1px solid #26364D;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.showcase-interactions {
+    border-top: 1px solid #26364D;
+    padding-top: 13px;
+}
+
+.showcase-interaction-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.showcase-like-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.showcase-action-btn {
+    min-height: 36px;
+    padding: 7px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #192D49;
+    color: #CBD5E1;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.showcase-action-btn:hover {
+    background: #243D60;
+    color: white;
+}
+
+.showcase-like-btn.liked {
+    color: #FCA5A5;
+    border-color: rgba(248,113,113,.35);
+    background: rgba(239,68,68,.1);
+}
+
+.showcase-comment-count {
+    font-family: inherit;
+}
+
+.showcase-details-link {
+    margin-right: auto;
+    color: #93C5FD;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.showcase-details-link:hover {
+    color: white;
+}
+
+/* COMMENTS */
+
+.showcase-comments-area {
+    margin-top: 16px;
+    padding: 15px;
+    background: #0D1423;
+    border: 1px solid #26364D;
+    border-radius: 13px;
+}
+
+.showcase-comments-area[hidden] {
+    display: none !important;
+}
+
+.showcase-comments-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.showcase-comments-heading strong {
+    color: #E2E8F0;
+    font-size: 13px;
+}
+
+.showcase-comments-heading span {
+    color: #64748B;
+    font-size: 11px;
+}
+
+.showcase-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.showcase-comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #26364D;
+}
+
+.showcase-comment:last-child {
+    border-bottom: 0;
+}
+
+.showcase-comment-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.showcase-comment-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+}
+
+.showcase-comment-header strong {
+    color: #E2E8F0;
+    font-size: 12px;
+}
+
+.showcase-comment-header small {
+    color: #64748B;
+    font-size: 10px;
+}
+
+.showcase-comment-text {
+    color: #B8C6D9;
+    font-size: 12px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.showcase-comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.comment-mini-btn {
+    padding: 4px 8px;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    background: #192D49;
+    color: #CBD5E1;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.comment-mini-btn.delete {
+    color: #FCA5A5;
+}
+
+.showcase-comment-edit-form {
+    display: none;
+    margin-top: 9px;
+}
+
+.showcase-comment-edit-form.active {
+    display: block;
+}
+
+.showcase-comment-edit-form textarea,
+.showcase-comment-form textarea {
+    width: 100%;
+    min-height: 75px;
+    resize: vertical;
+    padding: 11px;
+    color: #F8FAFC;
+    background: #111C2E;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.showcase-comment-edit-form textarea:focus,
+.showcase-comment-form textarea:focus {
+    border-color: #3B82F6;
+}
+
+.showcase-comment-form {
+    margin-top: 15px;
+    padding-top: 14px;
+    border-top: 1px solid #26364D;
+}
+
+.showcase-comment-form label {
+    display: block;
+    color: #CBD5E1;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.showcase-comment-form button {
+    margin-top: 9px;
+}
+
+.showcase-no-comments {
+    padding: 15px 8px;
+    color: #64748B;
+    font-size: 12px;
+    text-align: center;
+}
+
+.comment-login-message {
+    margin-top: 14px;
+    padding: 12px;
+    color: #93C5FD;
+    background: rgba(37,99,235,.1);
+    border: 1px solid rgba(59,130,246,.2);
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* EMPTY STATE */
+
+.community-empty {
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+    text-align: center;
+    background: #111C2E;
+    border: 1px dashed #334155;
+    border-radius: 18px;
+}
+
+.community-empty-icon {
+    font-size: 43px;
+    margin-bottom: 14px;
+}
+
+.community-empty h3 {
+    color: #F8FAFC;
+    font-size: 20px;
+    margin: 0 0 9px;
+}
+
+.community-empty p {
+    color: #94A3B8;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0 0 17px;
+}
+
+/* PAGINATION */
+
+.community-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+}
+
+.community-pagination a,
+.community-pagination span {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #CBD5E1;
+    background: #111C2E;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.community-pagination .current {
+    color: white;
+    background: #2563EB;
+    border-color: #2563EB;
+}
+
+.community-pagination a:hover {
+    background: #243D60;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+    .community-projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .community-info-strip {
+        grid-template-columns: 1fr;
+    }
+
+    .community-hero {
+        padding: 35px 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .community-page {
+        padding-top: 15px;
+    }
+
+    .showcase-cover {
+        height: 190px;
+    }
+
+    .showcase-body {
+        padding: 15px;
+    }
+
+    .community-filters {
+        padding: 11px;
+    }
+
+    .community-filters select,
+    .community-filter-btn,
+    .community-reset-btn {
+        flex: 1 1 100%;
+    }
+
+    .showcase-details-link {
+        margin-right: 0;
+    }
+}
+</style>
+
+<main class="community-page">
+<div class="community-container">
+
+    <!-- HERO -->
+    <section class="community-hero">
+        <span class="community-overline">
+            MOMKEN BARAMEGY COMMUNITY
+        </span>
+
+        <h1>هنا تبدأ الأفكار وتتحول إلى مشاريع.</h1>
+
+        <p>
+            مساحة تجمع أصحاب الأفكار والمبرمجين لعرض المشاريع،
+            ومشاركة الخبرات، واكتشاف الإبداعات البرمجية.
+            شارك مشروعك وخلي شغلك يتكلم عنك.
+        </p>
+
+        <div class="community-hero-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'community:create_project' %}"
+                   class="community-btn community-btn-primary">
+                    ＋ انشر مشروعك
+                </a>
+            {% endif %}
+
+            <a href="#community-projects"
+               class="community-btn community-btn-secondary">
+                اكتشف المشاريع ↓
+            </a>
+        </div>
+    </section>
+
+    <!-- INFO -->
+    <section class="community-info-strip">
+        <div class="community-info-card">
+            <strong>شارك إبداعك</strong>
+            <span>اعرض أعمالك ومشاريعك البرمجية أمام مجتمع مهتم بالتقنية.</span>
+        </div>
+
+        <div class="community-info-card">
+            <strong>تواصل وتعلّم</strong>
+            <span>ناقش الأفكار وتبادل الخبرات والتعليقات مع الأعضاء.</span>
+        </div>
+
+        <div class="community-info-card">
+            <strong>مجتمع واحد</strong>
+            <span>العملاء والمبرمجون يشاركون أعمالهم في مكان واحد.</span>
+        </div>
+    </section>
+
+    <!-- PROJECTS TITLE -->
+    <section class="community-toolbar" id="community-projects">
+        <div class="community-section-title">
+            <h2>استكشف المشاريع</h2>
+            <p>اكتشف أحدث الأعمال والمشاريع التي شاركها أعضاء المجتمع.</p>
+        </div>
+    </section>
+
+    <!-- SEARCH AND FILTERS -->
+    <form method="GET" class="community-filters">
+
+        <div class="community-search">
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query|default:'' }}"
+                placeholder="ابحث عن مشروع أو فكرة أو تقنية..."
+                aria-label="البحث عن مشروع">
+        </div>
+
+        <select name="category" aria-label="تصنيف المشروع">
+            <option value="">كل التصنيفات</option>
+
+            {% for value, label in categories %}
+                <option value="{{ value }}"
+                    {% if selected_category == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort" aria-label="ترتيب المشاريع">
+            <option value="newest"
+                {% if sort_by == "newest" %}selected{% endif %}>
+                الأحدث أولاً
+            </option>
+
+            <option value="oldest"
+                {% if sort_by == "oldest" %}selected{% endif %}>
+                الأقدم أولاً
+            </option>
+
+            <option value="popular"
+                {% if sort_by == "popular" %}selected{% endif %}>
+                الأكثر إعجاباً
+            </option>
+
+            <option value="most_viewed"
+                {% if sort_by == "most_viewed" %}selected{% endif %}>
+                الأكثر مشاهدة
+            </option>
+        </select>
+
+        <button type="submit" class="community-filter-btn">
+            بحث وتصفية
+        </button>
+
+        <a href="{% url 'community:home' %}"
+           class="community-reset-btn">
+            إعادة ضبط
+        </a>
+    </form>
+
+    <!-- PROJECTS GRID -->
+    <section class="community-projects-grid">
+
+        {% for project in projects %}
+
+            <article class="showcase-card"
+                     id="project-{{ project.id }}">
+
+                <!-- COVER -->
+                <div class="showcase-cover">
+
+                    {% if project.cover_image %}
+                        <img
+                            src="{{ project.cover_image.url }}"
+                            alt="{{ project.title }}"
+                            loading="lazy">
+                    {% else %}
+                        <div class="showcase-cover-placeholder">
+                            &lt;/&gt;
+                        </div>
+                    {% endif %}
+
+                    <span class="showcase-category">
+                        {{ project.get_category_display }}
+                    </span>
+                </div>
+
+                <div class="showcase-body">
+
+                    <!-- OWNER -->
+                    <div class="showcase-owner">
+
+                        <div class="showcase-avatar">
+                            {% if project.owner.profile.profile_image %}
+                                <img
+                                    src="{{ project.owner.profile.profile_image.url }}"
+                                    alt="{{ project.owner.username }}"
+                                    loading="lazy">
+                            {% else %}
+                                {{ project.owner.username|first|upper }}
+                            {% endif %}
+                        </div>
+
+                        <div class="showcase-owner-info">
+                            <strong>
+                                {{ project.owner.get_full_name|default:project.owner.username }}
+                            </strong>
+
+                            <small>
+                                {{ project.created_at|date:"Y/m/d" }}
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <!-- PROJECT DETAILS -->
+                    <h3 class="showcase-title">
+                        {{ project.title }}
+                    </h3>
+
+                    <p class="showcase-description">
+                        {{ project.description|truncatechars:180 }}
+                    </p>
+
+                    <!-- TECHNOLOGIES -->
+                    {% if project.technologies %}
+                        <div class="showcase-technologies">
+                            {% for technology in project.technologies.split %}
+                                <span class="showcase-tech">
+                                    {{ technology }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- STATS -->
+                    <div class="showcase-stats">
+                        <span>👁 {{ project.views_count }} مشاهدة</span>
+
+                        <span>
+                            ❤️ {{ project.likes_count|default:project.likes.count }}
+                        </span>
+
+                        <span>
+                            💬 {{ project.approved_comments_count|default:0 }} تعليق
+                        </span>
+                    </div>
+
+                    <!-- INTERACTIONS -->
+                    <div class="showcase-interactions"
+                         data-project-id="{{ project.id }}">
+
+                        <div class="showcase-interaction-row">
+
+                            <!-- LIKE -->
+                            <form
+                                method="POST"
+                                action="{% url 'community:toggle_like' project.id %}"
+                                class="showcase-like-form">
+
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="showcase-action-btn showcase-like-btn
+                                    {% if project.id in liked_project_ids %}liked{% endif %}">
+
+                                    {% if project.id in liked_project_ids %}
+                                        ❤️ أعجبني
+                                    {% else %}
+                                        ♡ إعجاب
+                                    {% endif %}
+
+                                </button>
+                            </form>
+
+                            <!-- TOGGLE COMMENTS -->
+                            <button
+                                type="button"
+                                class="showcase-action-btn showcase-comment-count"
+                                data-toggle-comments="{{ project.id }}"
+                                aria-expanded="false">
+
+                                💬
+                                <span class="comment-count-number">
+                                    {{ project.approved_comments_count|default:0 }}
+                                </span>
+                                تعليق
+                            </button>
+
+                            <!-- DETAILS -->
+                            <a
+                                href="{% url 'community:project_detail' slug=project.slug %}"
+                                class="showcase-details-link">
+                                تفاصيل المشروع ←
+                            </a>
+
+                        </div>
+
+                        <!-- COMMENTS AREA -->
+                        <div
+                            class="showcase-comments-area"
+                            id="comments-area-{{ project.id }}"
+                            hidden>
+
+                            <div class="showcase-comments-heading">
+                                <strong>مناقشة المشروع</strong>
+                                <span>التعليقات المنشورة</span>
+                            </div>
+
+                            <!-- COMMENTS LIST -->
+                            <div
+                                class="showcase-comments"
+                                id="project-comments-{{ project.id }}">
+
+                                {% for comment in project.approved_comments_list %}
+
+                                    <div
+                                        class="showcase-comment"
+                                        id="comment-{{ comment.id }}"
+                                        data-comment-id="{{ comment.id }}">
+
+                                        <!-- COMMENT AVATAR -->
+                                        <div class="showcase-avatar">
+
+                                            {% if comment.user.profile.profile_image %}
+                                                <img
+                                                    src="{{ comment.user.profile.profile_image.url }}"
+                                                    alt="{{ comment.user.username }}"
+                                                    loading="lazy">
+                                            {% else %}
+                                                {{ comment.user.username|first|upper }}
+                                            {% endif %}
+
+                                        </div>
+
+                                        <div class="showcase-comment-content">
+
+                                            <div class="showcase-comment-header">
+                                                <strong>
+                                                    {{ comment.user.get_full_name|default:comment.user.username }}
+                                                </strong>
+
+                                                <small>
+                                                    {{ comment.created_at|date:"Y/m/d - H:i" }}
+                                                </small>
+                                            </div>
+
+                                            <div class="showcase-comment-text">
+                                                {{ comment.content }}
+                                            </div>
+
+                                            <!-- OWNER ACTIONS -->
+                                            {% if user.is_authenticated and user == comment.user %}
+
+                                                <div class="showcase-comment-actions">
+
+                                                    <button
+                                                        type="button"
+                                                        class="comment-mini-btn"
+                                                        data-edit-comment="{{ comment.id }}">
+                                                        تعديل
+                                                    </button>
+
+                                                    <form
+                                                        method="POST"
+                                                        action="{% url 'community:delete_comment' comment.id %}"
+                                                        onsubmit="return confirm('هل تريد حذف هذا التعليق؟');">
+
+                                                        {% csrf_token %}
+
+                                                        <button
+                                                            type="submit"
+                                                            class="comment-mini-btn delete">
+                                                            حذف
+                                                        </button>
+
+                                                    </form>
+
+                                                </div>
+
+                                                <!-- EDIT FORM -->
+                                                <form
+                                                    method="POST"
+                                                    action="{% url 'community:edit_comment' comment.id %}"
+                                                    class="showcase-comment-edit-form"
+                                                    id="edit-comment-{{ comment.id }}">
+
+                                                    {% csrf_token %}
+
+                                                    <textarea
+                                                        name="content"
+                                                        required
+                                                        minlength="2"
+                                                        maxlength="2000">{{ comment.content }}</textarea>
+
+                                                    <div class="showcase-comment-actions">
+
+                                                        <button
+                                                            type="submit"
+                                                            class="community-btn community-btn-primary">
+                                                            حفظ التعديل
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            class="comment-mini-btn"
+                                                            data-cancel-edit="{{ comment.id }}">
+                                                            إلغاء
+                                                        </button>
+
+                                                    </div>
+
+                                                </form>
+
+                                            {% endif %}
+
+                                        </div>
+                                    </div>
+
+                                {% empty %}
+
+                                    <div class="showcase-no-comments">
+                                        لا توجد تعليقات حتى الآن.
+                                        كن أول من يشارك رأيه!
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- ADD COMMENT -->
+                            {% if user.is_authenticated %}
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'community:add_comment' project.id %}"
+                                    class="showcase-comment-form">
+
+                                    {% csrf_token %}
+
+                                    <label for="comment-input-{{ project.id }}">
+                                        اكتب تعليقك
+                                    </label>
+
+                                    <textarea
+                                        id="comment-input-{{ project.id }}"
+                                        name="content"
+                                        placeholder="شارك رأيك أو اسأل صاحب المشروع..."
+                                        required
+                                        minlength="2"
+                                        maxlength="2000"></textarea>
+
+                                    <button
+                                        type="submit"
+                                        class="community-btn community-btn-primary">
+                                        إرسال التعليق
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <div class="comment-login-message">
+                                    يجب تسجيل الدخول حتى تتمكن من كتابة تعليق.
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+                        <!-- END COMMENTS AREA -->
+
+                    </div>
+                    <!-- END INTERACTIONS -->
+
+                </div>
+                <!-- END SHOWCASE BODY -->
+
+            </article>
+
+        {% empty %}
+
+            <div class="community-empty">
+
+                <div class="community-empty-icon">🚀</div>
+
+                <h3>لا توجد مشاريع لعرضها حالياً</h3>
+
+                <p>
+                    لم نعثر على مشاريع مطابقة لبحثك.
+                    جرّب تغيير كلمات البحث أو التصنيف.
+                </p>
+
+                {% if user.is_authenticated %}
+                    <a
+                        href="{% url 'community:create_project' %}"
+                        class="community-btn community-btn-primary">
+                        انشر أول مشروع
+                    </a>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+    <!-- END PROJECTS GRID -->
+
+    <!-- PAGINATION -->
+    {% if page_obj and page_obj.has_other_pages %}
+
+        <nav class="community-pagination"
+             aria-label="صفحات المشاريع">
+
+            {% if page_obj.has_previous %}
+                <a href="?page=1&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort_by|urlencode }}">
+                    الأولى
+                </a>
+
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort_by|urlencode }}">
+                    السابق
+                </a>
+            {% endif %}
+
+            <span class="current">
+                {{ page_obj.number }}
+                من
+                {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort_by|urlencode }}">
+                    التالي
+                </a>
+
+                <a href="?page={{ page_obj.paginator.num_pages }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort_by|urlencode }}">
+                    الأخيرة
+                </a>
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+</div>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const csrfToken = document.querySelector(
+        '[name="csrfmiddlewaretoken"]'
+    )?.value;
+
+    function getCookie(name) {
+        let cookieValue = null;
+
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+
+                if (cookie.startsWith(name + "=")) {
+                    cookieValue = decodeURIComponent(
+                        cookie.substring(name.length + 1)
+                    );
+                    break;
+                }
+            }
+        }
+
+        return cookieValue;
+    }
+
+    const csrf = csrfToken || getCookie("csrftoken");
+
+    async function sendForm(form) {
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "X-CSRFToken": csrf || ""
+            },
+            credentials: "same-origin"
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("تعذر قراءة استجابة السيرفر.");
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "حدث خطأ أثناء تنفيذ العملية."
+            );
+        }
+
+        return data;
+    }
+
+    function showMessage(message, type = "success") {
+        let box = document.getElementById("community-ajax-message");
+
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "community-ajax-message";
+
+            Object.assign(box.style, {
+                position: "fixed",
+                top: "20px",
+                right: "20px",
+                zIndex: "99999",
+                maxWidth: "min(90%, 380px)",
+                padding: "13px 18px",
+                borderRadius: "12px",
+                fontSize: "13px",
+                fontWeight: "700",
+                boxShadow: "0 8px 30px rgba(0,0,0,.3)"
+            });
+
+            document.body.appendChild(box);
+        }
+
+        box.textContent = message;
+        box.style.background = type === "error" ? "#7F1D1D" : "#14532D";
+        box.style.color = "#FFFFFF";
+        box.style.display = "block";
+
+        clearTimeout(box.hideTimer);
+
+        box.hideTimer = setTimeout(() => {
+            box.style.display = "none";
+        }, 3000);
+    }
+
+    function updateCommentCount(projectId, count) {
+        const card = document.getElementById("project-" + projectId);
+
+        if (!card) return;
+
+        const counter = card.querySelector(".comment-count-number");
+
+        if (counter) {
+            counter.textContent = count;
+        }
+
+        const stats = card.querySelector(".showcase-stats");
+
+        if (stats) {
+            const commentStat = [...stats.children].find(
+                item => item.textContent.includes("تعليق")
+            );
+
+            if (commentStat) {
+                commentStat.textContent = "💬 " + count + " تعليق";
+            }
+        }
+    }
+
+    function createCommentElement(comment) {
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "showcase-comment";
+        wrapper.id = "comment-" + comment.id;
+        wrapper.dataset.commentId = comment.id;
+
+        const avatar = document.createElement("div");
+        avatar.className = "showcase-avatar";
+
+        if (comment.avatar_url) {
+            const img = document.createElement("img");
+            img.src = comment.avatar_url;
+            img.alt = comment.username;
+            avatar.appendChild(img);
+        } else {
+            avatar.textContent = comment.username.charAt(0).toUpperCase();
+        }
+
+        const content = document.createElement("div");
+        content.className = "showcase-comment-content";
+
+        const header = document.createElement("div");
+        header.className = "showcase-comment-header";
+
+        const username = document.createElement("strong");
+        username.textContent = comment.username;
+
+        const date = document.createElement("small");
+        date.textContent = comment.created_at;
+
+        header.append(username, date);
+
+        const text = document.createElement("div");
+        text.className = "showcase-comment-text";
+        text.textContent = comment.content;
+
+        content.append(header, text);
+
+        wrapper.append(avatar, content);
+
+        return wrapper;
+    }
+
+    function updateEmptyComments(commentsList) {
+        const hasComments = commentsList.querySelector(
+            ".showcase-comment"
+        );
+
+        let emptyMessage = commentsList.querySelector(
+            ".showcase-no-comments"
+        );
+
+        if (!hasComments && !emptyMessage) {
+            emptyMessage = document.createElement("div");
+            emptyMessage.className = "showcase-no-comments";
+            emptyMessage.textContent =
+                "لا توجد تعليقات حتى الآن. كن أول من يشارك رأيه!";
+
+            commentsList.appendChild(emptyMessage);
+        }
+
+        if (hasComments && emptyMessage) {
+            emptyMessage.remove();
+        }
+    }
+
+    /* =====================================
+       OPEN / CLOSE COMMENTS
+    ===================================== */
+
+    document.addEventListener("click", function (event) {
+
+        const button = event.target.closest("[data-toggle-comments]");
+
+        if (!button) return;
+
+        const projectId = button.dataset.toggleComments;
+
+        const area = document.getElementById(
+            "comments-area-" + projectId
+        );
+
+        if (!area) return;
+
+        const opening = area.hidden;
+
+        area.hidden = !opening;
+
+        button.setAttribute(
+            "aria-expanded",
+            String(opening)
+        );
+
+        if (opening) {
+            area.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+    });
+
+    /* =====================================
+       ADD / EDIT / DELETE COMMENTS
+    ===================================== */
+
+document.addEventListener("submit", async function (event) {
+
+    const form = event.target;
+
+    const isAddForm = form.matches(".showcase-comment-form");
+    const isEditForm = form.matches(".showcase-comment-edit-form");
+    const isDeleteForm = form.action.includes("/comment/") &&
+        form.querySelector("button.delete, .comment-mini-btn.delete");
+
+    if (!isAddForm && !isEditForm && !isDeleteForm) return;
+
+    event.preventDefault();
+
+    const submitButton = form.querySelector(
+        'button[type="submit"], button:not([type])'
+    );
+
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
+
+    try {
+        const data = await sendForm(form);
+
+        // ADD COMMENT
+        if (isAddForm) {
+
+            const card = form.closest(".showcase-card");
+            const projectId = card?.id.replace("project-", "");
+
+            if (!projectId) {
+                throw new Error("تعذر تحديد المشروع.");
+            }
+
+            const commentsList = document.getElementById(
+                "project-comments-" + projectId
+            );
+
+            if (!commentsList) {
+                throw new Error("تعذر العثور على قائمة التعليقات.");
+            }
+
+            const empty = commentsList.querySelector(
+                ".showcase-no-comments"
+            );
+
+            if (empty) empty.remove();
+
+            commentsList.appendChild(
+                createCommentElement(data.comment)
+            );
+
+            form.reset();
+
+            updateCommentCount(projectId, data.comments_count);
+
+            showMessage(data.message);
+
+        // EDIT COMMENT
+        } else if (isEditForm) {
+
+            const commentId = form.action.match(
+                /\/comment\/(\d+)\/edit\/?$/
+            )?.[1];
+
+            const commentElement = document.getElementById(
+                "comment-" + commentId
+            );
+
+            if (!commentElement) {
+                throw new Error("تعذر العثور على التعليق.");
+            }
+
+            const text = commentElement.querySelector(
+                ".showcase-comment-text"
+            );
+
+            if (text) {
+                text.textContent = data.comment.content;
+            }
+
+            form.classList.remove("active");
+
+            showMessage(data.message);
+
+        // DELETE COMMENT
+        } else if (isDeleteForm) {
+
+            const commentElement = form.closest(
+                ".showcase-comment"
+            );
+
+            const commentsArea = form.closest(
+                ".showcase-comments-area"
+            );
+
+            if (commentElement) {
+                commentElement.remove();
+            }
+
+            const projectId = commentsArea?.id.replace(
+                "comments-area-", ""
+            );
+
+            if (projectId) {
+
+                const commentsList = document.getElementById(
+                    "project-comments-" + projectId
+                );
+
+                if (commentsList) {
+                    updateEmptyComments(commentsList);
+                }
+
+                updateCommentCount(
+                    projectId,
+                    data.comments_count
+                );
+            }
+
+            showMessage(data.message);
+        }
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    } finally {
+
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+    }
+
+});
+
+    /* =====================================
+       LIKE WITHOUT RELOAD
+    ===================================== */
+
+    document.addEventListener("submit", async function (event) {
+
+        const form = event.target;
+
+        if (!form.matches(".showcase-like-form")) return;
+
+        event.preventDefault();
+
+        const button = form.querySelector("button");
+
+        if (button.disabled) return;
+
+        button.disabled = true;
+
+        try {
+            const data = await sendForm(form);
+
+            button.classList.toggle("liked", data.is_liked);
+
+            button.innerHTML = data.is_liked
+                ? "❤️ أعجبني"
+                : "♡ إعجاب";
+
+            const card = form.closest(".showcase-card");
+
+            const stats = card?.querySelector(".showcase-stats");
+
+            if (stats) {
+                const likeStat = [...stats.children].find(
+                    item => item.textContent.includes("❤️")
+                );
+
+                if (likeStat) {
+                    likeStat.textContent =
+                        "❤️ " + data.likes_count + " إعجاب";
+                }
+            }
+
+            showMessage(
+                data.is_liked
+                    ? "تم تسجيل إعجابك."
+                    : "تم إلغاء إعجابك."
+            );
+
+        } catch (error) {
+            showMessage(error.message, "error");
+
+        } finally {
+            button.disabled = false;
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

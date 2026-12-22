@@ -10,127 +10,139 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        body {
-            margin: 0;
-            background: #0d1423;
-            color: #f8fafc;
-            font-family: 'Cairo', sans-serif;
-        }
+body {
+    margin: 0;
+    background: #0D1423 !important;
+    color: #F8FAFC;
+    font-family: 'Cairo', sans-serif;
+}
 
-        .container {
-            max-width: 850px;
-            margin: 60px auto;
-            padding: 20px;
-        }
+.container {
+    max-width: 850px;
+    margin: 60px auto;
+    padding: 20px;
+}
 
-        .payment-card {
-            background: #182438;
-            border: 1px solid #26364e;
-            border-radius: 18px;
-            padding: 35px;
-        }
+.payment-card {
+    background: #182438;
+    border: 1px solid #26364E;
+    border-radius: 18px;
+    padding: 35px;
+}
 
-        h1 {
-            text-align: center;
-            margin-bottom: 10px;
-        }
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #F8FAFC;
+}
 
-        .subtitle {
-            text-align: center;
-            color: #94a3b8;
-            margin-bottom: 35px;
-        }
+.subtitle {
+    text-align: center;
+    color: #94A3B8;
+    margin-bottom: 35px;
+}
 
-        .order-summary {
-            background: #0d1423;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-        }
+.order-summary {
+    background: #0D1423;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
 
-        .order-summary div {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin: 10px 0;
-        }
+.order-summary div {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 10px 0;
+}
 
-        .price {
-            color: #60a5fa;
-            font-size: 23px;
-            font-weight: bold;
-        }
+.price {
+    color: #60A5FA;
+    font-size: 23px;
+    font-weight: bold;
+}
 
-        .methods {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
-        }
+.methods {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
 
-        .method {
-            background: #22334c;
-            border: 2px solid transparent;
-            border-radius: 12px;
-            padding: 25px;
-            text-align: center;
-            cursor: pointer;
-            transition: .2s;
-        }
+.method {
+    background: #22334C;
+    border: 2px solid #29415F;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
 
-        .method:hover {
-            border-color: #3b82f6;
-            transform: translateY(-3px);
-        }
+.method:hover {
+    border-color: #3B82F6;
+    transform: translateY(-3px);
+}
 
-        .method input {
-            margin-bottom: 15px;
-        }
+.method:has(input:checked) {
+    border-color: #3B82F6;
+    background: #1E3A5F;
+}
 
-        .method h3 {
-            margin: 8px 0;
-        }
+.method input {
+    margin-bottom: 15px;
+    accent-color: #3B82F6;
+}
 
-        .method p {
-            color: #94a3b8;
-            font-size: 13px;
-        }
+.method h3 {
+    margin: 8px 0;
+    color: #F8FAFC;
+}
 
-        .continue-btn {
-            width: 100%;
-            margin-top: 25px;
-            padding: 15px;
-            border: 0;
-            border-radius: 10px;
-            background: #2563eb;
-            color: white;
-            font-size: 17px;
-            font-family: inherit;
-            cursor: pointer;
-        }
+.method p {
+    color: #CBD5E1;
+    font-size: 13px;
+}
 
-        .whatsapp {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: #60a5fa;
-            text-decoration: none;
-        }
+.continue-btn {
+    width: 100%;
+    margin-top: 25px;
+    padding: 15px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563EB;
+    color: white;
+    font-size: 17px;
+    font-family: inherit;
+    cursor: pointer;
+}
 
-        @media(max-width: 600px) {
-            .methods {
-                grid-template-columns: 1fr;
-            }
+.continue-btn:hover {
+    background: #3B82F6;
+}
 
-            .payment-card {
-                padding: 22px;
-            }
-        }
-    </style>
+.whatsapp {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #60A5FA;
+    text-decoration: none;
+}
+
+@media(max-width: 600px) {
+    .methods {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-card {
+        padding: 22px;
+    }
+}
+</style>
 </head>
 
 <body>

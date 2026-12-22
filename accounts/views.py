@@ -15,6 +15,8 @@ from datetime import timedelta
 from django.contrib.auth.models import User
 from orders.models import Order, FreeServiceRequest
 from core.models import Visitor, ContactMessage
+from django.views.decorators.csrf import ensure_csrf_cookie
+from community.models import Project
 def get_dashboard_url(user):
     try:
         role = user.profile.role
@@ -22,13 +24,13 @@ def get_dashboard_url(user):
         role = 'customer'
 
     dashboards = {
-        'manager': 'manager_dashboard',
-        'programmer': 'programmer_dashboard',
-        'customer': 'customer_dashboard',
+        'manager': 'accounts:manager_dashboard',
+        'programmer': 'accounts:programmer_dashboard',
+        'customer': 'accounts:customer_dashboard',
     }
 
-    return reverse(dashboards.get(role, 'customer_dashboard'))
-
+    return reverse(dashboards.get(role, 'accounts:customer_dashboard'))
+@ensure_csrf_cookie
 def login_view(request):
     if request.user.is_authenticated:
         return redirect(get_dashboard_url(request.user))
@@ -98,7 +100,7 @@ def get_user_role(user):
 @require_POST
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('accounts:login')
 
 @login_required
 def manager_dashboard(request):
@@ -113,7 +115,9 @@ def manager_dashboard(request):
     unread_messages = ContactMessage.objects.filter(is_read=False).count()
     today = timezone.localdate()
     last_week = timezone.now() - timedelta(days=7)
-
+    pending_projects_count = Project.objects.filter(
+    status="pending"
+        ).count()
     context = {
         'total_visitors': Visitor.objects.count(),
 
@@ -134,6 +138,7 @@ def manager_dashboard(request):
         "free_status_choices": FreeServiceRequest.STATUS_CHOICES,
         "contact_messages": contact_messages,
         "unread_messages": unread_messages,
+        "pending_projects_count": pending_projects_count,
     }
     
     return render(
@@ -157,7 +162,7 @@ def reply_to_message(request, message_id):
 
     if not reply:
         messages.error(request, "اكتب الرد أولاً.")
-        return redirect("manager_messages")
+        return redirect("accounts:manager_messages")
 
     contact_message.reply = reply
     contact_message.replied_at = timezone.now()
@@ -316,14 +321,14 @@ def account_settings(request):
                             request,
                             "حجم الصورة يجب ألا يتجاوز 5 ميجابايت."
                         )
-                        return redirect("account_settings")
+                        return redirect("accounts:account_settings")
 
                     profile.profile_image = profile_image
                     profile.save(update_fields=["profile_image"])
 
                 messages.success(request, "تم تحديث بيانات حسابك بنجاح.")
 
-                return redirect("account_settings")
+                return redirect("accounts:account_settings")
 
         elif action == "change_password":
 
@@ -351,7 +356,7 @@ def account_settings(request):
                 update_session_auth_hash(request, request.user)
 
                 messages.success(request, "تم تغيير كلمة المرور بنجاح.")
-                return redirect("account_settings")
+                return redirect("accounts:account_settings")
 
     return render(
         request,
@@ -360,3 +365,113 @@ def account_settings(request):
             "profile": profile,
         }
     )
+import os
+from django.http import HttpResponseForbidden
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import transaction
+def setup_manager(request):
+    if request.method != "POST":
+        return HttpResponseForbidden("POST only")
+
+    setup_key = os.environ.get("MANAGER_SETUP_KEY", "")
+
+    if not setup_key or request.POST.get("setup_key") != setup_key:
+        return HttpResponseForbidden("Forbidden")
+
+    with transaction.atomic():
+        if User.objects.filter(username="youssef2").exists():
+            return HttpResponseForbidden("Account already exists")
+
+        password = request.POST.get("password", "")
+
+        try:
+            validate_password(password)
+        except ValidationError:
+            return HttpResponseForbidden("Password does not meet requirements")
+
+        user = User.objects.create_user(
+            username="youssef2",
+            password=password,
+            is_staff=True,
+            is_superuser=False,
+            is_active=True,
+        )
+
+        Profile.objects.create(
+            user=user,
+            role="manager"
+        )
+
+    return HttpResponseForbidden("Manager created successfully")
+@login_required
+def manager_community_projects(request):
+    if get_user_role(request.user) != "manager":
+        return redirect(get_dashboard_url(request.user))
+
+    projects = Project.objects.select_related(
+        "owner"
+    ).order_by("-created_at")
+
+    status_filter = request.GET.get("status", "pending").strip()
+    search_query = request.GET.get("q", "").strip()
+
+    if status_filter in dict(Project.STATUS_CHOICES):
+        projects = projects.filter(status=status_filter)
+    else:
+        status_filter = "pending"
+        projects = projects.filter(status="pending")
+
+    if search_query:
+        projects = projects.filter(
+            Q(title__icontains=search_query)
+            | Q(description__icontains=search_query)
+            | Q(owner__username__icontains=search_query)
+        )
+
+    context = {
+        "projects": projects,
+        "status_filter": status_filter,
+        "search_query": search_query,
+        "status_choices": Project.STATUS_CHOICES,
+        "pending_projects_count": Project.objects.filter(
+            status="pending"
+        ).count(),
+        "approved_projects_count": Project.objects.filter(
+            status="approved"
+        ).count(),
+        "rejected_projects_count": Project.objects.filter(
+            status="rejected"
+        ).count(),
+    }
+
+    return render(
+        request,
+        "accounts/manager_community_projects.html",
+        context
+    )
+
+
+@login_required
+@require_POST
+def manager_update_community_project(request, project_id):
+    if get_user_role(request.user) != "manager":
+        return redirect(get_dashboard_url(request.user))
+
+    project = get_object_or_404(Project, id=project_id)
+    action = request.POST.get("action", "").strip()
+
+    if action == "approve":
+        project.status = "approved"
+        project.save(update_fields=["status", "updated_at"])
+        messages.success(request, "تمت الموافقة على المنشور ونشره بنجاح.")
+
+    elif action == "reject":
+        project.status = "rejected"
+        project.save(update_fields=["status", "updated_at"])
+        messages.success(request, "تم رفض المنشور.")
+
+    else:
+        messages.error(request, "الإجراء المطلوب غير صحيح.")
+
+    return redirect("accounts:manager_community_projects")

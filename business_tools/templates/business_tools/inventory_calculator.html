@@ -1,0 +1,804 @@
+{% extends "base.html" %}
+
+{% block title %}حاسبة المخزون | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.inventory-page {
+    direction: rtl;
+    color: #F8FAFC;
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 20px;
+    font-family: inherit;
+}
+
+.inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.inventory-header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.inventory-header p {
+    color: #94A3B8;
+    margin: 0;
+}
+
+.inventory-card {
+    background: #111C2E;
+    border: 1px solid #263750;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.inventory-card h2 {
+    font-size: 19px;
+    margin: 0 0 20px;
+}
+
+.inventory-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.inventory-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #CBD5E1;
+    font-size: 14px;
+}
+
+.inventory-field input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0D1423;
+    border: 1px solid #334155;
+    color: white;
+    border-radius: 9px;
+    padding: 12px;
+    outline: none;
+}
+
+.inventory-field input:focus {
+    border-color: #3B82F6;
+}
+
+.inventory-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.inventory-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+    background: #2563EB;
+}
+
+.inventory-btn:hover {
+    opacity: .88;
+}
+
+.inventory-btn.secondary {
+    background: #334155;
+}
+
+.inventory-btn.danger {
+    background: #DC2626;
+}
+
+.inventory-btn.success {
+    background: #059669;
+}
+
+.inventory-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.inventory-stat {
+    background: #182438;
+    border: 1px solid #263750;
+    padding: 20px;
+    border-radius: 13px;
+}
+
+.inventory-stat span {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+.inventory-stat strong {
+    display: block;
+    font-size: 23px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.inventory-search {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0D1423;
+    border: 1px solid #334155;
+    color: white;
+    padding: 13px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    outline: none;
+}
+
+.inventory-table-wrapper {
+    overflow-x: auto;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+}
+
+.inventory-table th,
+.inventory-table td {
+    padding: 13px 10px;
+    text-align: center;
+    border-bottom: 1px solid #263750;
+    font-size: 13px;
+}
+
+.inventory-table th {
+    color: #93C5FD;
+    background: #192D49;
+}
+
+.inventory-table td {
+    color: #E2E8F0;
+}
+
+.stock-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.stock-ok {
+    background: #064E3B;
+    color: #6EE7B7;
+}
+
+.stock-low {
+    background: #78350F;
+    color: #FCD34D;
+}
+
+.stock-out {
+    background: #7F1D1D;
+    color: #FCA5A5;
+}
+
+.table-action {
+    border: none;
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: white;
+    cursor: pointer;
+    margin: 2px;
+}
+
+.edit-action {
+    background: #2563EB;
+}
+
+.delete-action {
+    background: #DC2626;
+}
+
+.inventory-empty {
+    text-align: center;
+    padding: 35px;
+    color: #94A3B8;
+}
+
+.inventory-note {
+    color: #94A3B8;
+    font-size: 13px;
+    margin-top: 15px;
+    line-height: 1.8;
+}
+
+@media(max-width: 850px) {
+    .inventory-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .inventory-form-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    .inventory-form-grid,
+    .inventory-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .inventory-header h1 {
+        font-size: 23px;
+    }
+
+    .inventory-page {
+        padding: 12px;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #inventoryReport,
+    #inventoryReport * {
+        visibility: visible;
+    }
+
+    #inventoryReport {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+    }
+
+    #inventoryReport th,
+    #inventoryReport td {
+        color: black !important;
+        border-color: #ccc !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}
+</style>
+
+<div class="inventory-page">
+
+    <div class="inventory-header">
+        <div>
+            <h1>📦 حاسبة المخزون</h1>
+            <p>إدارة المنتجات ومتابعة الكميات وقيمة المخزون بسهولة.</p>
+        </div>
+
+        <div class="inventory-actions no-print">
+            <button class="inventory-btn success" onclick="exportInventory()">
+                تصدير Excel / CSV
+            </button>
+
+            <button class="inventory-btn secondary" onclick="window.print()">
+                طباعة التقرير
+            </button>
+        </div>
+    </div>
+
+    <div class="inventory-summary">
+        <div class="inventory-stat">
+            <span>عدد المنتجات</span>
+            <strong id="totalProducts">0</strong>
+        </div>
+
+        <div class="inventory-stat">
+            <span>إجمالي الكميات</span>
+            <strong id="totalQuantity">0</strong>
+        </div>
+
+        <div class="inventory-stat">
+            <span>قيمة المخزون بالتكلفة</span>
+            <strong id="totalCost">0.00 ج.م</strong>
+        </div>
+
+        <div class="inventory-stat">
+            <span>قيمة البيع المتوقعة</span>
+            <strong id="totalSales">0.00 ج.م</strong>
+        </div>
+    </div>
+
+    <div class="inventory-card no-print">
+        <h2 id="formTitle">➕ إضافة منتج جديد</h2>
+
+        <form id="productForm">
+
+            <input type="hidden" id="productId">
+
+            <div class="inventory-form-grid">
+
+                <div class="inventory-field">
+                    <label>اسم المنتج *</label>
+                    <input id="productName" type="text"
+                           placeholder="مثال: شاشة كمبيوتر" required>
+                </div>
+
+                <div class="inventory-field">
+                    <label>كود المنتج</label>
+                    <input id="productCode" type="text"
+                           placeholder="مثال: PRD-001">
+                </div>
+
+                <div class="inventory-field">
+                    <label>الكمية الحالية *</label>
+                    <input id="productQuantity" type="number"
+                           min="0" step="0.01" required>
+                </div>
+
+                <div class="inventory-field">
+                    <label>الحد الأدنى للمخزون *</label>
+                    <input id="productMinimum" type="number"
+                           min="0" step="0.01" value="5" required>
+                </div>
+
+                <div class="inventory-field">
+                    <label>سعر الشراء للوحدة *</label>
+                    <input id="productPurchase" type="number"
+                           min="0" step="0.01" required>
+                </div>
+
+                <div class="inventory-field">
+                    <label>سعر البيع للوحدة *</label>
+                    <input id="productSale" type="number"
+                           min="0" step="0.01" required>
+                </div>
+
+            </div>
+
+            <div class="inventory-actions">
+                <button type="submit" class="inventory-btn" id="saveButton">
+                    حفظ المنتج
+                </button>
+
+                <button type="button" class="inventory-btn secondary"
+                        onclick="resetForm()">
+                    إلغاء
+                </button>
+            </div>
+
+        </form>
+
+        <p class="inventory-note">
+            اكتب بيانات المنتج ثم اضغط حفظ المنتج. ستُحدّث الحسابات تلقائيًا.
+        </p>
+    </div>
+
+    <div class="inventory-card" id="inventoryReport">
+
+        <h2>📊 تقرير المنتجات</h2>
+
+        <div class="no-print">
+            <input
+                type="search"
+                id="searchInput"
+                class="inventory-search"
+                placeholder="ابحث باسم المنتج أو كود المنتج..."
+            >
+        </div>
+
+        <div class="inventory-table-wrapper">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>المنتج</th>
+                        <th>الكود</th>
+                        <th>الكمية</th>
+                        <th>الحد الأدنى</th>
+                        <th>سعر الشراء</th>
+                        <th>سعر البيع</th>
+                        <th>إجمالي التكلفة</th>
+                        <th>حالة المخزون</th>
+                        <th class="no-print">الإجراءات</th>
+                    </tr>
+                </thead>
+
+                <tbody id="inventoryBody"></tbody>
+            </table>
+        </div>
+
+        <div id="emptyMessage" class="inventory-empty">
+            لا توجد منتجات حتى الآن. أضف أول منتج للبدء.
+        </div>
+
+    </div>
+
+    <p class="inventory-note">
+        يتم حفظ البيانات محليًا في المتصفح الحالي، ولا تتم مزامنتها بين الأجهزة.
+        احرص على تصدير نسخة CSV للاحتفاظ بنسخة احتياطية.
+    </p>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const STORAGE_KEY = "momken_business_tools_inventory_v1";
+
+    const form = document.getElementById("productForm");
+    const body = document.getElementById("inventoryBody");
+    const searchInput = document.getElementById("searchInput");
+
+    const fields = {
+        id: document.getElementById("productId"),
+        name: document.getElementById("productName"),
+        code: document.getElementById("productCode"),
+        quantity: document.getElementById("productQuantity"),
+        minimum: document.getElementById("productMinimum"),
+        purchase: document.getElementById("productPurchase"),
+        sale: document.getElementById("productSale")
+    };
+
+    let products = loadProducts();
+
+    function loadProducts() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+            if (!Array.isArray(saved)) {
+                return [];
+            }
+
+            return saved.filter(item =>
+                item &&
+                typeof item.id === "string" &&
+                typeof item.name === "string"
+            );
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveProducts() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+            return true;
+        } catch (error) {
+            alert("تعذر حفظ البيانات في المتصفح. قد تكون مساحة التخزين ممتلئة.");
+            return false;
+        }
+    }
+
+    function numberValue(value) {
+        return Number(value);
+    }
+
+    function money(value) {
+        return numberValue(value).toLocaleString("ar-EG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " ج.م";
+    }
+
+    function createCell(value) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        return cell;
+    }
+
+    function createActionButton(label, className, callback) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.className = "table-action " + className;
+        button.addEventListener("click", callback);
+        return button;
+    }
+
+    function getStockStatus(product) {
+        if (product.quantity <= 0) {
+            return {
+                text: "نفد المخزون",
+                className: "stock-out"
+            };
+        }
+
+        if (product.quantity <= product.minimum) {
+            return {
+                text: "مخزون منخفض",
+                className: "stock-low"
+            };
+        }
+
+        return {
+            text: "متوفر",
+            className: "stock-ok"
+        };
+    }
+
+    function updateSummary() {
+        const quantity = products.reduce(
+            (sum, item) => sum + item.quantity, 0
+        );
+
+        const cost = products.reduce(
+            (sum, item) => sum + item.quantity * item.purchase, 0
+        );
+
+        const sales = products.reduce(
+            (sum, item) => sum + item.quantity * item.sale, 0
+        );
+
+        document.getElementById("totalProducts").textContent =
+            products.length.toLocaleString("ar-EG");
+
+        document.getElementById("totalQuantity").textContent =
+            quantity.toLocaleString("ar-EG");
+
+        document.getElementById("totalCost").textContent = money(cost);
+        document.getElementById("totalSales").textContent = money(sales);
+    }
+
+    function renderProducts() {
+        body.replaceChildren();
+
+        const query = searchInput.value.trim().toLowerCase();
+
+        const filtered = products.filter(item =>
+            item.name.toLowerCase().includes(query) ||
+            item.code.toLowerCase().includes(query)
+        );
+
+        filtered.forEach(product => {
+            const row = document.createElement("tr");
+
+            row.appendChild(createCell(product.name));
+            row.appendChild(createCell(product.code || "-"));
+            row.appendChild(createCell(product.quantity));
+            row.appendChild(createCell(product.minimum));
+            row.appendChild(createCell(money(product.purchase)));
+            row.appendChild(createCell(money(product.sale)));
+            row.appendChild(createCell(
+                money(product.quantity * product.purchase)
+            ));
+
+            const statusCell = document.createElement("td");
+            const status = getStockStatus(product);
+            const badge = document.createElement("span");
+
+            badge.className = "stock-status " + status.className;
+            badge.textContent = status.text;
+
+            statusCell.appendChild(badge);
+            row.appendChild(statusCell);
+
+            const actionsCell = document.createElement("td");
+            actionsCell.className = "no-print";
+
+            actionsCell.appendChild(
+                createActionButton("تعديل", "edit-action", () => {
+                    editProduct(product.id);
+                })
+            );
+
+            actionsCell.appendChild(
+                createActionButton("حذف", "delete-action", () => {
+                    deleteProduct(product.id);
+                })
+            );
+
+            row.appendChild(actionsCell);
+            body.appendChild(row);
+        });
+
+        document.getElementById("emptyMessage").style.display =
+            filtered.length ? "none" : "block";
+
+        updateSummary();
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const name = fields.name.value.trim();
+        const code = fields.code.value.trim();
+
+        const quantity = numberValue(fields.quantity.value);
+        const minimum = numberValue(fields.minimum.value);
+        const purchase = numberValue(fields.purchase.value);
+        const sale = numberValue(fields.sale.value);
+
+        if (!name) {
+            alert("من فضلك أدخل اسم المنتج.");
+            return;
+        }
+
+        if (
+            ![quantity, minimum, purchase, sale].every(Number.isFinite) ||
+            quantity < 0 ||
+            minimum < 0 ||
+            purchase < 0 ||
+            sale < 0
+        ) {
+            alert("تأكد من إدخال أرقام صحيحة وغير سالبة.");
+            return;
+        }
+
+        const editingId = fields.id.value;
+
+        const duplicateCode = products.some(item =>
+            code &&
+            item.code.toLowerCase() === code.toLowerCase() &&
+            item.id !== editingId
+        );
+
+        if (duplicateCode) {
+            alert("كود المنتج مستخدم بالفعل. اختر كودًا آخر.");
+            return;
+        }
+
+        const product = {
+            id: editingId || (
+                window.crypto && crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : Date.now().toString() + Math.random().toString(16).slice(2)
+            ),
+            name,
+            code,
+            quantity,
+            minimum,
+            purchase,
+            sale
+        };
+
+        if (editingId) {
+            products = products.map(item =>
+                item.id === editingId ? product : item
+            );
+        } else {
+            products.push(product);
+        }
+
+        if (!saveProducts()) {
+            return;
+        }
+
+        resetForm();
+        renderProducts();
+    });
+
+    function editProduct(id) {
+        const product = products.find(item => item.id === id);
+
+        if (!product) return;
+
+        fields.id.value = product.id;
+        fields.name.value = product.name;
+        fields.code.value = product.code;
+        fields.quantity.value = product.quantity;
+        fields.minimum.value = product.minimum;
+        fields.purchase.value = product.purchase;
+        fields.sale.value = product.sale;
+
+        document.getElementById("formTitle").textContent =
+            "✏️ تعديل بيانات المنتج";
+
+        document.getElementById("saveButton").textContent =
+            "حفظ التعديلات";
+
+        document.querySelector(".inventory-card").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    function deleteProduct(id) {
+        const product = products.find(item => item.id === id);
+
+        if (!product) return;
+
+        if (!confirm("هل تريد حذف المنتج: " + product.name + "؟")) {
+            return;
+        }
+
+        products = products.filter(item => item.id !== id);
+
+        if (!saveProducts()) {
+            return;
+        }
+
+        renderProducts();
+    }
+
+    function resetForm() {
+        form.reset();
+        fields.id.value = "";
+
+        document.getElementById("formTitle").textContent =
+            "➕ إضافة منتج جديد";
+
+        document.getElementById("saveButton").textContent =
+            "حفظ المنتج";
+
+        fields.minimum.value = 5;
+    }
+
+    function exportInventory() {
+        if (!products.length) {
+            alert("لا توجد منتجات لتصديرها.");
+            return;
+        }
+
+        const headers = [
+            "اسم المنتج",
+            "كود المنتج",
+            "الكمية",
+            "الحد الأدنى",
+            "سعر الشراء",
+            "سعر البيع",
+            "إجمالي التكلفة",
+            "إجمالي البيع المتوقع",
+            "حالة المخزون"
+        ];
+
+        const rows = products.map(item => [
+            item.name,
+            item.code,
+            item.quantity,
+            item.minimum,
+            item.purchase,
+            item.sale,
+            item.quantity * item.purchase,
+            item.quantity * item.sale,
+            getStockStatus(item).text
+        ]);
+
+        function escapeCSV(value) {
+            return '"' + String(value).replace(/"/g, '""') + '"';
+        }
+
+        const csv = [
+            headers,
+            ...rows
+        ].map(row => row.map(escapeCSV).join(",")).join("\r\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "inventory-report.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+
+    searchInput.addEventListener("input", renderProducts);
+
+    window.resetForm = resetForm;
+    window.exportInventory = exportInventory;
+
+    renderProducts();
+
+})();
+</script>
+
+{% endblock %}

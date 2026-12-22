@@ -1,0 +1,209 @@
+ 
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ project.title }} | مجتمع MOMKEN BARAMEGY{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'community/css/community.css' %}">
+<link rel="stylesheet" href="{% static 'community/css/project_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="project-detail-page">
+
+    <div class="project-detail-container">
+
+        <a href="{% url 'community:home' %}" class="back-to-community">
+            <i class="fa-solid fa-arrow-right"></i>
+            العودة إلى المجتمع
+        </a>
+
+        {% if project.status == "pending" %}
+            <div class="project-status-message pending">
+                <i class="fa-solid fa-clock"></i>
+                هذا المشروع قيد المراجعة، ولن يظهر للعامة حتى توافق الإدارة عليه.
+            </div>
+        {% elif project.status == "rejected" %}
+            <div class="project-status-message rejected">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                هذا المشروع لم تتم الموافقة على نشره.
+            </div>
+        {% endif %}
+
+        <section class="project-detail-card">
+
+            {% if project.cover_image %}
+                <div class="project-detail-cover">
+                    <img src="{{ project.cover_image.url }}" alt="{{ project.title }}">
+                </div>
+            {% endif %}
+
+            <div class="project-detail-content">
+
+                <div class="project-detail-top">
+                    <span class="project-category">
+                        {{ project.get_category_display }}
+                    </span>
+
+                    <span class="project-date">
+                        <i class="fa-regular fa-calendar"></i>
+                        {{ project.created_at|date:"Y/m/d" }}
+                    </span>
+                </div>
+
+                <h1>{{ project.title }}</h1>
+
+                <div class="project-owner">
+                    <div class="owner-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <span class="owner-label">نشر بواسطة</span>
+                        <strong>{{ project.owner.username }}</strong>
+                    </div>
+                </div>
+
+                <div class="project-description">
+                    <h2>عن المشروع</h2>
+                    <p>{{ project.description|linebreaks }}</p>
+                </div>
+
+                {% if project.technologies %}
+                    <div class="project-technologies">
+                        <h2>التقنيات المستخدمة</h2>
+                        <div class="technology-list">
+                            {{ project.technologies }}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if project.project_url %}
+                    <a href="{{ project.project_url }}"
+                       class="project-visit-button"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        زيارة المشروع
+                    </a>
+                {% endif %}
+
+                <div class="project-detail-stats">
+                    <span>
+                        <i class="fa-regular fa-eye"></i>
+                        {{ project.views_count }} مشاهدة
+                    </span>
+
+                    <span>
+                        <i class="fa-regular fa-heart"></i>
+                        {{ project.likes.count }} إعجاب
+                    </span>
+
+                    <span>
+                        <i class="fa-regular fa-comments"></i>
+                        {{ comments|length }} تعليق
+                    </span>
+                </div>
+
+                {% if can_interact %}
+                    <div class="project-actions">
+                        {% if user.is_authenticated %}
+                            <form method="post"
+                                  action="{% url 'community:toggle_like' project.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="like-project-button {% if user_liked %}liked{% endif %}">
+                                    <i class="{% if user_liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                                    {% if user_liked %}إلغاء الإعجاب{% else %}أعجبني المشروع{% endif %}
+                                </button>
+                            </form>
+                        {% else %}
+                            <p class="login-to-interact">
+                                سجل الدخول للتفاعل مع المشروع.
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </div>
+        </section>
+
+        {% if project.images.all %}
+            <section class="project-gallery-section">
+                <h2>صور المشروع</h2>
+
+                <div class="project-gallery">
+                    {% for image in project.images.all %}
+                        <div class="project-gallery-item">
+                            <img src="{{ image.image.url }}" alt="{{ image.caption|default:project.title }}">
+                            {% if image.caption %}
+                                <p>{{ image.caption }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if project.status == "approved" %}
+            <section class="project-comments-section">
+
+                <div class="comments-heading">
+                    <h2>التعليقات</h2>
+                    <span>{{ comments|length }}</span>
+                </div>
+
+                {% if user.is_authenticated %}
+                    <form method="post"
+                          action="{% url 'community:add_comment' project.id %}"
+                          class="project-comment-form">
+                        {% csrf_token %}
+
+                        {{ comment_form.content }}
+
+                        {% if comment_form.content.errors %}
+                            <div class="form-errors">
+                                {{ comment_form.content.errors }}
+                            </div>
+                        {% endif %}
+
+                        <button type="submit">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            إرسال التعليق
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="login-to-interact">
+                        سجل الدخول حتى تتمكن من إضافة تعليق.
+                    </p>
+                {% endif %}
+
+                <div class="project-comments-list">
+                    {% for comment in comments %}
+                        <article class="project-comment">
+                            <div class="comment-avatar">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+
+                            <div class="comment-body">
+                                <div class="comment-meta">
+                                    <strong>{{ comment.user.username }}</strong>
+                                    <span>{{ comment.created_at|date:"Y/m/d - H:i" }}</span>
+                                </div>
+
+                                <p>{{ comment.content|linebreaksbr }}</p>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="no-comments">
+                            <i class="fa-regular fa-comments"></i>
+                            <p>لا توجد تعليقات حتى الآن. كن أول من يعلق!</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </section>
+        {% endif %}
+
+    </div>
+</main>
+{% endblock %}

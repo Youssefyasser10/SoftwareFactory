@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,29 +16,46 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body class="{% if request.resolver_match.url_name == 'configurator' %}configurator-page{% endif %}">
 
-    <!-- الشريط العلوي -->
+    {% if request.resolver_match.url_name != 'configurator' %}
+
+    <div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
+
+    {% endif %}
+
     <header class="main-header">
         <nav class="navbar">
 
+            {% if request.resolver_match.url_name != 'configurator' %}
+            <button class="menu-toggle" type="button" onclick="toggleSidebar()" aria-label="فتح القائمة"
+                aria-expanded="false" id="menuToggle">
+                ☰
+            </button>
+            {% endif %}
+
+            <a href="{% url 'core:home' %}" class="mobile-brand">
+                MOMKEN BARAMEGY
+            </a>
+
             <div class="nav-auth">
                 {% if user.is_authenticated %}
-                    <form method="POST" action="{% url 'logout' %}" class="nav-logout">
-                        {% csrf_token %}
-                        <button type="submit">تسجيل الخروج</button>
-                    </form>
+                <form method="POST" action="{% url 'accounts:logout' %}" class="nav-logout">
+                    {% csrf_token %}
+                    <button type="submit">تسجيل الخروج</button>
+                </form>
                 {% else %}
-                    <a href="{% url 'login' %}">تسجيل الدخول</a>
-                    <a href="{% url 'register' %}" class="nav-register">إنشاء حساب</a>
+                <a href="{% url 'accounts:login' %}">تسجيل الدخول</a>
+                <a href="{% url 'accounts:register' %}" class="nav-register">إنشاء حساب</a>
                 {% endif %}
             </div>
 
         </nav>
     </header>
 
-    <!-- القائمة الجانبية -->
-    <aside class="sidebar">
+    {% if request.resolver_match.url_name != 'configurator' %}
+
+    <aside class="sidebar" id="sidebar">
 
         <a href="{% url 'core:home' %}" class="sidebar-logo">
             MOMKEN BARAMEGY
@@ -46,51 +64,58 @@
         <nav class="sidebar-links">
 
             <a href="{% url 'core:home' %}">🏠 الرئيسية</a>
-
             <a href="{% url 'configurator' %}">⚙️ صمم برنامجك</a>
-
             <a href="{% url 'free_services' %}">🎁 الخدمات المجانية</a>
-
+            <a href="{% url 'business_tools:home' %}">🧰 مركز أدوات الأعمال</a>
             <a href="{% url 'core:about' %}">ℹ️ من نحن</a>
-
             <a href="{% url 'core:contact' %}">📩 تواصل معنا</a>
-
             {% if user.is_authenticated %}
+                <a href="{% url 'community:home' %}">👥 المجتمع</a>
+            {% if user.profile.role == 'customer' %}
 
-    {% if user.profile.role == 'customer' %}
+            <div class="sidebar-divider"></div>
+            <span class="sidebar-section-title">حساب العميل</span>
 
-        <a href="{% url 'customer_dashboard' %}">👤 حسابي</a>
-        <a href="{% url 'customer_orders' %}">📦 طلباتي</a>
-        <a href="{% url 'customer_free_deliveries' %}">🎁 استلام خدماتي</a>
-        <a href="{% url 'core:my_messages' %}">💬 رسائلي وردود الإدارة</a>
-        <a href="{% url 'account_settings' %}">⚙️ إعدادات الحساب</a>
+            <a href="{% url 'accounts:customer_dashboard' %}">👤 حسابي</a>
+            <a href="{% url 'customer_orders' %}">📦 طلباتي</a>
+            <a href="{% url 'customer_free_deliveries' %}">🎁 استلام خدماتي</a>
+            <a href="{% url 'core:my_messages' %}">💬 رسائلي وردود الإدارة</a>
+            <a href="{% url 'accounts:account_settings' %}">⚙️ إعدادات الحساب</a>
 
-    {% elif user.profile.role == 'manager' %}
+            {% elif user.profile.role == 'manager' %}
 
-        <a href="{% url 'manager_dashboard' %}">📊 الرئيسية</a>
-        <a href="{% url 'manager_orders' %}">📦 إدارة الطلبات</a>
-        <a href="{% url 'manager_messages' %}">✉️ رسائل العملاء</a>
-        <a href="{% url 'manager_free_services' %}">
-    🎁 إدارة الخدمات المجانية
-        </a>
-        <a href="{% url 'manager_payments' %}">
-            مراجعة المدفوعات
-        </a>
-        <a href="{% url 'account_settings' %}">⚙️ إعدادات الحساب</a>
-    {% elif user.profile.role == 'programmer' %}
+            <div class="sidebar-divider"></div>
+            <span class="sidebar-section-title">لوحة الإدارة</span>
 
-        <a href="{% url 'programmer_dashboard' %}">💻 لوحة التحكم</a>
+            <a href="{% url 'accounts:manager_dashboard' %}">📊 الرئيسية</a>
+            <a href="{% url 'manager_orders' %}">📦 إدارة الطلبات</a>
+            <a href="{% url 'accounts:manager_messages' %}">✉️ رسائل العملاء</a>
+            <a href="{% url 'manager_free_services' %}">🎁 إدارة الخدمات المجانية</a>
+            <a href="{% url 'manager_payments' %}">💳 مراجعة المدفوعات</a>
+            <a href="{% url 'accounts:account_settings' %}">⚙️ إعدادات الحساب</a>
 
-    {% endif %}
+            {% elif user.profile.role == 'programmer' %}
 
-{% endif %}
+            <div class="sidebar-divider"></div>
+            <span class="sidebar-section-title">مساحة المبرمج</span>
 
+            <a href="{% url 'accounts:programmer_dashboard' %}">💻 لوحة التحكم</a>
+
+            {% endif %}
+
+            {% endif %}
 
         </nav>
 
-    </aside>
+        {% if user.is_authenticated %}
+        <div class="sidebar-user">
+            <span>مرحباً بك</span>
+            <strong>{{ user.username }}</strong>
+        </div>
+        {% endif %}
 
-    <!-- محتوى الصفحة -->
+    </aside>
+    {% endif %}
     <main class="main-content">
         {% block content %}{% endblock %}
     </main>
@@ -99,9 +124,40 @@
         <p>© {% now "Y" %} MOMKEN BARAMEGY - جميع الحقوق محفوظة</p>
     </footer>
 
+    {% if request.resolver_match.url_name != 'configurator' %}
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("mobileOverlay");
+        const menuToggle = document.getElementById("menuToggle");
+
+        function toggleSidebar() {
+            const isOpen = sidebar.classList.toggle("sidebar-open");
+            overlay.classList.toggle("overlay-visible", isOpen);
+            menuToggle.setAttribute("aria-expanded", isOpen);
+            document.body.classList.toggle("menu-open", isOpen);
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("sidebar-open");
+            overlay.classList.remove("overlay-visible");
+            menuToggle.setAttribute("aria-expanded", "false");
+            document.body.classList.remove("menu-open");
+        }
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeSidebar();
+            }
+        });
+
+        document.querySelectorAll(".sidebar-links a").forEach(function (link) {
+            link.addEventListener("click", closeSidebar);
+        });
+    </script>
+    {% endif %}
+
     {% block extra_js %}{% endblock %}
 
 </body>
+
 </html>
-
-

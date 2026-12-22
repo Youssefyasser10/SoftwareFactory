@@ -1,0 +1,747 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة المصروفات | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.exp-page {
+    direction: rtl;
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 18px;
+    color: #F8FAFC;
+}
+
+.exp-hero {
+    padding: 32px;
+    border-radius: 22px;
+    background: linear-gradient(125deg,#192D49,#0D1423);
+    border: 1px solid #293F5D;
+    margin-bottom: 25px;
+}
+
+.exp-hero h1 {
+    font-size: 29px;
+    font-weight: 900;
+    margin: 0 0 12px;
+}
+
+.exp-hero p {
+    color: #94A3B8;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.exp-summary {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.exp-stat {
+    padding: 21px;
+    border-radius: 16px;
+    background: #111C2E;
+    border: 1px solid #26364D;
+}
+
+.exp-stat small {
+    display: block;
+    color: #94A3B8;
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+
+.exp-stat strong {
+    font-size: 23px;
+    color: #60A5FA;
+    overflow-wrap: anywhere;
+}
+
+.exp-stat.green strong {
+    color: #4ADE80;
+}
+
+.exp-layout {
+    display: grid;
+    grid-template-columns: 350px minmax(0,1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.exp-card {
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 18px;
+    padding: 23px;
+}
+
+.exp-card h2 {
+    font-size: 18px;
+    margin: 0 0 22px;
+    font-weight: 800;
+}
+
+.exp-field {
+    margin-bottom: 16px;
+}
+
+.exp-field label {
+    display: block;
+    color: #CBD5E1;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.exp-field input,
+.exp-field select,
+.exp-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #33465F;
+    background: #0D1728;
+    color: white;
+    border-radius: 9px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 13px;
+}
+
+.exp-field input:focus,
+.exp-field select:focus,
+.exp-field textarea:focus {
+    border-color: #3B82F6;
+}
+
+.exp-field textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.exp-btn {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.exp-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.exp-secondary {
+    background: #26364D;
+    color: white;
+}
+
+.exp-danger {
+    background: rgba(220,38,38,.13);
+    color: #F87171;
+}
+
+.exp-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.exp-form-actions {
+    display: flex;
+    gap: 9px;
+}
+
+.exp-form-actions button {
+    flex: 1;
+}
+
+.exp-toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.exp-toolbar input,
+.exp-toolbar select {
+    flex: 1;
+    min-width: 140px;
+    padding: 11px;
+    border-radius: 9px;
+    border: 1px solid #33465F;
+    background: #0D1728;
+    color: white;
+    outline: none;
+}
+
+.exp-table-wrap {
+    overflow-x: auto;
+}
+
+.exp-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.exp-table th {
+    color: #94A3B8;
+    font-size: 11px;
+    text-align: right;
+    padding: 14px 10px;
+    border-bottom: 1px solid #33465F;
+}
+
+.exp-table td {
+    padding: 15px 10px;
+    border-bottom: 1px solid #24344B;
+    font-size: 12px;
+    color: #CBD5E1;
+}
+
+.exp-table tr:last-child td {
+    border-bottom: none;
+}
+
+.exp-amount {
+    color: #F87171 !important;
+    font-weight: 800;
+}
+
+.exp-category {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: rgba(59,130,246,.12);
+    color: #93C5FD;
+    font-size: 10px;
+}
+
+.exp-row-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.exp-empty {
+    text-align: center;
+    padding: 35px;
+    color: #71839A;
+    font-size: 13px;
+}
+
+.exp-message {
+    display: none;
+    padding: 12px;
+    border-radius: 9px;
+    margin-bottom: 15px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.exp-message.error {
+    display: block;
+    background: rgba(220,38,38,.1);
+    color: #FCA5A5;
+}
+
+.exp-message.success {
+    display: block;
+    background: rgba(22,163,74,.1);
+    color: #86EFAC;
+}
+
+.exp-note {
+    margin-top: 20px;
+    padding: 17px;
+    border-radius: 13px;
+    background: #111C2E;
+    border: 1px solid #26364D;
+    color: #94A3B8;
+    font-size: 12px;
+    line-height: 2;
+}
+
+@media(max-width:900px) {
+    .exp-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:600px) {
+    .exp-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .exp-hero {
+        padding: 25px 20px;
+    }
+
+    .exp-hero h1 {
+        font-size: 23px;
+    }
+}
+</style>
+
+<div class="exp-page">
+
+    <section class="exp-hero">
+        <h1>💸 إدارة المصروفات</h1>
+        <p>
+            سجل مصروفات نشاطك التجاري، صنفها، تابع إنفاقك الشهري
+            واحتفظ بسجل منظم لجميع العمليات.
+        </p>
+    </section>
+
+    <section class="exp-summary">
+
+        <div class="exp-stat">
+            <small>إجمالي المصروفات المسجلة</small>
+            <strong id="expTotal">0 جنيه</strong>
+        </div>
+
+        <div class="exp-stat green">
+            <small>مصروفات الشهر الحالي</small>
+            <strong id="expMonthly">0 جنيه</strong>
+        </div>
+
+        <div class="exp-stat">
+            <small>عدد العمليات</small>
+            <strong id="expCount">0</strong>
+        </div>
+
+    </section>
+
+    <div class="exp-layout">
+
+        <section class="exp-card">
+
+            <h2 id="expFormTitle">➕ إضافة مصروف جديد</h2>
+
+            <div id="expMessage" class="exp-message"></div>
+
+            <form id="expenseForm">
+
+                <input type="hidden" id="expEditId">
+
+                <div class="exp-field">
+                    <label>اسم المصروف</label>
+                    <input type="text" id="expName" maxlength="100"
+                           placeholder="مثال: إيجار المكتب" required>
+                </div>
+
+                <div class="exp-field">
+                    <label>المبلغ</label>
+                    <input type="number" id="expAmount" min="0.01"
+                           step="0.01" placeholder="0.00" required>
+                </div>
+
+                <div class="exp-field">
+                    <label>التصنيف</label>
+                    <select id="expCategory" required>
+                        <option value="إيجار">إيجار</option>
+                        <option value="رواتب">رواتب</option>
+                        <option value="مشتريات">مشتريات</option>
+                        <option value="مرافق">كهرباء ومياه وإنترنت</option>
+                        <option value="تسويق">تسويق وإعلانات</option>
+                        <option value="نقل">نقل وشحن</option>
+                        <option value="صيانة">صيانة</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+
+                <div class="exp-field">
+                    <label>تاريخ المصروف</label>
+                    <input type="date" id="expDate" required>
+                </div>
+
+                <div class="exp-field">
+                    <label>طريقة الدفع</label>
+                    <select id="expPayment">
+                        <option value="نقدي">نقدي</option>
+                        <option value="تحويل بنكي">تحويل بنكي</option>
+                        <option value="بطاقة">بطاقة بنكية</option>
+                        <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+                    </select>
+                </div>
+
+                <div class="exp-field">
+                    <label>ملاحظات</label>
+                    <textarea id="expNotes" maxlength="500"
+                              placeholder="تفاصيل إضافية اختيارية"></textarea>
+                </div>
+
+                <div class="exp-form-actions">
+                    <button class="exp-btn exp-primary" type="submit" id="expSaveBtn">
+                        حفظ المصروف
+                    </button>
+
+                    <button class="exp-btn exp-secondary" type="button"
+                            onclick="resetExpenseForm()">
+                        إلغاء
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="exp-card">
+
+            <h2>📋 سجل المصروفات</h2>
+
+            <div class="exp-toolbar">
+
+                <input type="search" id="expSearch"
+                       placeholder="ابحث عن مصروف...">
+
+                <select id="expFilter">
+                    <option value="">كل التصنيفات</option>
+                    <option value="إيجار">إيجار</option>
+                    <option value="رواتب">رواتب</option>
+                    <option value="مشتريات">مشتريات</option>
+                    <option value="مرافق">مرافق</option>
+                    <option value="تسويق">تسويق</option>
+                    <option value="نقل">نقل</option>
+                    <option value="صيانة">صيانة</option>
+                    <option value="أخرى">أخرى</option>
+                </select>
+
+                <button class="exp-btn exp-secondary" type="button"
+                        onclick="exportExpenses()">
+                    📥 تصدير CSV
+                </button>
+
+            </div>
+
+            <div class="exp-table-wrap">
+
+                <table class="exp-table">
+
+                    <thead>
+                        <tr>
+                            <th>المصروف</th>
+                            <th>التصنيف</th>
+                            <th>التاريخ</th>
+                            <th>المبلغ</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="expTableBody"></tbody>
+
+                </table>
+
+                <div id="expEmpty" class="exp-empty" style="display:none;">
+                    لا توجد مصروفات مسجلة حتى الآن.
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <div class="exp-note">
+        💡 يتم حفظ البيانات في المتصفح الحالي باستخدام التخزين المحلي.
+        هذه النسخة لا تزامن البيانات بين الأجهزة أو حسابات المستخدمين.
+        احتفظ بنسخة CSV احتياطية من بياناتك.
+    </div>
+
+</div>
+
+<script>
+const EXP_STORAGE_KEY = "momken_business_expenses_v1";
+
+let expenses = [];
+
+try {
+    const saved = JSON.parse(localStorage.getItem(EXP_STORAGE_KEY) || "[]");
+    expenses = Array.isArray(saved) ? saved : [];
+} catch {
+    expenses = [];
+}
+
+function saveExpenses() {
+    try {
+        localStorage.setItem(EXP_STORAGE_KEY, JSON.stringify(expenses));
+        return true;
+    } catch {
+        showExpenseMessage(
+            "تعذر حفظ البيانات في المتصفح. قد تكون مساحة التخزين ممتلئة.",
+            "error"
+        );
+        return false;
+    }
+}
+
+function expenseDateToday() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset();
+    return new Date(now.getTime() - offset * 60000)
+        .toISOString().slice(0, 10);
+}
+
+function formatMoney(value) {
+    return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 2
+    }).format(value) + " جنيه";
+}
+
+function showExpenseMessage(message, type) {
+    const box = document.getElementById("expMessage");
+    box.textContent = message;
+    box.className = "exp-message " + type;
+
+    clearTimeout(showExpenseMessage.timer);
+    showExpenseMessage.timer = setTimeout(() => {
+        box.className = "exp-message";
+        box.textContent = "";
+    }, 3500);
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function renderExpenses() {
+
+    const body = document.getElementById("expTableBody");
+    const search = document.getElementById("expSearch").value.trim().toLowerCase();
+    const filter = document.getElementById("expFilter").value;
+
+    const visible = expenses.filter(item => {
+        const matchesSearch =
+            [item.name, item.category, item.notes, item.payment]
+            .some(value => String(value || "").toLowerCase().includes(search));
+
+        const matchesFilter = !filter || item.category === filter;
+
+        return matchesSearch && matchesFilter;
+    });
+
+    body.innerHTML = "";
+
+    document.getElementById("expEmpty").style.display =
+        visible.length ? "none" : "block";
+
+    visible.sort((a, b) => b.date.localeCompare(a.date))
+        .forEach(item => {
+
+            const tr = document.createElement("tr");
+
+            tr.innerHTML = `
+                <td>${escapeHTML(item.name)}</td>
+                <td><span class="exp-category">${escapeHTML(item.category)}</span></td>
+                <td>${escapeHTML(item.date)}</td>
+                <td class="exp-amount">${formatMoney(item.amount)}</td>
+                <td>
+                    <div class="exp-row-actions">
+                        <button class="exp-btn exp-secondary"
+                                type="button"
+                                onclick="editExpense('${escapeHTML(item.id)}')">
+                            تعديل
+                        </button>
+
+                        <button class="exp-btn exp-danger"
+                                type="button"
+                                onclick="deleteExpense('${escapeHTML(item.id)}')">
+                            حذف
+                        </button>
+                    </div>
+                </td>
+            `;
+
+            body.appendChild(tr);
+        });
+
+    updateExpenseSummary();
+}
+
+function updateExpenseSummary() {
+
+    const total = expenses.reduce((sum, item) => sum + item.amount, 0);
+
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const year = now.getFullYear();
+    const currentPrefix = `${year}-${month}`;
+
+    const monthly = expenses
+        .filter(item => item.date.startsWith(currentPrefix))
+        .reduce((sum, item) => sum + item.amount, 0);
+
+    document.getElementById("expTotal").textContent = formatMoney(total);
+    document.getElementById("expMonthly").textContent = formatMoney(monthly);
+    document.getElementById("expCount").textContent = expenses.length;
+}
+
+document.getElementById("expenseForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById("expName").value.trim();
+    const amount = Number(document.getElementById("expAmount").value);
+    const category = document.getElementById("expCategory").value;
+    const date = document.getElementById("expDate").value;
+    const payment = document.getElementById("expPayment").value;
+    const notes = document.getElementById("expNotes").value.trim();
+    const editId = document.getElementById("expEditId").value;
+
+    if (!name || !Number.isFinite(amount) || amount <= 0 || !date) {
+        showExpenseMessage("راجع الاسم والمبلغ والتاريخ قبل الحفظ.", "error");
+        return;
+    }
+
+    if (editId) {
+
+        const index = expenses.findIndex(item => item.id === editId);
+
+        if (index === -1) {
+            showExpenseMessage("لم يتم العثور على المصروف المطلوب تعديله.", "error");
+            return;
+        }
+
+        expenses[index] = {
+            ...expenses[index],
+            name,
+            amount,
+            category,
+            date,
+            payment,
+            notes
+        };
+
+    } else {
+
+        expenses.push({
+            id: crypto.randomUUID(),
+            name,
+            amount,
+            category,
+            date,
+            payment,
+            notes
+        });
+
+    }
+
+    if (!saveExpenses()) return;
+
+    renderExpenses();
+    resetExpenseForm();
+
+    showExpenseMessage(
+        editId ? "تم تحديث المصروف بنجاح." : "تمت إضافة المصروف بنجاح.",
+        "success"
+    );
+});
+
+function editExpense(id) {
+
+    const item = expenses.find(expense => expense.id === id);
+
+    if (!item) return;
+
+    document.getElementById("expEditId").value = item.id;
+    document.getElementById("expName").value = item.name;
+    document.getElementById("expAmount").value = item.amount;
+    document.getElementById("expCategory").value = item.category;
+    document.getElementById("expDate").value = item.date;
+    document.getElementById("expPayment").value = item.payment;
+    document.getElementById("expNotes").value = item.notes || "";
+
+    document.getElementById("expFormTitle").textContent = "✏️ تعديل المصروف";
+    document.getElementById("expSaveBtn").textContent = "حفظ التعديلات";
+
+    document.querySelector(".exp-layout").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+function deleteExpense(id) {
+
+    const item = expenses.find(expense => expense.id === id);
+
+    if (!item) return;
+
+    if (!confirm(`هل تريد حذف المصروف "${item.name}"؟`)) return;
+
+    const previous = expenses;
+    expenses = expenses.filter(expense => expense.id !== id);
+
+    if (!saveExpenses()) {
+        expenses = previous;
+        return;
+    }
+
+    renderExpenses();
+    showExpenseMessage("تم حذف المصروف.", "success");
+}
+
+function resetExpenseForm() {
+
+    document.getElementById("expenseForm").reset();
+    document.getElementById("expEditId").value = "";
+    document.getElementById("expDate").value = expenseDateToday();
+    document.getElementById("expFormTitle").textContent = "➕ إضافة مصروف جديد";
+    document.getElementById("expSaveBtn").textContent = "حفظ المصروف";
+}
+
+function exportExpenses() {
+
+    if (!expenses.length) {
+        showExpenseMessage("لا توجد بيانات لتصديرها.", "error");
+        return;
+    }
+
+    const rows = [
+        ["اسم المصروف", "المبلغ", "التصنيف", "التاريخ", "طريقة الدفع", "ملاحظات"],
+        ...expenses.map(item => [
+            item.name,
+            item.amount,
+            item.category,
+            item.date,
+            item.payment,
+            item.notes || ""
+        ])
+    ];
+
+    const csv = "\uFEFF" + rows.map(row =>
+        row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "business-expenses.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById("expSearch").addEventListener("input", renderExpenses);
+document.getElementById("expFilter").addEventListener("change", renderExpenses);
+
+document.getElementById("expDate").value = expenseDateToday();
+
+renderExpenses();
+</script>
+
+{% endblock %}

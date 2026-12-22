@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+
+{% block title %}متابعة تنفيذ الطلب #{{ order.id }} | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<div class="tracking-page" dir="rtl">
+
+    <!-- HEADER -->
+    <div class="tracking-header">
+        <a href="{% url 'customer_orders' %}" class="back-btn">
+            → العودة إلى طلباتي
+        </a>
+
+        <span class="tracking-overline">ORDER TRACKING</span>
+
+        <h1>متابعة تنفيذ برنامجك</h1>
+
+        <p>
+            تابع مراحل العمل والتحديثات الخاصة بطلبك رقم #{{ order.id }}.
+        </p>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="tracking-card">
+
+        <div class="summary-top">
+            <div>
+                <span class="muted-label">رقم الطلب</span>
+                <h2>#{{ order.id }}</h2>
+            </div>
+
+            <span class="status-badge status-{{ order.status }}">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+
+        <div class="summary-info">
+            <div>
+                <span>البرنامج</span>
+                <strong>{{ order.program }}</strong>
+            </div>
+
+            <div>
+                <span>تاريخ الطلب</span>
+                <strong>{{ order.created_at|date:"Y-m-d" }}</strong>
+            </div>
+
+            <div>
+                <span>مدة التنفيذ المتوقعة</span>
+                <strong>
+                    {% if order.estimated_days %}
+                        {{ order.estimated_days }} يوم
+                    {% else %}
+                        غير محددة
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+
+        <div class="main-progress">
+            <div class="progress-heading">
+                <strong>نسبة إنجاز البرنامج</strong>
+                <strong class="percentage">
+                    {{ order.progress_percentage|default:0 }}%
+                </strong>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ order.progress_percentage|default:0 }}%;">
+                </div>
+            </div>
+
+            <p>
+                {% if order.status == "completed" %}
+                    تم الانتهاء من تنفيذ البرنامج.
+                {% elif order.status == "cancelled" %}
+                    تم إلغاء هذا الطلب.
+                {% elif order.status == "pending" %}
+                    طلبك في انتظار بدء التنفيذ.
+                {% else %}
+                    يتم العمل على تنفيذ برنامجك.
+                {% endif %}
+            </p>
+        </div>
+
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline-card">
+
+        <div class="timeline-heading">
+            <span class="timeline-icon">📋</span>
+            <div>
+                <h2>مراحل تنفيذ البرنامج</h2>
+                <p>جميع التحديثات التي أتاحتها الإدارة لك.</p>
+            </div>
+        </div>
+
+        {% for update in progress_updates %}
+
+            <div class="timeline-item">
+
+                <div class="timeline-marker"></div>
+
+                <div class="timeline-content">
+
+                    <div class="timeline-date">
+                        {{ update.created_at|date:"Y-m-d" }}
+                        <span>•</span>
+                        {{ update.created_at|date:"h:i A" }}
+                    </div>
+
+                    <h3>{{ update.title }}</h3>
+
+                    {% if update.description %}
+                        <p>{{ update.description|linebreaksbr }}</p>
+                    {% endif %}
+
+                    <div class="update-progress">
+                        <span>نسبة الإنجاز بعد التحديث</span>
+                        <strong>{{ update.progress_percentage }}%</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-timeline">
+                <span>⏳</span>
+                <h3>لم تبدأ تحديثات التنفيذ بعد</h3>
+                <p>
+                    ستظهر هنا مراحل تنفيذ برنامجك بمجرد أن تبدأ الإدارة
+                    بإضافة تحديثات جديدة.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<style>
+
+.tracking-page {
+    width: min(950px, 94%);
+    margin: 45px auto 80px;
+    color: #F8FAFC;
+}
+
+.tracking-header {
+    margin-bottom: 25px;
+}
+
+.back-btn {
+    display: inline-block;
+    color: #93C5FD;
+    text-decoration: none;
+    margin-bottom: 25px;
+    font-size: 13px;
+}
+
+.back-btn:hover {
+    color: white;
+}
+
+.tracking-overline {
+    display: block;
+    color: #60A5FA;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.tracking-header h1 {
+    font-size: 32px;
+    font-weight: 900;
+    margin: 10px 0;
+}
+
+.tracking-header p {
+    color: #94A3B8;
+    line-height: 1.8;
+}
+
+.tracking-card,
+.timeline-card {
+    background: #142238;
+    border: 1px solid #29415F;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.summary-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.muted-label {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.summary-top h2 {
+    margin: 5px 0;
+    font-size: 25px;
+}
+
+.status-badge {
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.status-pending,
+.status-awaiting_payment {
+    background: #422F16;
+    color: #FCD34D;
+}
+
+.status-paid,
+.status-completed {
+    background: #123B35;
+    color: #6EE7B7;
+}
+
+.status-in_progress {
+    background: #172F55;
+    color: #93C5FD;
+}
+
+.status-cancelled {
+    background: #451C27;
+    color: #FDA4AF;
+}
+
+.summary-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.summary-info div {
+    background: #0D1728;
+    border: 1px solid #263A55;
+    border-radius: 11px;
+    padding: 14px;
+}
+
+.summary-info span {
+    display: block;
+    color: #94A3B8;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.summary-info strong {
+    font-size: 14px;
+}
+
+.main-progress {
+    background: #0D1728;
+    border: 1px solid #263A55;
+    border-radius: 13px;
+    padding: 18px;
+}
+
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.percentage {
+    color: #60A5FA;
+    font-size: 21px;
+}
+
+.progress-track {
+    height: 12px;
+    background: #26364C;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 17px 0 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563EB, #38BDF8);
+    border-radius: 20px;
+}
+
+.main-progress p {
+    color: #94A3B8;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* TIMELINE */
+
+.timeline-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 28px;
+}
+
+.timeline-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    background: #1D3555;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.timeline-heading h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+}
+
+.timeline-heading p {
+    color: #94A3B8;
+    margin: 0;
+    font-size: 12px;
+}
+
+.timeline-item {
+    position: relative;
+    padding: 0 28px 30px 0;
+    border-right: 2px solid #315B91;
+    margin-right: 7px;
+}
+
+.timeline-item:last-child {
+    border-right-color: transparent;
+    padding-bottom: 0;
+}
+
+.timeline-marker {
+    position: absolute;
+    right: -8px;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+    background: #3B82F6;
+    border: 3px solid #142238;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #3B82F6;
+}
+
+.timeline-content {
+    background: #0D1728;
+    border: 1px solid #29415F;
+    border-radius: 13px;
+    padding: 17px;
+}
+
+.timeline-date {
+    color: #60A5FA;
+    font-size: 11px;
+    margin-bottom: 12px;
+}
+
+.timeline-content h3 {
+    font-size: 16px;
+    margin: 0 0 10px;
+}
+
+.timeline-content p {
+    color: #B8C7D9;
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.update-progress {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #263A55;
+    padding-top: 13px;
+    margin-top: 15px;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.update-progress strong {
+    color: #6EE7B7;
+}
+
+.empty-timeline {
+    text-align: center;
+    padding: 35px 15px;
+    background: #0D1728;
+    border: 1px dashed #38516F;
+    border-radius: 13px;
+}
+
+.empty-timeline span {
+    font-size: 35px;
+}
+
+.empty-timeline h3 {
+    font-size: 16px;
+}
+
+.empty-timeline p {
+    color: #94A3B8;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+@media(max-width: 650px) {
+
+    .tracking-page {
+        margin-top: 25px;
+    }
+
+    .tracking-header h1 {
+        font-size: 25px;
+    }
+
+    .tracking-card,
+    .timeline-card {
+        padding: 17px;
+    }
+
+    .summary-info {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-top {
+        align-items: flex-start;
+    }
+
+}
+
+</style>
+
+{% endblock %}

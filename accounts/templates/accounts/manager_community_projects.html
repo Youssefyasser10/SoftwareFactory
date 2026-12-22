@@ -1,0 +1,568 @@
+{% extends "base.html" %}
+{% block title %}مراجعة منشورات المجتمع | MOMKEN BARAMEGY{% endblock %}
+{% block content %}
+<div class="community-manager">
+
+    <header class="page-header">
+        <div>
+            <span class="page-label">MOMKEN BARAMEGY</span>
+            <h1>مراجعة منشورات المجتمع</h1>
+            <p>إدارة مشاريع وأعمال أعضاء مجتمع المنصة.</p>
+        </div>
+
+        <a href="{% url 'accounts:manager_dashboard' %}" class="back-btn">
+            ← لوحة المدير
+        </a>
+    </header>
+
+    <!-- Statistics -->
+    <section class="review-stats">
+
+        <div class="review-stat">
+            <span>⏳</span>
+            <div>
+                <p>بانتظار المراجعة</p>
+                <h2>{{ pending_projects_count }}</h2>
+            </div>
+        </div>
+
+        <div class="review-stat">
+            <span>✅</span>
+            <div>
+                <p>منشورات منشورة</p>
+                <h2>{{ approved_projects_count }}</h2>
+            </div>
+        </div>
+
+        <div class="review-stat">
+            <span>❌</span>
+            <div>
+                <p>منشورات مرفوضة</p>
+                <h2>{{ rejected_projects_count }}</h2>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Filters -->
+    <section class="review-panel">
+
+        <form method="GET" class="review-filters">
+
+            <div class="filter-field">
+                <label for="status">حالة المنشورات</label>
+
+                <select name="status" id="status">
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if status_filter == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field search-field">
+                <label for="q">البحث</label>
+
+                <input
+                    type="search"
+                    name="q"
+                    id="q"
+                    value="{{ search_query }}"
+                    placeholder="ابحث بعنوان المشروع أو اسم صاحبه..."
+                >
+            </div>
+
+            <button type="submit" class="filter-btn">
+                بحث
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Projects -->
+    <section class="projects-list">
+
+        {% for project in projects %}
+
+        <article class="project-review-card">
+
+            <div class="project-review-top">
+
+                <div class="project-main-info">
+
+                    <h2>{{ project.title }}</h2>
+
+                    <div class="project-meta">
+                        <span>👤 {{ project.owner.username }}</span>
+                        <span>📅 {{ project.created_at|date:"Y-m-d" }}</span>
+                        <span>🏷️ {{ project.get_category_display }}</span>
+                    </div>
+
+                </div>
+
+                <span class="status-badge status-{{ project.status }}">
+                    {{ project.get_status_display }}
+                </span>
+
+            </div>
+
+            {% if project.cover_image %}
+            <div class="project-cover">
+                <img
+                    src="{{ project.cover_image.url }}"
+                    alt="{{ project.title }}"
+                    loading="lazy"
+                >
+            </div>
+            {% endif %}
+
+            <div class="project-description">
+                {{ project.description|linebreaksbr }}
+            </div>
+
+            {% if project.technologies %}
+            <div class="project-technologies">
+                <strong>التقنيات:</strong>
+                {{ project.technologies }}
+            </div>
+            {% endif %}
+
+            <div class="project-extra">
+
+                <span>👁️ {{ project.views_count }} مشاهدة</span>
+
+                <span>❤️ {{ project.likes.count }} إعجاب</span>
+
+                {% if project.project_url %}
+                <a href="{{ project.project_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    زيارة رابط المشروع ↗
+                </a>
+                {% endif %}
+
+            </div>
+
+            <div class="project-actions">
+
+                <a
+                    href="{% url 'community:project_detail' slug=project.slug %}"
+                    target="_blank"
+                    class="view-project-btn"
+                >
+                    معاينة المنشور
+                </a>
+
+                {% if project.status == "pending" %}
+
+                <form
+                    method="POST"
+                    action="{% url 'accounts:manager_update_community_project' project.id %}"
+                >
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+
+                    <button type="submit" class="approve-btn">
+                        ✓ الموافقة والنشر
+                    </button>
+                </form>
+
+                <form
+                    method="POST"
+                    action="{% url 'accounts:manager_update_community_project' project.id %}"
+                    onsubmit="return confirm('هل أنت متأكد من رفض هذا المنشور؟');"
+                >
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+
+                    <button type="submit" class="reject-btn">
+                        ✕ رفض المنشور
+                    </button>
+                </form>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="empty-projects">
+            <span>📭</span>
+            <h2>لا توجد منشورات هنا</h2>
+            <p>لا توجد منشورات تطابق حالة البحث المحددة.</p>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<style>
+
+.community-manager {
+    direction: rtl;
+    background: #0D1423;
+    color: #F8FAFC;
+    min-height: calc(100vh - 65px);
+    padding: 25px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: linear-gradient(120deg, #192D49, #0D1423);
+    border: 1px solid #30435D;
+    border-radius: 16px;
+    padding: 27px;
+    margin-bottom: 22px;
+}
+
+.page-label {
+    color: #60A5FA;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.page-header h1 {
+    font-size: 25px;
+    margin: 10px 0;
+}
+
+.page-header p {
+    color: #94A3B8;
+    margin: 0;
+    font-size: 13px;
+}
+
+.back-btn {
+    background: #263B57;
+    color: #BFDBFE;
+    padding: 11px 16px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.back-btn:hover {
+    background: #315174;
+}
+
+.review-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.review-stat {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 13px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.review-stat > span {
+    font-size: 27px;
+    background: #263B57;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.review-stat p {
+    color: #94A3B8;
+    font-size: 13px;
+    margin: 0 0 7px;
+}
+
+.review-stat h2 {
+    color: #60A5FA;
+    margin: 0;
+    font-size: 24px;
+}
+
+.review-panel {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 22px;
+}
+
+.review-filters {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.filter-field label {
+    font-size: 12px;
+    color: #CBD5E1;
+}
+
+.filter-field input,
+.filter-field select {
+    background: #0D1423;
+    color: #F8FAFC;
+    border: 1px solid #30435D;
+    border-radius: 9px;
+    padding: 12px;
+    width: 100%;
+    outline: none;
+    font-family: inherit;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    border-color: #3B82F6;
+}
+
+.filter-btn {
+    background: #2563EB;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 22px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+}
+
+.filter-btn:hover {
+    background: #1D4ED8;
+}
+
+.projects-list {
+    display: grid;
+    gap: 18px;
+}
+
+.project-review-card {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 15px;
+    padding: 22px;
+}
+
+.project-review-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.project-main-info h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+.project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.status-badge {
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #49391B;
+    color: #FCD34D;
+}
+
+.status-approved {
+    background: #123C32;
+    color: #6EE7B7;
+}
+
+.status-rejected {
+    background: #4A202A;
+    color: #FDA4AF;
+}
+
+.project-cover {
+    margin-top: 18px;
+    max-height: 300px;
+    overflow: hidden;
+    border-radius: 11px;
+    background: #0D1423;
+}
+
+.project-cover img {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    display: block;
+}
+
+.project-description {
+    color: #CBD5E1;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-top: 18px;
+    overflow-wrap: anywhere;
+}
+
+.project-technologies {
+    background: #0D1423;
+    border-radius: 9px;
+    padding: 12px;
+    margin-top: 15px;
+    color: #CBD5E1;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.project-technologies strong {
+    color: #60A5FA;
+}
+
+.project-extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    border-top: 1px solid #30435D;
+    margin-top: 18px;
+    padding-top: 15px;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.project-extra a {
+    color: #60A5FA;
+    text-decoration: none;
+}
+
+.project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.project-actions form {
+    margin: 0;
+}
+
+.view-project-btn,
+.approve-btn,
+.reject-btn {
+    display: inline-block;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.view-project-btn {
+    background: #263B57;
+    color: #BFDBFE;
+}
+
+.approve-btn {
+    background: #0F766E;
+    color: white;
+}
+
+.approve-btn:hover {
+    background: #115E59;
+}
+
+.reject-btn {
+    background: #991B1B;
+    color: white;
+}
+
+.reject-btn:hover {
+    background: #7F1D1D;
+}
+
+.empty-projects {
+    background: #192D49;
+    border: 1px solid #30435D;
+    border-radius: 15px;
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-projects > span {
+    font-size: 42px;
+}
+
+.empty-projects h2 {
+    font-size: 19px;
+}
+
+.empty-projects p {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+.main-content:has(.community-manager) {
+    background: #0D1423 !important;
+    color: #F8FAFC;
+    min-height: calc(100vh - 65px);
+}
+
+@media (max-width: 750px) {
+
+    .community-manager {
+        padding: 13px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .review-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .review-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .project-review-top {
+        flex-direction: column;
+    }
+
+    .project-review-card {
+        padding: 16px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

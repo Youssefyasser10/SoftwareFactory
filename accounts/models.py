@@ -1,7 +1,7 @@
 
 from django.conf import settings
 from django.db import models
-
+from orders.google_drive import GoogleDriveStorage
 
 class Profile(models.Model):
 
@@ -24,10 +24,11 @@ class Profile(models.Model):
     )
 
     profile_image = models.ImageField(
-        upload_to='profiles/',
-        blank=True,
-        null=True
-    )
+    storage=GoogleDriveStorage(),
+    upload_to='profiles/',
+    blank=True,
+    null=True
+)
 
     def __str__(self):
         return f"{self.user.username} - {self.get_role_display()}"

@@ -1,7 +1,16 @@
+
 from decimal import Decimal, ROUND_HALF_UP
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
+from .google_drive import GoogleDriveStorage
+
 
 class Order(models.Model):
+
+    CURRENCY_CHOICES = [
+        ("USD", "دولار أمريكي"),
+        ("EGP", "جنيه مصري"),
+    ]
 
     STATUS_CHOICES = [
         ("pending", "قيد المراجعة"),
@@ -29,7 +38,7 @@ class Order(models.Model):
     language = models.CharField(max_length=50)
 
     modules = models.JSONField(default=list, blank=True)
-
+    customer_notes = models.TextField(blank=True, default="")
     primary_color = models.CharField(
         max_length=7,
         default="#2563EB"
@@ -47,7 +56,22 @@ class Order(models.Model):
         decimal_places=2
     )
 
+    currency = models.CharField(
+        max_length=3,
+        choices=CURRENCY_CHOICES,
+        default="EGP"
+    )
+
     estimated_days = models.PositiveIntegerField(default=0)
+
+    progress_percentage = models.PositiveSmallIntegerField(
+    default=0,
+    validators=[
+        MinValueValidator(0),
+        MaxValueValidator(100),
+    ],
+    verbose_name="نسبة الإنجاز"
+)
 
     payment_method = models.CharField(
         max_length=30,
@@ -62,18 +86,69 @@ class Order(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+
     demo_file = models.FileField(
-    upload_to="orders/demos/",
-    blank=True,
-    null=True
-)
+        storage=GoogleDriveStorage(),
+        upload_to="orders/demos/",
+        blank=True,
+        null=True
+    )
 
     demo_url = models.URLField(blank=True)
-
     demo_notes = models.TextField(blank=True)
+
     def __str__(self):
         return f"Order #{self.id} - {self.program}"
 
+class OrderProgressUpdate(models.Model):
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="progress_updates"
+    )
+
+    title = models.CharField(
+        max_length=200,
+        verbose_name="عنوان المرحلة"
+    )
+
+    description = models.TextField(
+        blank=True,
+        verbose_name="تفاصيل التحديث"
+    )
+
+    progress_percentage = models.PositiveSmallIntegerField(
+        default=0,
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(100),
+        ],
+        verbose_name="نسبة الإنجاز"
+    )
+
+    is_visible_to_customer = models.BooleanField(
+        default=True,
+        verbose_name="ظاهر للعميل"
+    )
+
+    created_by = models.ForeignKey(
+        "auth.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_order_updates"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "تحديث تنفيذ"
+        verbose_name_plural = "تحديثات التنفيذ"
+
+    def __str__(self):
+        return f"تحديث الطلب #{self.order_id} - {self.title}"
 
 
 class Payment(models.Model):
@@ -105,7 +180,14 @@ class Payment(models.Model):
         choices=PAYMENT_TYPE_CHOICES
     )
 
-    # المبلغ الأصلي بالدولار
+    # العملة الأصلية للدفعة
+    currency = models.CharField(
+    max_length=3,
+    choices=Order.CURRENCY_CHOICES,
+    default="EGP",
+)
+
+    # المبلغ الأصلي
     amount = models.DecimalField(
         max_digits=10,
         decimal_places=2
@@ -136,6 +218,7 @@ class Payment(models.Model):
     )
 
     proof_image = models.ImageField(
+        storage=GoogleDriveStorage(),
         upload_to="payments/proofs/",
         blank=True,
         null=True
@@ -157,19 +240,31 @@ class Payment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
-        if self._state.adding and self.amount_egp == Decimal("0.00"):
-            self.amount_egp = (
-                self.amount * self.exchange_rate
-            ).quantize(
-                Decimal("0.01"),
-                rounding=ROUND_HALF_UP
-            )
+
+        if self._state.adding:
+            self.currency = self.order.currency
+
+            if self.amount_egp == Decimal("0.00"):
+
+                if self.currency == "EGP":
+                    self.exchange_rate = Decimal("1.0000")
+                    self.amount_egp = self.amount.quantize(
+                        Decimal("0.01"),
+                        rounding=ROUND_HALF_UP
+                    )
+
+                else:
+                    self.amount_egp = (
+                        self.amount * self.exchange_rate
+                    ).quantize(
+                        Decimal("0.01"),
+                        rounding=ROUND_HALF_UP
+                    )
 
         super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Payment #{self.id} - Order #{self.order_id}"
-
 
 
 class FreeServiceRequest(models.Model):
@@ -208,6 +303,7 @@ class FreeServiceRequest(models.Model):
     )
 
     delivery_file = models.FileField(
+        storage=GoogleDriveStorage(),
         upload_to="free_services/deliveries/",
         blank=True,
         null=True

@@ -86,4 +86,14 @@ urlpatterns = [
     views.upload_order_demo,
     name="upload_order_demo"
 ),
+    path(
+    "my-orders/<int:order_id>/tracking/",
+    views.order_tracking,
+    name="order_tracking"
+),
+    path(
+    "manager/orders/<int:order_id>/add-progress/",
+    views.add_order_progress,
+    name="add_order_progress"
+),
 ]

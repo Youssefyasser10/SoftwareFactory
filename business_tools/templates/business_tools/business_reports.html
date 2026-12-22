@@ -1,0 +1,735 @@
+
+{% extends "base.html" %}
+
+{% block title %}تقارير الأعمال | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.report-page {
+    direction: rtl;
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 18px;
+    color: #F8FAFC;
+}
+
+.report-hero {
+    padding: 32px;
+    border-radius: 22px;
+    background: linear-gradient(125deg,#192D49,#0D1423);
+    border: 1px solid #293F5D;
+    margin-bottom: 25px;
+}
+
+.report-hero h1 {
+    font-size: 29px;
+    font-weight: 900;
+    margin: 0 0 12px;
+}
+
+.report-hero p {
+    color: #94A3B8;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.report-layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.report-card {
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 19px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.report-card h2 {
+    font-size: 18px;
+    margin: 0 0 20px;
+}
+
+.report-field {
+    margin-bottom: 16px;
+}
+
+.report-field label {
+    display: block;
+    color: #CBD5E1;
+    font-size: 13px;
+    margin-bottom: 9px;
+    font-weight: 700;
+}
+
+.report-field input,
+.report-field select,
+.report-field textarea {
+    width: 100%;
+    padding: 13px;
+    background: #0D1728;
+    color: white;
+    border: 1px solid #33465F;
+    border-radius: 10px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.report-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.report-field input:focus,
+.report-field select:focus,
+.report-field textarea:focus {
+    border-color: #3B82F6;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.report-btn {
+    border: none;
+    padding: 12px 19px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.report-btn-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.report-btn-secondary {
+    background: #26364D;
+    color: white;
+}
+
+.report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.report-preview {
+    background: #FFFFFF;
+    color: #172033;
+    border-radius: 15px;
+    padding: 30px;
+    min-height: 650px;
+    box-shadow: 0 10px 35px rgba(0,0,0,.18);
+}
+
+.preview-header {
+    border-bottom: 2px solid #2563EB;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+}
+
+.preview-brand {
+    font-size: 13px;
+    color: #2563EB;
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.preview-header h2 {
+    font-size: 24px;
+    color: #111827;
+    margin: 0 0 10px;
+}
+
+.preview-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    color: #64748B;
+    font-size: 12px;
+}
+
+.preview-section {
+    margin-top: 25px;
+}
+
+.preview-section h3 {
+    font-size: 15px;
+    margin-bottom: 13px;
+    color: #1E293B;
+}
+
+.preview-stats {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 10px;
+}
+
+.preview-stat {
+    background: #F1F5F9;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+}
+
+.preview-stat small {
+    display: block;
+    color: #64748B;
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.preview-stat strong {
+    font-size: 19px;
+    color: #1D4ED8;
+    overflow-wrap: anywhere;
+}
+
+.preview-stat.profit strong {color:#15803D}
+.preview-stat.loss strong {color:#DC2626}
+
+.preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.preview-table th,
+.preview-table td {
+    padding: 11px 8px;
+    border-bottom: 1px solid #E2E8F0;
+    text-align: right;
+}
+
+.preview-table th {
+    background: #EFF6FF;
+    color: #1D4ED8;
+}
+
+.preview-notes {
+    color: #475569;
+    font-size: 12px;
+    line-height: 2;
+    white-space: pre-wrap;
+}
+
+.preview-footer {
+    margin-top: 35px;
+    padding-top: 15px;
+    border-top: 1px solid #E2E8F0;
+    color: #94A3B8;
+    font-size: 10px;
+    text-align: center;
+}
+
+.report-hint {
+    color: #94A3B8;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-top: 12px;
+}
+
+@media(max-width:850px) {
+    .report-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:550px) {
+    .report-grid,
+    .preview-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .report-preview {
+        padding: 18px;
+    }
+
+    .report-hero h1 {
+        font-size: 23px;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #reportPreview,
+    #reportPreview * {
+        visibility: visible !important;
+    }
+
+    #reportPreview {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        min-height: auto;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}
+</style>
+
+<div class="report-page">
+
+    <section class="report-hero">
+        <h1>📊 منشئ تقارير الأعمال</h1>
+        <p>
+            أنشئ تقارير مالية وإدارية منظمة، واستعرضها قبل الطباعة
+            أو حفظها بصيغة PDF.
+        </p>
+    </section>
+
+    <div class="report-layout">
+
+        <!-- إعدادات التقرير -->
+        <section class="report-card no-print">
+
+            <h2>⚙️ بيانات التقرير</h2>
+
+            <div class="report-field">
+                <label>اسم الشركة أو المؤسسة</label>
+                <input type="text" id="companyName"
+                       placeholder="اسم الشركة">
+            </div>
+
+            <div class="report-field">
+                <label>عنوان التقرير</label>
+                <input type="text" id="reportTitle"
+                       value="تقرير الأداء المالي والإداري">
+            </div>
+
+            <div class="report-grid">
+
+                <div class="report-field">
+                    <label>من تاريخ</label>
+                    <input type="date" id="reportStart">
+                </div>
+
+                <div class="report-field">
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="reportEnd">
+                </div>
+
+            </div>
+
+            <div class="report-field">
+                <label>العملة</label>
+                <select id="reportCurrency">
+                    <option value="جنيه">جنيه مصري (EGP)</option>
+                    <option value="دولار">دولار (USD)</option>
+                    <option value="ريال">ريال سعودي (SAR)</option>
+                    <option value="درهم">درهم إماراتي (AED)</option>
+                    <option value="يورو">يورو (EUR)</option>
+                </select>
+            </div>
+
+            <h2 style="margin-top:25px">💰 البيانات المالية</h2>
+
+            <div class="report-grid">
+
+                <div class="report-field">
+                    <label>إجمالي الإيرادات</label>
+                    <input type="number" id="reportRevenue"
+                           min="0" step="0.01" value="50000">
+                </div>
+
+                <div class="report-field">
+                    <label>تكلفة المبيعات</label>
+                    <input type="number" id="reportCost"
+                           min="0" step="0.01" value="15000">
+                </div>
+
+                <div class="report-field">
+                    <label>المصروفات التشغيلية</label>
+                    <input type="number" id="reportExpenses"
+                           min="0" step="0.01" value="10000">
+                </div>
+
+                <div class="report-field">
+                    <label>مصروفات أخرى</label>
+                    <input type="number" id="reportOtherExpenses"
+                           min="0" step="0.01" value="2000">
+                </div>
+
+                <div class="report-field">
+                    <label>عدد العملاء</label>
+                    <input type="number" id="reportCustomers"
+                           min="0" step="1" value="120">
+                </div>
+
+                <div class="report-field">
+                    <label>عدد الموظفين</label>
+                    <input type="number" id="reportEmployees"
+                           min="0" step="1" value="8">
+                </div>
+
+            </div>
+
+            <div class="report-field">
+                <label>ملاحظات وتوصيات الإدارة</label>
+                <textarea id="reportNotes"
+                    placeholder="اكتب ملخص الأداء أو التوصيات..."></textarea>
+            </div>
+
+            <div class="report-actions">
+
+                <button type="button"
+                        class="report-btn report-btn-primary"
+                        onclick="updateReport()">
+                    تحديث التقرير
+                </button>
+
+                <button type="button"
+                        class="report-btn report-btn-secondary"
+                        onclick="resetReport()">
+                    إعادة ضبط
+                </button>
+
+                <button type="button"
+                        class="report-btn report-btn-primary"
+                        onclick="window.print()">
+                    📄 طباعة / حفظ PDF
+                </button>
+
+            </div>
+
+            <p class="report-hint">
+                لحفظ التقرير PDF اختر طباعة ثم اختر
+                Save as PDF أو حفظ بتنسيق PDF من نافذة الطباعة.
+            </p>
+
+        </section>
+
+        <!-- معاينة التقرير -->
+        <section id="reportPreview" class="report-preview">
+
+            <div class="preview-header">
+
+                <div class="preview-brand">
+                    MOMKEN BARAMEGY
+                </div>
+
+                <h2 id="previewTitle">
+                    تقرير الأداء المالي والإداري
+                </h2>
+
+                <div class="preview-meta">
+                    <span id="previewCompany">اسم الشركة</span>
+                    <span id="previewPeriod">الفترة الزمنية</span>
+                    <span id="previewDate"></span>
+                </div>
+
+            </div>
+
+            <div class="preview-section">
+
+                <h3>ملخص الأداء المالي</h3>
+
+                <div class="preview-stats">
+
+                    <div class="preview-stat">
+                        <small>إجمالي الإيرادات</small>
+                        <strong id="previewRevenue">50,000 جنيه</strong>
+                    </div>
+
+                    <div class="preview-stat">
+                        <small>إجمالي التكاليف والمصروفات</small>
+                        <strong id="previewExpenses">27,000 جنيه</strong>
+                    </div>
+
+                    <div class="preview-stat profit" id="profitBox">
+                        <small>صافي الربح</small>
+                        <strong id="previewProfit">23,000 جنيه</strong>
+                    </div>
+
+                    <div class="preview-stat">
+                        <small>هامش صافي الربح</small>
+                        <strong id="previewMargin">46%</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="preview-section">
+
+                <h3>المؤشرات الإدارية</h3>
+
+                <table class="preview-table">
+                    <tbody>
+                        <tr>
+                            <td>عدد العملاء</td>
+                            <td id="previewCustomers">120</td>
+                        </tr>
+                        <tr>
+                            <td>عدد الموظفين</td>
+                            <td id="previewEmployees">8</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="preview-section">
+
+                <h3>التفاصيل المالية</h3>
+
+                <table class="preview-table">
+
+                    <thead>
+                        <tr>
+                            <th>البند</th>
+                            <th>القيمة</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>الإيرادات</td>
+                            <td id="detailRevenue">50,000 جنيه</td>
+                        </tr>
+
+                        <tr>
+                            <td>تكلفة المبيعات</td>
+                            <td id="detailCost">15,000 جنيه</td>
+                        </tr>
+
+                        <tr>
+                            <td>المصروفات التشغيلية</td>
+                            <td id="detailExpenses">10,000 جنيه</td>
+                        </tr>
+
+                        <tr>
+                            <td>مصروفات أخرى</td>
+                            <td id="detailOther">2,000 جنيه</td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>صافي الربح / الخسارة</strong></td>
+                            <td id="detailProfit"><strong>23,000 جنيه</strong></td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="preview-section">
+
+                <h3>ملاحظات وتوصيات الإدارة</h3>
+
+                <div class="preview-notes" id="previewNotes">
+                    لا توجد ملاحظات مضافة.
+                </div>
+
+            </div>
+
+            <div class="preview-footer">
+                تم إنشاء هذا التقرير باستخدام MOMKEN BARAMEGY
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+<script>
+const reportFields = [
+    "companyName",
+    "reportTitle",
+    "reportStart",
+    "reportEnd",
+    "reportCurrency",
+    "reportRevenue",
+    "reportCost",
+    "reportExpenses",
+    "reportOtherExpenses",
+    "reportCustomers",
+    "reportEmployees",
+    "reportNotes"
+];
+
+function getNumber(id) {
+    return Number(document.getElementById(id).value);
+}
+
+function reportFormat(value) {
+    return new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+function reportMoney(value, currency) {
+    return `${reportFormat(value)} ${currency}`;
+}
+
+function updateReport() {
+
+    const revenue = getNumber("reportRevenue");
+    const cost = getNumber("reportCost");
+    const expenses = getNumber("reportExpenses");
+    const other = getNumber("reportOtherExpenses");
+    const customers = getNumber("reportCustomers");
+    const employees = getNumber("reportEmployees");
+
+    const numericValues = [
+        revenue, cost, expenses, other, customers, employees
+    ];
+
+    if (
+        numericValues.some(value =>
+            !Number.isFinite(value) ||
+            value < 0
+        ) ||
+        !Number.isInteger(customers) ||
+        !Number.isInteger(employees)
+    ) {
+        alert("من فضلك أدخل قيمًا صحيحة غير سالبة، وأعدادًا صحيحة للعملاء والموظفين.");
+        return false;
+    }
+
+    const start = document.getElementById("reportStart").value;
+    const end = document.getElementById("reportEnd").value;
+
+    if (start && end && start > end) {
+        alert("تاريخ البداية يجب أن يكون قبل تاريخ النهاية.");
+        return false;
+    }
+
+    const currency = document.getElementById("reportCurrency").value;
+    const totalExpenses = cost + expenses + other;
+    const profit = revenue - totalExpenses;
+    const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
+
+    const company =
+        document.getElementById("companyName").value.trim() ||
+        "اسم الشركة";
+
+    const title =
+        document.getElementById("reportTitle").value.trim() ||
+        "تقرير الأعمال";
+
+    document.getElementById("previewTitle").textContent = title;
+    document.getElementById("previewCompany").textContent = company;
+
+    document.getElementById("previewPeriod").textContent =
+        `الفترة: ${start || "غير محدد"} - ${end || "غير محدد"}`;
+
+    document.getElementById("previewDate").textContent =
+        `تاريخ الإنشاء: ${new Date().toLocaleDateString("ar-EG")}`;
+
+    document.getElementById("previewRevenue").textContent =
+        reportMoney(revenue, currency);
+
+    document.getElementById("previewExpenses").textContent =
+        reportMoney(totalExpenses, currency);
+
+    document.getElementById("previewProfit").textContent =
+        reportMoney(profit, currency);
+
+    document.getElementById("previewMargin").textContent =
+        `${reportFormat(margin)}%`;
+
+    document.getElementById("previewCustomers").textContent =
+        customers.toLocaleString("en-US");
+
+    document.getElementById("previewEmployees").textContent =
+        employees.toLocaleString("en-US");
+
+    document.getElementById("detailRevenue").textContent =
+        reportMoney(revenue, currency);
+
+    document.getElementById("detailCost").textContent =
+        reportMoney(cost, currency);
+
+    document.getElementById("detailExpenses").textContent =
+        reportMoney(expenses, currency);
+
+    document.getElementById("detailOther").textContent =
+        reportMoney(other, currency);
+
+    document.getElementById("detailProfit").textContent =
+        reportMoney(profit, currency);
+
+    document.getElementById("previewNotes").textContent =
+        document.getElementById("reportNotes").value.trim() ||
+        "لا توجد ملاحظات مضافة.";
+
+    const profitBox = document.getElementById("profitBox");
+
+    profitBox.classList.remove("profit", "loss");
+
+    profitBox.classList.add(profit >= 0 ? "profit" : "loss");
+
+    profitBox.querySelector("small").textContent =
+        profit >= 0 ? "صافي الربح" : "صافي الخسارة";
+
+    return true;
+}
+
+function resetReport() {
+
+    if (!confirm("هل تريد إعادة ضبط جميع بيانات التقرير؟")) {
+        return;
+    }
+
+    document.getElementById("companyName").value = "";
+    document.getElementById("reportTitle").value =
+        "تقرير الأداء المالي والإداري";
+
+    document.getElementById("reportStart").value = "";
+    document.getElementById("reportEnd").value = "";
+
+    document.getElementById("reportCurrency").value = "جنيه";
+
+    document.getElementById("reportRevenue").value = 50000;
+    document.getElementById("reportCost").value = 15000;
+    document.getElementById("reportExpenses").value = 10000;
+    document.getElementById("reportOtherExpenses").value = 2000;
+
+    document.getElementById("reportCustomers").value = 120;
+    document.getElementById("reportEmployees").value = 8;
+
+    document.getElementById("reportNotes").value = "";
+
+    updateReport();
+}
+
+reportFields.forEach(id => {
+    const field = document.getElementById(id);
+
+    field.addEventListener("input", updateReport);
+    field.addEventListener("change", updateReport);
+});
+
+updateReport();
+</script>
+
+{% endblock %}

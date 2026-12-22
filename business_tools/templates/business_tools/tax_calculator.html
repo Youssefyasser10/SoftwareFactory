@@ -1,0 +1,525 @@
+
+{% extends "base.html" %}
+
+{% block title %}حاسبة الضرائب | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.tax-page {
+    direction: rtl;
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 18px;
+    color: #F8FAFC;
+}
+
+.tax-hero {
+    padding: 32px;
+    border-radius: 22px;
+    background: linear-gradient(125deg,#192D49,#0D1423);
+    border: 1px solid #293F5D;
+    margin-bottom: 25px;
+}
+
+.tax-hero h1 {
+    font-size: 29px;
+    font-weight: 900;
+    margin: 0 0 12px;
+}
+
+.tax-hero p {
+    color: #94A3B8;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.tax-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.tax-card {
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 19px;
+    padding: 25px;
+}
+
+.tax-card h2 {
+    font-size: 18px;
+    margin: 0 0 22px;
+}
+
+.tax-field {
+    margin-bottom: 18px;
+}
+
+.tax-field label {
+    display: block;
+    color: #CBD5E1;
+    font-size: 13px;
+    margin-bottom: 9px;
+    font-weight: 700;
+}
+
+.tax-field input,
+.tax-field select {
+    width: 100%;
+    padding: 13px;
+    background: #0D1728;
+    color: white;
+    border: 1px solid #33465F;
+    border-radius: 10px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.tax-field input:focus,
+.tax-field select:focus {
+    border-color: #3B82F6;
+}
+
+.tax-mode {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.tax-mode label {
+    padding: 15px 10px;
+    text-align: center;
+    background: #17263D;
+    border: 1px solid #33465F;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #CBD5E1;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tax-mode input {
+    margin-left: 5px;
+    accent-color: #3B82F6;
+}
+
+.tax-results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+}
+
+.tax-result {
+    padding: 18px;
+    background: #17263D;
+    border: 1px solid #2C405C;
+    border-radius: 14px;
+}
+
+.tax-result small {
+    display: block;
+    color: #94A3B8;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.tax-result strong {
+    display: block;
+    font-size: 20px;
+    color: #60A5FA;
+    overflow-wrap: anywhere;
+}
+
+.tax-result.highlight {
+    grid-column: 1 / -1;
+    background: rgba(37,99,235,.13);
+    border-color: #2563EB;
+    padding: 23px;
+}
+
+.tax-result.highlight strong {
+    color: #4ADE80;
+    font-size: 28px;
+}
+
+.tax-status {
+    padding: 15px;
+    background: #17263D;
+    border: 1px solid #33465F;
+    border-radius: 12px;
+    margin-top: 17px;
+    color: #CBD5E1;
+    line-height: 1.9;
+    font-size: 13px;
+}
+
+.tax-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.tax-btn {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.tax-btn-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.tax-btn-secondary {
+    background: #26364D;
+    color: white;
+}
+
+.tax-explanation {
+    margin-top: 22px;
+    padding: 20px;
+    border-radius: 15px;
+    background: #111C2E;
+    border: 1px solid #26364D;
+    color: #94A3B8;
+    line-height: 2;
+    font-size: 13px;
+}
+
+.tax-explanation strong {
+    color: #F8FAFC;
+}
+
+@media(max-width:750px) {
+    .tax-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .tax-hero {
+        padding: 25px 20px;
+    }
+
+    .tax-hero h1 {
+        font-size: 23px;
+    }
+}
+
+@media(max-width:430px) {
+    .tax-results {
+        grid-template-columns: 1fr;
+    }
+
+    .tax-result.highlight {
+        grid-column: auto;
+    }
+
+    .tax-mode {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #tax-print,
+    #tax-print * {
+        visibility: visible;
+    }
+
+    #tax-print {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        background: white;
+        color: black;
+    }
+
+    #tax-print .tax-card,
+    #tax-print .tax-result,
+    #tax-print .tax-status,
+    #tax-print .tax-explanation {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #ccc !important;
+    }
+
+    #tax-print strong,
+    #tax-print small,
+    #tax-print label,
+    #tax-print h1,
+    #tax-print h2,
+    #tax-print p {
+        color: black !important;
+    }
+
+    .tax-actions {
+        display: none !important;
+    }
+}
+</style>
+
+<div class="tax-page">
+
+    <section class="tax-hero">
+        <h1>🧾 حاسبة الضرائب</h1>
+        <p>
+            احسب قيمة الضريبة بسهولة، سواء كنت تريد إضافتها إلى مبلغ
+            قبل الضريبة أو استخراجها من مبلغ شامل الضريبة.
+        </p>
+    </section>
+
+    <div id="tax-print">
+
+        <div class="tax-layout">
+
+            <section class="tax-card">
+
+                <h2>⚙️ إعدادات حساب الضريبة</h2>
+
+                <div class="tax-field">
+                    <label>طريقة الحساب</label>
+
+                    <div class="tax-mode">
+
+                        <label>
+                            <input type="radio" name="taxMode"
+                                   value="exclusive" checked>
+                            إضافة الضريبة
+                        </label>
+
+                        <label>
+                            <input type="radio" name="taxMode"
+                                   value="inclusive">
+                            استخراج الضريبة
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="tax-field">
+                    <label id="taxAmountLabel">المبلغ قبل الضريبة</label>
+                    <input type="number" id="taxAmount"
+                           min="0" step="0.01" value="1000">
+                </div>
+
+                <div class="tax-field">
+                    <label>نسبة الضريبة (%)</label>
+                    <input type="number" id="taxRate"
+                           min="0" max="100" step="0.01" value="14">
+                </div>
+
+                <div class="tax-field">
+                    <label>العملة</label>
+                    <select id="taxCurrency">
+                        <option value="جنيه">جنيه مصري (EGP)</option>
+                        <option value="دولار">دولار (USD)</option>
+                        <option value="ريال">ريال سعودي (SAR)</option>
+                        <option value="درهم">درهم إماراتي (AED)</option>
+                        <option value="يورو">يورو (EUR)</option>
+                    </select>
+                </div>
+
+                <div class="tax-actions">
+                    <button type="button"
+                            class="tax-btn tax-btn-primary"
+                            onclick="calculateTax()">
+                        احسب الضريبة
+                    </button>
+
+                    <button type="button"
+                            class="tax-btn tax-btn-secondary"
+                            onclick="resetTax()">
+                        إعادة ضبط
+                    </button>
+                </div>
+
+            </section>
+
+            <section class="tax-card">
+
+                <h2>📊 نتيجة حساب الضريبة</h2>
+
+                <div class="tax-results">
+
+                    <div class="tax-result">
+                        <small>المبلغ قبل الضريبة</small>
+                        <strong id="taxBefore">1,000 جنيه</strong>
+                    </div>
+
+                    <div class="tax-result">
+                        <small>قيمة الضريبة</small>
+                        <strong id="taxValue">140 جنيه</strong>
+                    </div>
+
+                    <div class="tax-result highlight">
+                        <small>الإجمالي بعد الضريبة</small>
+                        <strong id="taxAfter">1,140 جنيه</strong>
+                    </div>
+
+                </div>
+
+                <div class="tax-status" id="taxStatus">
+                    أدخل المبلغ ونسبة الضريبة لعرض النتيجة.
+                </div>
+
+            </section>
+
+        </div>
+
+        <div class="tax-explanation">
+
+            <strong>💡 طريقة الحساب</strong>
+
+            <div id="taxFormula">
+                قيمة الضريبة = المبلغ قبل الضريبة × نسبة الضريبة ÷ 100.
+                <br>
+                الإجمالي = المبلغ قبل الضريبة + قيمة الضريبة.
+            </div>
+
+            <br>
+
+            <span style="color:#FBBF24;">
+                تنبيه: هذه حاسبة عامة. تختلف النسب والقواعد الضريبية
+                حسب نوع النشاط والمعاملة والتشريعات المعمول بها.
+                أدخل النسبة الصحيحة بنفسك، ولا تعتمد على هذه الأداة
+                باعتبارها إقرارًا ضريبيًا رسميًا أو استشارة ضريبية.
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="tax-actions">
+        <button type="button"
+                class="tax-btn tax-btn-primary"
+                onclick="window.print()">
+            🖨️ طباعة نتيجة الحساب
+        </button>
+    </div>
+
+</div>
+
+<script>
+const taxAmount = document.getElementById("taxAmount");
+const taxRate = document.getElementById("taxRate");
+const taxCurrency = document.getElementById("taxCurrency");
+
+function taxFormat(value) {
+    return new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+function getTaxMode() {
+    return document.querySelector('input[name="taxMode"]:checked').value;
+}
+
+function calculateTax() {
+
+    const amount = Number(taxAmount.value);
+    const rate = Number(taxRate.value);
+    const currency = taxCurrency.value;
+    const mode = getTaxMode();
+
+    const status = document.getElementById("taxStatus");
+
+    if (
+        !Number.isFinite(amount) ||
+        !Number.isFinite(rate) ||
+        amount < 0 ||
+        rate < 0 ||
+        rate > 100
+    ) {
+        status.style.borderColor = "#DC2626";
+        status.textContent =
+            "من فضلك أدخل مبلغًا صحيحًا ونسبة ضريبة من 0 إلى 100.";
+        return;
+    }
+
+    let before;
+    let tax;
+    let after;
+
+    if (mode === "exclusive") {
+
+        before = amount;
+        tax = before * rate / 100;
+        after = before + tax;
+
+        document.getElementById("taxAmountLabel").textContent =
+            "المبلغ قبل الضريبة";
+
+        document.getElementById("taxFormula").innerHTML =
+            `قيمة الضريبة = المبلغ قبل الضريبة × ${taxFormat(rate)} ÷ 100.
+            <br>
+            الإجمالي = المبلغ قبل الضريبة + قيمة الضريبة.`;
+
+    } else {
+
+        after = amount;
+        before = after / (1 + rate / 100);
+        tax = after - before;
+
+        document.getElementById("taxAmountLabel").textContent =
+            "المبلغ شامل الضريبة";
+
+        document.getElementById("taxFormula").innerHTML =
+            `المبلغ قبل الضريبة = المبلغ الشامل ÷ (1 + نسبة الضريبة ÷ 100).
+            <br>
+            قيمة الضريبة = المبلغ الشامل − المبلغ قبل الضريبة.`;
+
+    }
+
+    const money = value => `${taxFormat(value)} ${currency}`;
+
+    document.getElementById("taxBefore").textContent =
+        money(before);
+
+    document.getElementById("taxValue").textContent =
+        money(tax);
+
+    document.getElementById("taxAfter").textContent =
+        money(after);
+
+    status.style.borderColor = "#16A34A";
+
+    status.textContent =
+        `تم الحساب بنجاح. نسبة الضريبة ${taxFormat(rate)}%، وقيمة الضريبة ${money(tax)}.`;
+}
+
+function resetTax() {
+
+    taxAmount.value = 1000;
+    taxRate.value = 14;
+    taxCurrency.value = "جنيه";
+
+    document.querySelector(
+        'input[name="taxMode"][value="exclusive"]'
+    ).checked = true;
+
+    calculateTax();
+}
+
+taxAmount.addEventListener("input", calculateTax);
+taxRate.addEventListener("input", calculateTax);
+taxCurrency.addEventListener("change", calculateTax);
+
+document.querySelectorAll('input[name="taxMode"]').forEach(input => {
+    input.addEventListener("change", calculateTax);
+});
+
+calculateTax();
+</script>
+
+{% endblock %}

@@ -1,0 +1,1385 @@
+{% extends "base.html" %}
+
+{% block title %}إنشاء عرض سعر | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.quotation-app {
+    direction: rtl;
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #F8FAFC;
+}
+
+.quotation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.quotation-header h1 {
+    font-size: 27px;
+    margin: 0 0 8px;
+    font-weight: 800;
+}
+
+.quotation-header p {
+    color: #94A3B8;
+    margin: 0;
+    font-size: 14px;
+}
+
+.quotation-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.q-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 19px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.q-btn:hover {
+    transform: translateY(-2px);
+}
+
+.q-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.q-primary:hover {
+    background: #1D4ED8;
+}
+
+.q-secondary {
+    background: #26364D;
+    color: white;
+}
+
+.q-paper {
+    background: white;
+    color: #172033;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    min-width: 0;
+}
+
+.q-layout {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 310px;
+    gap: 22px;
+    align-items: start;
+}
+
+.q-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    border-bottom: 2px solid #E2E8F0;
+    padding-bottom: 25px;
+}
+
+.q-brand h2 {
+    color: #2563EB;
+    font-size: 27px;
+    font-weight: 900;
+    margin: 0 0 10px;
+}
+
+.q-title {
+    text-align: left;
+}
+
+.q-title h2 {
+    font-size: 26px;
+    margin: 0 0 12px;
+}
+
+.q-title p {
+    font-size: 13px;
+    color: #64748B;
+    margin: 7px 0;
+}
+
+.q-field {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #DCE3EC;
+    border-radius: 7px;
+    background: #F8FAFC;
+    color: #172033;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.q-field:focus {
+    border-color: #2563EB;
+    background: white;
+}
+
+.q-brand .q-field {
+    margin-top: 8px;
+}
+
+.q-parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.q-party {
+    padding: 16px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+.q-party h3 {
+    font-size: 14px;
+    color: #2563EB;
+    margin: 0 0 12px;
+}
+
+.q-party .q-field {
+    background: white;
+    margin-bottom: 9px;
+}
+
+.q-section {
+    margin-top: 28px;
+}
+
+.q-section-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 13px;
+}
+
+.q-table-wrap {
+    overflow-x: auto;
+}
+
+.q-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+}
+
+.q-table th {
+    background: #172B49;
+    color: white;
+    text-align: right;
+    padding: 13px 9px;
+    font-size: 12px;
+}
+
+.q-table td {
+    padding: 9px 7px;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.q-table .q-field {
+    background: white;
+    padding: 9px 7px;
+}
+
+.q-line-total {
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.q-remove {
+    width: 30px;
+    height: 30px;
+    background: #FEE2E2;
+    color: #DC2626;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.q-summary {
+    width: 100%;
+    max-width: 370px;
+    margin: 25px 0 0 auto;
+    padding: 17px;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    background: #F8FAFC;
+}
+
+.q-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+    color: #475569;
+    font-size: 13px;
+}
+
+.q-summary-row strong {
+    color: #172033;
+    white-space: nowrap;
+}
+
+.q-summary-input {
+    width: 90px;
+    padding: 7px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    text-align: center;
+    color: #172033;
+    background: white;
+}
+
+.q-grand {
+    border-top: 1px solid #CBD5E1;
+    padding-top: 15px;
+    font-size: 17px;
+    font-weight: 900;
+    color: #1D4ED8;
+}
+
+.q-notes {
+    margin-top: 25px;
+}
+
+.q-notes textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.q-footer {
+    text-align: center;
+    border-top: 1px solid #E2E8F0;
+    margin-top: 35px;
+    padding-top: 20px;
+    color: #94A3B8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.q-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.q-side-card {
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.q-side-card h3 {
+    font-size: 16px;
+    margin: 0 0 12px;
+}
+
+.q-side-card p {
+    color: #94A3B8;
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.q-side-field {
+    margin-top: 13px;
+}
+
+.q-side-field label {
+    display: block;
+    font-size: 12px;
+    color: #CBD5E1;
+    margin-bottom: 7px;
+}
+
+.q-side-field input,
+.q-side-field select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0D1423;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 11px;
+    color: white;
+    font-family: inherit;
+}
+
+.q-message {
+    display: none;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.q-message.error {
+    display: block;
+    background: #7F1D1D;
+    color: #FEE2E2;
+}
+
+@media(max-width:950px) {
+    .q-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:600px) {
+    .quotation-app {
+        padding: 10px;
+    }
+
+    .q-paper {
+        padding: 17px;
+    }
+
+    .q-top {
+        flex-direction: column;
+    }
+
+    .q-title {
+        text-align: right;
+    }
+
+    .q-parties {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #quotationPaper,
+    #quotationPaper * {
+        visibility: visible !important;
+    }
+
+    #quotationPaper {
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+
+    #quotationPaper .no-print {
+        display: none !important;
+    }
+
+    #quotationPaper .q-field {
+        background: transparent !important;
+        border: 0 !important;
+        padding: 2px 0 !important;
+        color: #172033 !important;
+        box-shadow: none !important;
+    }
+
+    #quotationPaper .q-table th {
+        background: #172B49 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    #quotationPaper .q-summary,
+    #quotationPaper .q-table tr {
+        break-inside: avoid;
+    }
+}
+/* Dark Navy Quotation Theme */
+
+.q-paper {
+    background: #0D1423 !important;
+    color: #F8FAFC !important;
+    border: 1px solid #263750;
+}
+
+.q-top {
+    border-bottom-color: #33445F !important;
+}
+
+.q-brand h2,
+.q-title h2 {
+    color: #60A5FA !important;
+}
+
+.q-title p {
+    color: #94A3B8 !important;
+}
+
+.q-field {
+    background: #111C2E !important;
+    color: #F8FAFC !important;
+    border-color: #33445F !important;
+}
+
+.q-field::placeholder {
+    color: #94A3B8 !important;
+}
+
+.q-field:focus {
+    background: #182438 !important;
+    border-color: #3B82F6 !important;
+}
+
+.q-party {
+    background: #111C2E !important;
+    border-color: #33445F !important;
+}
+
+.q-party h3 {
+    color: #60A5FA !important;
+}
+
+.q-party p {
+    color: #94A3B8 !important;
+}
+
+.q-section-title {
+    color: #E2E8F0 !important;
+}
+
+.q-table th {
+    background: #2563EB !important;
+    color: #FFFFFF !important;
+}
+
+.q-table td {
+    background: #111C2E !important;
+    color: #F8FAFC !important;
+    border-bottom-color: #33445F !important;
+}
+
+.q-line-total {
+    color: #60A5FA !important;
+}
+
+.q-summary {
+    background: #111C2E !important;
+    border-color: #33445F !important;
+}
+
+.q-summary-row {
+    color: #CBD5E1 !important;
+}
+
+.q-summary-row strong {
+    color: #F8FAFC !important;
+}
+
+.q-summary-input {
+    background: #0D1423 !important;
+    color: #FFFFFF !important;
+    border-color: #33445F !important;
+}
+
+.q-grand {
+    color: #60A5FA !important;
+    border-top-color: #33445F !important;
+}
+
+.q-footer {
+    border-top-color: #33445F !important;
+    color: #94A3B8 !important;
+}
+
+.q-remove {
+    background: #7F1D1D !important;
+    color: #FEE2E2 !important;
+}
+
+@media print {
+
+    #quotationPaper {
+        background: #0D1423 !important;
+        color: #F8FAFC !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    #quotationPaper .q-field {
+        color: #F8FAFC !important;
+        background: transparent !important;
+    }
+
+    #quotationPaper .q-party,
+    #quotationPaper .q-summary,
+    #quotationPaper .q-table td {
+        background: #111C2E !important;
+        color: #F8FAFC !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    #quotationPaper .q-brand h2,
+    #quotationPaper .q-title h2,
+    #quotationPaper .q-grand {
+        color: #60A5FA !important;
+    }
+
+    #quotationPaper .q-footer {
+        color: #94A3B8 !important;
+    }
+}
+</style>
+
+
+<div class="quotation-app">
+
+    <div class="quotation-header no-print">
+
+        <div>
+            <h1>📑 إنشاء عرض سعر</h1>
+            <p>أنشئ عرض سعر احترافيًا لعملائك خلال دقائق.</p>
+        </div>
+
+        <div class="quotation-actions">
+
+            <button type="button"
+                    class="q-btn q-secondary"
+                    onclick="resetQuotation()">
+                عرض جديد
+            </button>
+
+            <button type="button"
+                    class="q-btn q-primary"
+                    onclick="printQuotation()">
+                🖨️ طباعة / PDF
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div id="quotationMessage" class="q-message no-print"></div>
+
+
+    <div class="q-layout">
+
+        <main>
+
+            <div class="q-paper" id="quotationPaper">
+
+                <div class="q-top">
+
+                    <div class="q-brand">
+
+                        <h2>عرض سعر</h2>
+
+                        <input
+                            type="text"
+                            id="qSellerName"
+                            class="q-field"
+                            placeholder="اسم الشركة أو النشاط"
+                        >
+
+                        <input
+                            type="text"
+                            id="qSellerAddress"
+                            class="q-field"
+                            placeholder="العنوان"
+                        >
+
+                        <input
+                            type="text"
+                            id="qSellerPhone"
+                            class="q-field"
+                            placeholder="رقم الهاتف"
+                        >
+
+                        <input
+                            type="email"
+                            id="qSellerEmail"
+                            class="q-field"
+                            placeholder="البريد الإلكتروني"
+                        >
+
+                    </div>
+
+
+                    <div class="q-title">
+
+                        <h2>QUOTATION</h2>
+
+                        <p>
+                            رقم العرض:
+                            <strong id="quotationNumber">
+                                {{ quotation_number }}
+                            </strong>
+                        </p>
+
+                        <p>
+                            تاريخ الإصدار:
+                            <input
+                                type="date"
+                                id="quotationDate"
+                                class="q-field"
+                                value="{{ today|date:'Y-m-d' }}"
+                            >
+                        </p>
+
+                        <p>
+                            صالح حتى:
+                            <input
+                                type="date"
+                                id="quotationExpiry"
+                                class="q-field"
+                                value="{{ expiry_date|date:'Y-m-d' }}"
+                            >
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="q-parties">
+
+                    <div class="q-party">
+
+                        <h3>معلومات مقدم العرض</h3>
+
+                        <p style="font-size:12px;color:#64748B;line-height:1.8;">
+                            بيانات الشركة أو الشخص الذي يقدم عرض السعر.
+                        </p>
+
+                    </div>
+
+
+                    <div class="q-party">
+
+                        <h3>مقدم إلى</h3>
+
+                        <input
+                            type="text"
+                            id="qCustomerName"
+                            class="q-field"
+                            placeholder="اسم العميل أو الشركة"
+                        >
+
+                        <input
+                            type="text"
+                            id="qCustomerAddress"
+                            class="q-field"
+                            placeholder="عنوان العميل"
+                        >
+
+                        <input
+                            type="text"
+                            id="qCustomerPhone"
+                            class="q-field"
+                            placeholder="رقم الهاتف"
+                        >
+
+                        <input
+                            type="email"
+                            id="qCustomerEmail"
+                            class="q-field"
+                            placeholder="البريد الإلكتروني"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="q-section">
+
+                    <div class="q-section-title">
+                        تفاصيل المنتجات والخدمات المقترحة
+                    </div>
+
+                    <div class="q-table-wrap">
+
+                        <table class="q-table">
+
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>المنتج / الخدمة</th>
+                                    <th>الكمية</th>
+                                    <th>سعر الوحدة</th>
+                                    <th>الإجمالي</th>
+                                    <th class="no-print">حذف</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="quotationItems">
+
+                                <tr class="q-item">
+
+                                    <td class="q-number">1</td>
+
+                                    <td>
+                                        <input
+                                            class="q-field q-name"
+                                            placeholder="اسم المنتج أو الخدمة"
+                                        >
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            type="number"
+                                            class="q-field q-quantity"
+                                            min="0.01"
+                                            step="any"
+                                            value="1"
+                                        >
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            type="number"
+                                            class="q-field q-price"
+                                            min="0"
+                                            step="any"
+                                            value="0"
+                                        >
+                                    </td>
+
+                                    <td class="q-line-total">0.00</td>
+
+                                    <td class="no-print">
+                                        <button
+                                            type="button"
+                                            class="q-remove"
+                                            onclick="removeQuotationItem(this)"
+                                        >
+                                            ×
+                                        </button>
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <div class="no-print" style="margin-top:13px;">
+
+                        <button
+                            type="button"
+                            class="q-btn q-secondary"
+                            onclick="addQuotationItem()"
+                        >
+                            + إضافة منتج أو خدمة
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="q-summary">
+
+                    <div class="q-summary-row">
+                        <span>الإجمالي الفرعي</span>
+                        <strong id="qSubtotal">0.00</strong>
+                    </div>
+
+                    <div class="q-summary-row">
+
+                        <span>الخصم</span>
+
+                        <input
+                            type="number"
+                            id="qDiscount"
+                            class="q-summary-input"
+                            min="0"
+                            step="any"
+                            value="0"
+                        >
+
+                    </div>
+
+                    <div class="q-summary-row">
+
+                        <span>الضريبة (%)</span>
+
+                        <input
+                            type="number"
+                            id="qTaxRate"
+                            class="q-summary-input"
+                            min="0"
+                            max="100"
+                            step="any"
+                            value="0"
+                        >
+
+                    </div>
+
+                    <div class="q-summary-row">
+                        <span>قيمة الضريبة</span>
+                        <strong id="qTaxAmount">0.00</strong>
+                    </div>
+
+                    <div class="q-summary-row q-grand">
+                        <span>الإجمالي النهائي</span>
+                        <strong id="qGrandTotal">0.00</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="q-notes">
+
+                    <div class="q-section-title">
+                        شروط العرض والملاحظات
+                    </div>
+
+                    <textarea
+                        id="qNotes"
+                        class="q-field"
+                        placeholder="اكتب شروط الدفع، مدة التنفيذ، الضمان أو أي تفاصيل أخرى..."
+                    ></textarea>
+
+                </div>
+
+
+                <div class="q-footer">
+
+                    نشكركم على اهتمامكم بخدماتنا.
+
+                    <br>
+
+                    تم إنشاء عرض السعر بواسطة MOMKEN BARAMEGY.
+
+                    <br>
+
+                    هذا عرض سعر مبدئي وليس فاتورة أو مستندًا ضريبيًا.
+
+                </div>
+
+            </div>
+
+        </main>
+
+
+        <aside class="q-sidebar no-print">
+
+            <div class="q-side-card">
+
+                <h3>⚙️ إعدادات العرض</h3>
+
+                <div class="q-side-field">
+
+                    <label>العملة</label>
+
+                    <select id="qCurrency">
+
+                        <option value="EGP">جنيه مصري (EGP)</option>
+                        <option value="USD">دولار أمريكي (USD)</option>
+                        <option value="SAR">ريال سعودي (SAR)</option>
+                        <option value="AED">درهم إماراتي (AED)</option>
+                        <option value="EUR">يورو (EUR)</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="q-side-card">
+
+                <h3>📌 طريقة الاستخدام</h3>
+
+                <p>
+                    أدخل بيانات مقدم العرض والعميل.
+                    <br>
+                    أضف المنتجات أو الخدمات.
+                    <br>
+                    حدد الأسعار والكميات.
+                    <br>
+                    أضف الخصم والضريبة إن وجدا.
+                    <br>
+                    راجع تاريخ انتهاء العرض.
+                    <br>
+                    اطبع العرض أو احفظه PDF.
+                </p>
+
+            </div>
+
+
+            <div class="q-side-card">
+
+                <h3>🔒 الخصوصية</h3>
+
+                <p>
+                    تتم الحسابات داخل المتصفح.
+                    لا يتم إرسال بيانات العرض إلى الإدارة
+                    أو حفظها في قاعدة بيانات الموقع.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="q-btn q-primary"
+                style="width:100%;"
+                onclick="printQuotation()"
+            >
+                إصدار عرض السعر
+            </button>
+
+        </aside>
+
+    </div>
+
+</div>
+
+
+<script>
+(function () {
+
+    const container = document.getElementById("quotationItems");
+
+    const discountInput = document.getElementById("qDiscount");
+
+    const taxInput = document.getElementById("qTaxRate");
+
+    const currencyInput = document.getElementById("qCurrency");
+
+    let counter = 1;
+
+
+    function number(value) {
+
+        const result = Number(value);
+
+        return Number.isFinite(result) ? Math.max(0, result) : 0;
+
+    }
+
+
+    function currency() {
+        return currencyInput.value || "EGP";
+    }
+
+
+    function money(value) {
+
+        return new Intl.NumberFormat("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(value) + " " + currency();
+
+    }
+
+
+    function subtotalValue() {
+
+        let subtotal = 0;
+
+        container.querySelectorAll(".q-item").forEach(function (row) {
+
+            subtotal +=
+                number(row.querySelector(".q-quantity").value) *
+                number(row.querySelector(".q-price").value);
+
+        });
+
+        return subtotal;
+
+    }
+
+
+    function calculate() {
+
+        let subtotal = 0;
+
+        container.querySelectorAll(".q-item").forEach(function (row) {
+
+            const quantity = number(
+                row.querySelector(".q-quantity").value
+            );
+
+            const price = number(
+                row.querySelector(".q-price").value
+            );
+
+            const total = quantity * price;
+
+            row.querySelector(".q-line-total").textContent = money(total);
+
+            subtotal += total;
+
+        });
+
+
+        let discount = number(discountInput.value);
+
+        if (discount > subtotal) {
+            discount = subtotal;
+            discountInput.value = subtotal;
+        }
+
+
+        let taxRate = number(taxInput.value);
+
+        if (taxRate > 100) {
+            taxRate = 100;
+            taxInput.value = 100;
+        }
+
+
+        const taxable = Math.max(0, subtotal - discount);
+
+        const tax = taxable * taxRate / 100;
+
+        const grandTotal = taxable + tax;
+
+
+        document.getElementById("qSubtotal").textContent = money(subtotal);
+
+        document.getElementById("qTaxAmount").textContent = money(tax);
+
+        document.getElementById("qGrandTotal").textContent = money(grandTotal);
+
+
+        container.querySelectorAll(".q-item").forEach(function (row, index) {
+
+            row.querySelector(".q-number").textContent = index + 1;
+
+        });
+
+    }
+
+
+    function addItem() {
+
+        counter++;
+
+        const row = document.createElement("tr");
+
+        row.className = "q-item";
+
+        row.innerHTML = `
+            <td class="q-number">${counter}</td>
+
+            <td>
+                <input
+                    class="q-field q-name"
+                    placeholder="اسم المنتج أو الخدمة"
+                >
+            </td>
+
+            <td>
+                <input
+                    type="number"
+                    class="q-field q-quantity"
+                    min="0.01"
+                    step="any"
+                    value="1"
+                >
+            </td>
+
+            <td>
+                <input
+                    type="number"
+                    class="q-field q-price"
+                    min="0"
+                    step="any"
+                    value="0"
+                >
+            </td>
+
+            <td class="q-line-total">0.00</td>
+
+            <td class="no-print">
+                <button
+                    type="button"
+                    class="q-remove"
+                    onclick="removeQuotationItem(this)"
+                >
+                    ×
+                </button>
+            </td>
+        `;
+
+        container.appendChild(row);
+
+        calculate();
+
+        row.querySelector(".q-name").focus();
+
+    }
+
+
+    function removeItem(button) {
+
+        if (container.querySelectorAll(".q-item").length <= 1) {
+            showError("يجب الاحتفاظ بصنف واحد على الأقل.");
+            return;
+        }
+
+        button.closest(".q-item").remove();
+
+        calculate();
+
+    }
+
+
+    function showError(message) {
+
+        const box = document.getElementById("quotationMessage");
+
+        box.textContent = message;
+
+        box.className = "q-message no-print error";
+
+        box.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+    }
+
+
+    function validate() {
+
+        const seller = document.getElementById("qSellerName").value.trim();
+
+        const customer = document.getElementById("qCustomerName").value.trim();
+
+        const issueDate = document.getElementById("quotationDate").value;
+
+        const expiryDate = document.getElementById("quotationExpiry").value;
+
+
+        if (!seller) {
+            showError("يرجى إدخال اسم مقدم عرض السعر.");
+            document.getElementById("qSellerName").focus();
+            return false;
+        }
+
+        if (!customer) {
+            showError("يرجى إدخال اسم العميل.");
+            document.getElementById("qCustomerName").focus();
+            return false;
+        }
+
+        if (!issueDate || !expiryDate) {
+            showError("يرجى تحديد تاريخ الإصدار وتاريخ انتهاء العرض.");
+            return false;
+        }
+
+        if (expiryDate < issueDate) {
+            showError("تاريخ انتهاء العرض لا يمكن أن يسبق تاريخ إصداره.");
+            document.getElementById("quotationExpiry").focus();
+            return false;
+        }
+
+
+        const rows = container.querySelectorAll(".q-item");
+
+        for (const row of rows) {
+
+            const name = row.querySelector(".q-name").value.trim();
+
+            const quantityField = row.querySelector(".q-quantity");
+
+            const priceField = row.querySelector(".q-price");
+
+            const quantity = Number(quantityField.value);
+
+            const price = Number(priceField.value);
+
+
+            if (!name) {
+                showError("يرجى كتابة اسم كل منتج أو خدمة.");
+                row.querySelector(".q-name").focus();
+                return false;
+            }
+
+            if (
+                !quantityField.value ||
+                !Number.isFinite(quantity) ||
+                quantity <= 0
+            ) {
+                showError("يرجى إدخال كمية صحيحة لكل صنف.");
+                quantityField.focus();
+                return false;
+            }
+
+            if (
+                priceField.value === "" ||
+                !Number.isFinite(price) ||
+                price < 0
+            ) {
+                showError("يرجى إدخال سعر صحيح لكل صنف.");
+                priceField.focus();
+                return false;
+            }
+
+        }
+
+
+        if (number(discountInput.value) > subtotalValue()) {
+            showError("الخصم لا يمكن أن يتجاوز قيمة المنتجات والخدمات.");
+            discountInput.focus();
+            return false;
+        }
+
+        if (number(taxInput.value) > 100) {
+            showError("نسبة الضريبة لا يمكن أن تتجاوز 100%.");
+            taxInput.focus();
+            return false;
+        }
+
+        return true;
+
+    }
+
+
+    function print() {
+
+        calculate();
+
+        if (!validate()) {
+            return;
+        }
+
+        const originalTitle = document.title;
+
+        const quotationNumber = document.getElementById("quotationNumber").textContent.trim();
+
+        document.title = "Quotation-" + quotationNumber;
+
+        window.print();
+
+        setTimeout(function () {
+            document.title = originalTitle;
+        }, 1000);
+
+    }
+
+
+    function reset() {
+
+        if (!confirm("هل تريد إنشاء عرض سعر جديد؟ سيتم مسح البيانات الحالية.")) {
+            return;
+        }
+
+        document.querySelectorAll(
+            "#qSellerName, #qSellerAddress, #qSellerPhone, #qSellerEmail, " +
+            "#qCustomerName, #qCustomerAddress, #qCustomerPhone, #qCustomerEmail, #qNotes"
+        ).forEach(function (field) {
+            field.value = "";
+        });
+
+        discountInput.value = 0;
+
+        taxInput.value = 0;
+
+        currencyInput.value = "EGP";
+
+        container.innerHTML = "";
+
+        counter = 0;
+
+        addItem();
+
+
+        const date = new Date();
+
+        const localDate = new Date(
+            date.getTime() - date.getTimezoneOffset() * 60000
+        ).toISOString().slice(0, 10);
+
+        document.getElementById("quotationDate").value = localDate;
+
+        const expiry = new Date(date);
+
+        expiry.setDate(expiry.getDate() + 15);
+
+        const localExpiry = new Date(
+            expiry.getTime() - expiry.getTimezoneOffset() * 60000
+        ).toISOString().slice(0, 10);
+
+        document.getElementById("quotationExpiry").value = localExpiry;
+
+        document.getElementById("quotationNumber").textContent =
+            "QUO-" + localDate.replaceAll("-", "") + "-" +
+            Math.floor(1000 + Math.random() * 9000);
+
+        document.getElementById("quotationMessage").className =
+            "q-message no-print";
+
+        calculate();
+
+    }
+
+
+    window.addQuotationItem = addItem;
+
+    window.removeQuotationItem = removeItem;
+
+    window.printQuotation = print;
+
+    window.resetQuotation = reset;
+
+
+    document.addEventListener("input", function (event) {
+
+        if (
+            event.target.matches(".q-quantity") ||
+            event.target.matches(".q-price") ||
+            event.target === discountInput ||
+            event.target === taxInput
+        ) {
+            calculate();
+        }
+
+    });
+
+
+    currencyInput.addEventListener("change", calculate);
+
+    calculate();
+
+})();
+</script>
+
+{% endblock %}

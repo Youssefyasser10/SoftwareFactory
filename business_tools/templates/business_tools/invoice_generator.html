@@ -1,0 +1,1508 @@
+{% extends "base.html" %}
+
+{% block title %}إنشاء فاتورة | MOMKEN BARAMEGY{% endblock %}
+
+{% block content %}
+
+<style>
+.invoice-app {
+    direction: rtl;
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #F8FAFC;
+    font-family: inherit;
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.invoice-header h1 {
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.invoice-header p {
+    color: #94A3B8;
+    margin: 0;
+    font-size: 14px;
+}
+
+.invoice-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.invoice-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 19px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.invoice-btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1D4ED8;
+}
+
+.btn-secondary {
+    background: #26364D;
+    color: #F8FAFC;
+}
+
+.btn-secondary:hover {
+    background: #334967;
+}
+
+.btn-danger {
+    background: rgba(220,38,38,.12);
+    color: #FCA5A5;
+    border: 1px solid rgba(220,38,38,.2);
+}
+
+.invoice-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 22px;
+    align-items: start;
+}
+
+.invoice-paper {
+    background: #FFFFFF;
+    color: #172033;
+    border-radius: 16px;
+    padding: 35px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    min-width: 0;
+}
+
+.invoice-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+    padding-bottom: 25px;
+    border-bottom: 2px solid #E5E7EB;
+}
+
+.invoice-brand h2 {
+    font-size: 27px;
+    color: #1D4ED8;
+    margin: 0 0 8px;
+    font-weight: 900;
+}
+
+.invoice-brand p {
+    color: #64748B;
+    font-size: 13px;
+    margin: 4px 0;
+}
+
+.invoice-title {
+    text-align: left;
+}
+
+.invoice-title h2 {
+    font-size: 29px;
+    margin: 0 0 12px;
+    color: #172033;
+}
+
+.invoice-title p {
+    margin: 6px 0;
+    color: #64748B;
+    font-size: 13px;
+}
+
+.invoice-field {
+    border: 1px solid #DCE3EC;
+    background: #F8FAFC;
+    color: #172033;
+    border-radius: 7px;
+    padding: 9px 11px;
+    width: 100%;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    min-width: 0;
+}
+
+.invoice-field:focus {
+    border-color: #2563EB;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+}
+
+.invoice-brand .invoice-field {
+    margin-top: 8px;
+}
+
+.invoice-section {
+    margin-top: 27px;
+}
+
+.invoice-section-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 13px;
+}
+
+.invoice-parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.party-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.party-box h3 {
+    color: #2563EB;
+    font-size: 14px;
+    margin: 0 0 12px;
+}
+
+.party-box .invoice-field {
+    margin-bottom: 9px;
+    background: white;
+}
+
+.invoice-table-wrap {
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 580px;
+}
+
+.invoice-table th {
+    background: #172B49;
+    color: white;
+    padding: 13px 10px;
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.invoice-table td {
+    border-bottom: 1px solid #E2E8F0;
+    padding: 10px 7px;
+    vertical-align: middle;
+}
+
+.invoice-table td .invoice-field {
+    background: #FFFFFF;
+    padding: 9px 7px;
+}
+
+.invoice-table .item-total {
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: #172033;
+}
+
+.remove-item {
+    background: #FEE2E2;
+    border: 0;
+    color: #DC2626;
+    border-radius: 7px;
+    width: 31px;
+    height: 31px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.invoice-add-row {
+    margin-top: 13px;
+}
+
+.invoice-summary {
+    width: 100%;
+    max-width: 380px;
+    margin: 25px 0 0 auto;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 17px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 11px 0;
+    font-size: 13px;
+    color: #475569;
+}
+
+.summary-row strong {
+    color: #172033;
+    white-space: nowrap;
+}
+
+.summary-input {
+    width: 90px;
+    padding: 7px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    text-align: center;
+    color: #172033;
+    background: white;
+}
+
+.summary-total {
+    border-top: 1px solid #CBD5E1;
+    padding-top: 15px;
+    margin-top: 15px;
+    font-size: 17px;
+    font-weight: 900;
+    color: #1D4ED8;
+}
+
+.invoice-notes {
+    margin-top: 27px;
+}
+
+.invoice-notes textarea {
+    width: 100%;
+    min-height: 75px;
+    resize: vertical;
+}
+
+.invoice-footer {
+    margin-top: 35px;
+    padding-top: 18px;
+    border-top: 1px solid #E2E8F0;
+    text-align: center;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.invoice-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.invoice-side-card {
+    background: #111C2E;
+    border: 1px solid #26364D;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.invoice-side-card h3 {
+    font-size: 16px;
+    margin: 0 0 15px;
+}
+
+.invoice-side-card p {
+    color: #94A3B8;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.side-field {
+    margin-top: 13px;
+}
+
+.side-field label {
+    display: block;
+    color: #CBD5E1;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.side-field input,
+.side-field select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #334155;
+    background: #0D1423;
+    color: white;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+}
+
+.side-field input:focus,
+.side-field select:focus {
+    border-color: #3B82F6;
+}
+
+.invoice-status {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #DCFCE7;
+    color: #15803D;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 20px;
+}
+
+.invoice-message {
+    display: none;
+    margin-bottom: 15px;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.invoice-message.error {
+    display: block;
+    background: #7F1D1D;
+    color: #FEE2E2;
+}
+
+.invoice-message.success {
+    display: block;
+    background: #14532D;
+    color: #DCFCE7;
+}
+
+.invoice-currency {
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    background: #0D1423;
+    border: 1px solid #334155;
+    color: white;
+    font-family: inherit;
+}
+
+.invoice-paper input,
+.invoice-paper textarea {
+    box-sizing: border-box;
+}
+
+@media (max-width: 950px) {
+    .invoice-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .invoice-app {
+        padding: 10px;
+    }
+
+    .invoice-paper {
+        padding: 17px;
+    }
+
+    .invoice-top {
+        flex-direction: column;
+    }
+
+    .invoice-title {
+        text-align: right;
+    }
+
+    .invoice-parties {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-header h1 {
+        font-size: 22px;
+    }
+}
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #invoicePaper,
+    #invoicePaper * {
+        visibility: visible !important;
+    }
+
+    #invoicePaper {
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        color: #172033 !important;
+        background: white !important;
+    }
+
+    #invoicePaper .no-print {
+        display: none !important;
+    }
+
+    #invoicePaper .invoice-field {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 2px 0 !important;
+        color: #172033 !important;
+        appearance: none;
+    }
+
+    #invoicePaper textarea {
+        resize: none !important;
+        overflow: hidden !important;
+    }
+
+    #invoicePaper .invoice-table th {
+        background: #172B49 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    #invoicePaper .invoice-summary {
+        break-inside: avoid;
+    }
+
+    #invoicePaper .invoice-table tr {
+        break-inside: avoid;
+    }
+
+    #invoicePaper .invoice-footer {
+        color: #64748B !important;
+    }
+}
+/* Dark Navy Invoice Theme */
+
+.invoice-paper {
+    background: #0D1423 !important;
+    color: #F8FAFC !important;
+    border: 1px solid #263750;
+}
+
+.invoice-top {
+    border-bottom-color: #33445F;
+}
+
+.invoice-brand h2,
+.invoice-title h2 {
+    color: #60A5FA !important;
+}
+
+.invoice-brand p,
+.invoice-title p {
+    color: #94A3B8 !important;
+}
+
+.invoice-section-title {
+    color: #E2E8F0 !important;
+}
+
+.invoice-field {
+    background: #111C2E !important;
+    color: #F8FAFC !important;
+    border-color: #33445F !important;
+}
+
+.invoice-field::placeholder {
+    color: #94A3B8;
+}
+
+.invoice-field:focus {
+    background: #182438 !important;
+    border-color: #3B82F6 !important;
+}
+
+.party-box {
+    background: #111C2E !important;
+    border-color: #33445F !important;
+}
+
+.party-box h3 {
+    color: #60A5FA !important;
+}
+
+.party-box p {
+    color: #94A3B8 !important;
+}
+
+.invoice-table th {
+    background: #2563EB !important;
+    color: #FFFFFF !important;
+}
+
+.invoice-table td {
+    background: #111C2E !important;
+    color: #F8FAFC !important;
+    border-bottom-color: #33445F !important;
+}
+
+.invoice-table .item-total {
+    color: #60A5FA !important;
+}
+
+.invoice-summary {
+    background: #111C2E !important;
+    border-color: #33445F !important;
+}
+
+.summary-row {
+    color: #CBD5E1 !important;
+}
+
+.summary-row strong {
+    color: #F8FAFC !important;
+}
+
+.summary-input {
+    background: #0D1423 !important;
+    color: #FFFFFF !important;
+    border-color: #33445F !important;
+}
+
+.summary-total {
+    color: #60A5FA !important;
+    border-top-color: #33445F !important;
+}
+
+.invoice-notes {
+    color: #F8FAFC;
+}
+
+.invoice-footer {
+    border-top-color: #33445F !important;
+    color: #94A3B8 !important;
+}
+
+.invoice-status {
+    background: #14532D;
+    color: #BBF7D0;
+}
+
+.remove-item {
+    background: #7F1D1D;
+    color: #FEE2E2;
+}
+
+@media print {
+    #invoicePaper {
+        background: #0D1423 !important;
+        color: #F8FAFC !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    #invoicePaper .invoice-field {
+        color: #F8FAFC !important;
+        background: transparent !important;
+    }
+
+    #invoicePaper .party-box,
+    #invoicePaper .invoice-summary,
+    #invoicePaper .invoice-table td {
+        background: #111C2E !important;
+        color: #F8FAFC !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    #invoicePaper .invoice-title h2,
+    #invoicePaper .invoice-brand h2,
+    #invoicePaper .summary-total {
+        color: #60A5FA !important;
+    }
+
+    #invoicePaper .invoice-footer {
+        color: #94A3B8 !important;
+    }
+}
+</style>
+
+
+<div class="invoice-app">
+
+    <div class="invoice-header no-print">
+
+        <div>
+            <h1>🧾 إنشاء فاتورة جديدة</h1>
+            <p>أنشئ فاتورتك واحسب مستحقاتك واطبعها بسهولة.</p>
+        </div>
+
+        <div class="invoice-header-actions">
+            <button type="button"
+                    class="invoice-btn btn-secondary"
+                    onclick="resetInvoice()">
+                فاتورة جديدة
+            </button>
+
+            <button type="button"
+                    class="invoice-btn btn-primary"
+                    onclick="printInvoice()">
+                🖨️ طباعة / PDF
+            </button>
+        </div>
+
+    </div>
+
+
+    <div id="invoiceMessage" class="invoice-message no-print"></div>
+
+
+    <div class="invoice-layout">
+
+        <main>
+
+            <div class="invoice-paper" id="invoicePaper">
+
+                <div class="invoice-top">
+
+                    <div class="invoice-brand">
+
+                        <h2>فاتورة</h2>
+
+                        <input
+                            type="text"
+                            class="invoice-field"
+                            id="sellerName"
+                            placeholder="اسم الشركة أو النشاط"
+                            value=""
+                        >
+
+                        <input
+                            type="text"
+                            class="invoice-field"
+                            id="sellerAddress"
+                            placeholder="العنوان"
+                        >
+
+                        <input
+                            type="text"
+                            class="invoice-field"
+                            id="sellerPhone"
+                            placeholder="رقم الهاتف"
+                        >
+
+                        <input
+                            type="email"
+                            class="invoice-field"
+                            id="sellerEmail"
+                            placeholder="البريد الإلكتروني"
+                        >
+
+                    </div>
+
+
+                    <div class="invoice-title">
+
+                        <h2>INVOICE</h2>
+
+                        <p>
+                            رقم الفاتورة:
+                            <strong id="invoiceNumber">
+                                {{ invoice_number }}
+                            </strong>
+                        </p>
+
+                        <p>
+                            تاريخ الإصدار:
+                            <strong>
+                                <input
+                                    type="date"
+                                    class="invoice-field"
+                                    id="invoiceDate"
+                                    value="{{ today|date:'Y-m-d' }}"
+                                >
+                            </strong>
+                        </p>
+
+                        <p>
+                            الحالة:
+                            <span class="invoice-status">مسودة</span>
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="invoice-section">
+
+                    <div class="invoice-parties">
+
+                        <div class="party-box">
+
+                            <h3>بيانات البائع</h3>
+
+                            <p style="font-size:12px;color:#64748B;">
+                                بيانات النشاط التجاري الذي يصدر الفاتورة.
+                            </p>
+
+                        </div>
+
+
+                        <div class="party-box">
+
+                            <h3>فاتورة إلى</h3>
+
+                            <input
+                                type="text"
+                                class="invoice-field"
+                                id="customerName"
+                                placeholder="اسم العميل"
+                            >
+
+                            <input
+                                type="text"
+                                class="invoice-field"
+                                id="customerAddress"
+                                placeholder="عنوان العميل"
+                            >
+
+                            <input
+                                type="text"
+                                class="invoice-field"
+                                id="customerPhone"
+                                placeholder="رقم هاتف العميل"
+                            >
+
+                            <input
+                                type="email"
+                                class="invoice-field"
+                                id="customerEmail"
+                                placeholder="بريد العميل الإلكتروني"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="invoice-section">
+
+                    <div class="invoice-section-title">
+                        تفاصيل المنتجات والخدمات
+                    </div>
+
+                    <div class="invoice-table-wrap">
+
+                        <table class="invoice-table">
+
+                            <thead>
+                                <tr>
+                                    <th style="width:40px;">#</th>
+                                    <th>المنتج / الخدمة</th>
+                                    <th style="width:85px;">الكمية</th>
+                                    <th style="width:125px;">سعر الوحدة</th>
+                                    <th style="width:120px;">الإجمالي</th>
+                                    <th class="no-print" style="width:40px;">حذف</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="invoiceItems">
+
+                                <tr class="invoice-item">
+
+                                    <td class="item-number">1</td>
+
+                                    <td>
+                                        <input
+                                            type="text"
+                                            class="invoice-field item-name"
+                                            placeholder="اسم المنتج أو الخدمة"
+                                        >
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            type="number"
+                                            class="invoice-field item-quantity"
+                                            min="0.01"
+                                            step="any"
+                                            value="1"
+                                        >
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            type="number"
+                                            class="invoice-field item-price"
+                                            min="0"
+                                            step="any"
+                                            value="0"
+                                        >
+                                    </td>
+
+                                    <td class="item-total">0.00</td>
+
+                                    <td class="no-print">
+                                        <button
+                                            type="button"
+                                            class="remove-item"
+                                            onclick="removeItem(this)"
+                                        >
+                                            ×
+                                        </button>
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <div class="invoice-add-row no-print">
+
+                        <button
+                            type="button"
+                            class="invoice-btn btn-secondary"
+                            onclick="addItem()"
+                        >
+                            + إضافة منتج أو خدمة
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="invoice-summary">
+
+                    <div class="summary-row">
+                        <span>المجموع الفرعي</span>
+                        <strong id="subtotal">0.00</strong>
+                    </div>
+
+                    <div class="summary-row">
+
+                        <span>الخصم</span>
+
+                        <input
+                            type="number"
+                            class="summary-input"
+                            id="discount"
+                            min="0"
+                            step="any"
+                            value="0"
+                        >
+
+                    </div>
+
+                    <div class="summary-row">
+
+                        <span>الضريبة (%)</span>
+
+                        <input
+                            type="number"
+                            class="summary-input"
+                            id="taxRate"
+                            min="0"
+                            max="100"
+                            step="any"
+                            value="0"
+                        >
+
+                    </div>
+
+                    <div class="summary-row">
+                        <span>قيمة الضريبة</span>
+                        <strong id="taxAmount">0.00</strong>
+                    </div>
+
+                    <div class="summary-row summary-total">
+                        <span>الإجمالي النهائي</span>
+                        <strong id="grandTotal">0.00</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="invoice-notes">
+
+                    <div class="invoice-section-title">
+                        ملاحظات وشروط الدفع
+                    </div>
+
+                    <textarea
+                        class="invoice-field"
+                        id="invoiceNotes"
+                        placeholder="اكتب أي ملاحظات أو شروط خاصة بالفاتورة..."
+                    ></textarea>
+
+                </div>
+
+
+                <div class="invoice-footer">
+
+                    شكرًا لثقتكم وتعاملكم معنا.
+
+                    <br>
+
+                    تم إنشاء هذا المستند باستخدام MOMKEN BARAMEGY.
+
+                    <br>
+
+                    <span>
+                        مستند بيع غير ضريبي، ولا يُعد فاتورة ضريبية رسمية.
+                    </span>
+
+                </div>
+
+            </div>
+
+        </main>
+
+
+        <aside class="invoice-sidebar no-print">
+
+            <div class="invoice-side-card">
+
+                <h3>⚙️ إعدادات الفاتورة</h3>
+
+                <p>
+                    حدد العملة التي تريد استخدامها في الفاتورة.
+                </p>
+
+                <div class="side-field">
+
+                    <label>عملة الفاتورة</label>
+
+                    <select id="currency" class="invoice-currency">
+
+                        <option value="EGP">جنيه مصري (EGP)</option>
+                        <option value="USD">دولار أمريكي (USD)</option>
+                        <option value="SAR">ريال سعودي (SAR)</option>
+                        <option value="AED">درهم إماراتي (AED)</option>
+                        <option value="EUR">يورو (EUR)</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="invoice-side-card">
+
+                <h3>📌 تعليمات الاستخدام</h3>
+
+                <p>
+                    1. أدخل بيانات البائع والعميل.
+                    <br>
+                    2. أضف المنتجات أو الخدمات.
+                    <br>
+                    3. أدخل الكميات والأسعار.
+                    <br>
+                    4. حدد الخصم والضريبة إن وجدا.
+                    <br>
+                    5. راجع الإجمالي النهائي.
+                    <br>
+                    6. اضغط على طباعة / PDF.
+                </p>
+
+            </div>
+
+
+            <div class="invoice-side-card">
+
+                <h3>🔒 الخصوصية</h3>
+
+                <p>
+                    يتم إجراء الحسابات داخل متصفحك.
+                    لا يتم إرسال بيانات الفاتورة إلى الإدارة
+                    أو حفظها في قاعدة بيانات الموقع.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="invoice-btn btn-primary"
+                style="width:100%;"
+                onclick="printInvoice()"
+            >
+                🖨️ إصدار الفاتورة
+            </button>
+
+        </aside>
+
+    </div>
+
+</div>
+
+
+<script>
+(function () {
+
+    const itemsContainer = document.getElementById("invoiceItems");
+
+    const discountInput = document.getElementById("discount");
+    const taxInput = document.getElementById("taxRate");
+    const currencyInput = document.getElementById("currency");
+
+    let invoiceCounter = 1;
+
+
+    function getNumber(value) {
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+            return 0;
+        }
+
+        return Math.max(0, number);
+    }
+
+
+    function getCurrency() {
+        return currencyInput.value || "EGP";
+    }
+
+
+    function formatMoney(value) {
+        return new Intl.NumberFormat("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(value) + " " + getCurrency();
+    }
+
+
+    function updateItemNumbers() {
+
+        const rows = itemsContainer.querySelectorAll(".invoice-item");
+
+        rows.forEach(function (row, index) {
+
+            row.querySelector(".item-number").textContent = index + 1;
+
+        });
+
+    }
+
+
+    function calculateInvoice() {
+
+        let subtotal = 0;
+
+        const rows = itemsContainer.querySelectorAll(".invoice-item");
+
+        rows.forEach(function (row) {
+
+            const quantity = getNumber(
+                row.querySelector(".item-quantity").value
+            );
+
+            const price = getNumber(
+                row.querySelector(".item-price").value
+            );
+
+            const total = quantity * price;
+
+            row.querySelector(".item-total").textContent =
+                formatMoney(total);
+
+            subtotal += total;
+
+        });
+
+
+        let discount = getNumber(discountInput.value);
+
+        if (discount > subtotal) {
+            discount = subtotal;
+            discountInput.value = subtotal;
+        }
+
+
+        let taxRate = getNumber(taxInput.value);
+
+        if (taxRate > 100) {
+            taxRate = 100;
+            taxInput.value = 100;
+        }
+
+
+        const taxableAmount = Math.max(0, subtotal - discount);
+
+        const taxAmount = taxableAmount * taxRate / 100;
+
+        const grandTotal = taxableAmount + taxAmount;
+
+
+        document.getElementById("subtotal").textContent =
+            formatMoney(subtotal);
+
+        document.getElementById("taxAmount").textContent =
+            formatMoney(taxAmount);
+
+        document.getElementById("grandTotal").textContent =
+            formatMoney(grandTotal);
+
+        updateItemNumbers();
+
+    }
+
+
+    function addItem() {
+
+        invoiceCounter++;
+
+        const row = document.createElement("tr");
+
+        row.className = "invoice-item";
+
+        row.innerHTML = `
+            <td class="item-number">${invoiceCounter}</td>
+
+            <td>
+                <input
+                    type="text"
+                    class="invoice-field item-name"
+                    placeholder="اسم المنتج أو الخدمة"
+                >
+            </td>
+
+            <td>
+                <input
+                    type="number"
+                    class="invoice-field item-quantity"
+                    min="0.01"
+                    step="any"
+                    value="1"
+                >
+            </td>
+
+            <td>
+                <input
+                    type="number"
+                    class="invoice-field item-price"
+                    min="0"
+                    step="any"
+                    value="0"
+                >
+            </td>
+
+            <td class="item-total">0.00</td>
+
+            <td class="no-print">
+                <button
+                    type="button"
+                    class="remove-item"
+                    onclick="removeItem(this)"
+                >
+                    ×
+                </button>
+            </td>
+        `;
+
+        itemsContainer.appendChild(row);
+
+        calculateInvoice();
+
+        row.querySelector(".item-name").focus();
+
+    }
+
+
+    function removeItem(button) {
+
+        const rows = itemsContainer.querySelectorAll(".invoice-item");
+
+        if (rows.length <= 1) {
+            showMessage("يجب الاحتفاظ بصنف واحد على الأقل.", "error");
+            return;
+        }
+
+        button.closest(".invoice-item").remove();
+
+        calculateInvoice();
+
+    }
+
+
+    function showMessage(message, type) {
+
+        const box = document.getElementById("invoiceMessage");
+
+        box.textContent = message;
+
+        box.className = "invoice-message no-print " + type;
+
+        box.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+    }
+
+
+    function validateInvoice() {
+
+        const sellerName = document.getElementById("sellerName").value.trim();
+
+        const customerName = document.getElementById("customerName").value.trim();
+
+        const invoiceDate = document.getElementById("invoiceDate").value;
+
+        if (!sellerName) {
+            showMessage("يرجى كتابة اسم البائع أو النشاط التجاري.", "error");
+            document.getElementById("sellerName").focus();
+            return false;
+        }
+
+        if (!customerName) {
+            showMessage("يرجى كتابة اسم العميل.", "error");
+            document.getElementById("customerName").focus();
+            return false;
+        }
+
+        if (!invoiceDate) {
+            showMessage("يرجى تحديد تاريخ الفاتورة.", "error");
+            document.getElementById("invoiceDate").focus();
+            return false;
+        }
+
+
+        const rows = itemsContainer.querySelectorAll(".invoice-item");
+
+        let hasValidItem = false;
+
+        for (const row of rows) {
+
+            const name = row.querySelector(".item-name").value.trim();
+
+            const quantityInput = row.querySelector(".item-quantity");
+
+            const priceInput = row.querySelector(".item-price");
+
+            const quantity = Number(quantityInput.value);
+
+            const price = Number(priceInput.value);
+
+
+            if (!name) {
+                showMessage("يرجى كتابة اسم كل منتج أو خدمة.", "error");
+                row.querySelector(".item-name").focus();
+                return false;
+            }
+
+            if (
+                !quantityInput.value ||
+                !Number.isFinite(quantity) ||
+                quantity <= 0
+            ) {
+                showMessage("يرجى إدخال كمية صحيحة لكل منتج.", "error");
+                quantityInput.focus();
+                return false;
+            }
+
+            if (
+                priceInput.value === "" ||
+                !Number.isFinite(price) ||
+                price < 0
+            ) {
+                showMessage("يرجى إدخال سعر صحيح لكل منتج.", "error");
+                priceInput.focus();
+                return false;
+            }
+
+            hasValidItem = true;
+
+        }
+
+        if (!hasValidItem) {
+            showMessage("أضف منتجًا واحدًا على الأقل.", "error");
+            return false;
+        }
+
+        if (Number(discountInput.value) > getSubtotal()) {
+            showMessage("الخصم لا يمكن أن يكون أكبر من المجموع الفرعي.", "error");
+            discountInput.focus();
+            return false;
+        }
+
+        if (Number(taxInput.value) > 100 || Number(taxInput.value) < 0) {
+            showMessage("نسبة الضريبة يجب أن تكون بين 0 و100.", "error");
+            taxInput.focus();
+            return false;
+        }
+
+        return true;
+
+    }
+
+
+    function getSubtotal() {
+
+        let subtotal = 0;
+
+        itemsContainer.querySelectorAll(".invoice-item").forEach(function (row) {
+
+            subtotal +=
+                getNumber(row.querySelector(".item-quantity").value) *
+                getNumber(row.querySelector(".item-price").value);
+
+        });
+
+        return subtotal;
+
+    }
+
+
+    function printInvoice() {
+
+        calculateInvoice();
+
+        if (!validateInvoice()) {
+            return;
+        }
+
+        const originalTitle = document.title;
+
+        const invoiceNumber = document.getElementById("invoiceNumber").textContent.trim();
+
+        document.title = "Invoice-" + invoiceNumber;
+
+        window.print();
+
+        setTimeout(function () {
+            document.title = originalTitle;
+        }, 1000);
+
+    }
+
+
+    function resetInvoice() {
+
+        const confirmed = window.confirm(
+            "هل تريد بدء فاتورة جديدة؟ سيتم مسح البيانات الحالية."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        document.getElementById("sellerName").value = "";
+        document.getElementById("sellerAddress").value = "";
+        document.getElementById("sellerPhone").value = "";
+        document.getElementById("sellerEmail").value = "";
+
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerAddress").value = "";
+        document.getElementById("customerPhone").value = "";
+        document.getElementById("customerEmail").value = "";
+
+        document.getElementById("invoiceNotes").value = "";
+
+        discountInput.value = 0;
+        taxInput.value = 0;
+
+        currencyInput.value = "EGP";
+
+        itemsContainer.innerHTML = "";
+
+        invoiceCounter = 0;
+
+        addItem();
+
+        const date = new Date();
+
+        const localDate = new Date(
+            date.getTime() - date.getTimezoneOffset() * 60000
+        ).toISOString().slice(0, 10);
+
+        document.getElementById("invoiceDate").value = localDate;
+
+        document.getElementById("invoiceNumber").textContent =
+            "INV-" + localDate.replaceAll("-", "") + "-" +
+            Math.floor(1000 + Math.random() * 9000);
+
+        document.getElementById("invoiceMessage").className =
+            "invoice-message no-print";
+
+        calculateInvoice();
+
+    }
+
+
+    window.addItem = addItem;
+    window.removeItem = removeItem;
+    window.printInvoice = printInvoice;
+    window.resetInvoice = resetInvoice;
+
+
+    document.addEventListener("input", function (event) {
+
+        if (
+            event.target.matches(".item-quantity") ||
+            event.target.matches(".item-price") ||
+            event.target === discountInput ||
+            event.target === taxInput
+        ) {
+            calculateInvoice();
+        }
+
+    });
+
+
+    currencyInput.addEventListener("change", calculateInvoice);
+
+    calculateInvoice();
+
+})();
+</script>
+
+{% endblock %}
