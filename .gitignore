@@ -11,3 +11,6 @@ db.sqlite3
 staticfiles/
 media/
 .DS_Store
+# Google OAuth credentials
+clint*.json
+client_secret*.json
