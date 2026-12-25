@@ -1256,3 +1256,24 @@ td {
         padding: 23px 18px;
     }
 }
+/* MOBILE SIDEBAR - COMPLETE HIDE FIX */
+@media (max-width: 768px) {
+
+    .sidebar:not(.sidebar-open) {
+        transform: translate3d(200%, 0, 0) !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        box-shadow: none !important;
+    }
+
+    .sidebar.sidebar-open {
+        transform: translate3d(0, 0, 0) !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        box-shadow: -15px 0 40px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    body {
+        overflow-x: hidden !important;
+    }
+}

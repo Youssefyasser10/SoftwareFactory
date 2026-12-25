@@ -17,6 +17,9 @@ from orders.models import Order, FreeServiceRequest
 from core.models import Visitor, ContactMessage
 from django.views.decorators.csrf import ensure_csrf_cookie
 from community.models import Project
+import logging
+
+logger = logging.getLogger(__name__)
 def get_dashboard_url(user):
     try:
         role = user.profile.role

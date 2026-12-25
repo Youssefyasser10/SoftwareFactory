@@ -99,7 +99,6 @@ def calculate_order(program, build_type, platform, language, features):
 def configurator(request):
     database_programs = (
         ManagementProgram.objects
-        .filter(is_active=True)
         .select_related("category")
         .order_by("category__sort_order", "sort_order", "name")
     )

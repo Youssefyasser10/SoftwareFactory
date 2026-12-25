@@ -2,7 +2,9 @@ import os
 import re
 import tempfile
 from io import BytesIO
+import logging
 
+logger = logging.getLogger(__name__)
 from django.conf import settings
 from django.core.files import File
 from django.core.files.storage import Storage
@@ -56,45 +58,67 @@ class GoogleDriveStorage(Storage):
         if self._use_local_storage():
             return self.local_storage.save(name, content)
 
-        service = self._service()
-        original_name = os.path.basename(name)
+        try:
+            required_settings = {
+                "GOOGLE_DRIVE_CLIENT_ID": settings.GOOGLE_DRIVE_CLIENT_ID,
+                "GOOGLE_DRIVE_CLIENT_SECRET": settings.GOOGLE_DRIVE_CLIENT_SECRET,
+                "GOOGLE_DRIVE_REFRESH_TOKEN": settings.GOOGLE_DRIVE_REFRESH_TOKEN,
+                "GOOGLE_DRIVE_FOLDER_ID": settings.GOOGLE_DRIVE_FOLDER_ID,
+            }
 
-        with tempfile.SpooledTemporaryFile(
-            max_size=10 * 1024 * 1024,
-            mode="w+b",
-        ) as temp_file:
+            missing = [
+                key for key, value in required_settings.items()
+                if not value
+            ]
 
-            for chunk in content.chunks():
-                temp_file.write(chunk)
+            if missing:
+                raise ValueError(
+                    f"Missing Google Drive settings: {', '.join(missing)}"
+                )
 
-            temp_file.seek(0)
+            service = self._service()
+            original_name = os.path.basename(name)
 
-            media = MediaIoBaseUpload(
-                temp_file,
-                mimetype=getattr(
-                    content,
-                    "content_type",
-                    None,
-                ) or "application/octet-stream",
-                resumable=True,
+            with tempfile.SpooledTemporaryFile(
+                max_size=10 * 1024 * 1024,
+                mode="w+b",
+            ) as temp_file:
+
+                for chunk in content.chunks():
+                    temp_file.write(chunk)
+
+                temp_file.seek(0)
+
+                media = MediaIoBaseUpload(
+                    temp_file,
+                    mimetype=getattr(
+                        content,
+                        "content_type",
+                        None,
+                    ) or "application/octet-stream",
+                    resumable=True,
+                )
+
+                result = service.files().create(
+                    body={
+                        "name": original_name,
+                        "parents": [settings.GOOGLE_DRIVE_FOLDER_ID],
+                    },
+                    media_body=media,
+                    fields="id",
+                ).execute()
+
+            safe_name = re.sub(
+                r"[^a-zA-Z0-9._-]",
+                "_",
+                original_name,
             )
 
-            result = service.files().create(
-                body={
-                    "name": original_name,
-                    "parents": [settings.GOOGLE_DRIVE_FOLDER_ID],
-                },
-                media_body=media,
-                fields="id",
-            ).execute()
+            return f"gdrive/{result['id']}/{safe_name}"
 
-        safe_name = re.sub(
-            r"[^a-zA-Z0-9._-]",
-            "_",
-            original_name,
-        )
-
-        return f"gdrive/{result['id']}/{safe_name}"
+        except Exception:
+            logger.exception("GOOGLE DRIVE FILE UPLOAD ERROR")
+            raise
 
     def _open(self, name, mode="rb"):
 
