@@ -1,14 +1,13 @@
-from django.db import transaction
-
 from .architect import create_build_plan
 from .code_generator import generate_project_files
 from .workspace import create_workspace, save_project_file
 from .reviewer import review_generated_files
 from .tester import test_project_files
+from .docker_runner import run_static_checks
 
 from ..models import AIBuildLog
 
-from .docker_runner import run_static_checks
+
 def build_project(project_plan):
 
     if project_plan.status not in ("approved", "building"):
@@ -74,6 +73,7 @@ def build_project(project_plan):
 
         log.generated_files = generated_files
         log.status = "generated"
+
         log.save(
             update_fields=[
                 "generated_files",
@@ -88,16 +88,24 @@ def build_project(project_plan):
 
         test_results = test_project_files(workspace)
 
-        docker_results = run_static_checks(workspace)
+        # 8. الفحص الثابت باستخدام Python بدون Docker
+        static_results = run_static_checks(workspace)
 
-        test_results["docker"] = docker_results
+        test_results["static_checks"] = static_results
+
         log.test_results = test_results
 
-        if test_results["failed"] > 0 or not docker_results.get("passed"):
+        if (
+            test_results["failed"] > 0
+            or not static_results.get("passed")
+        ):
             log.status = "failed"
-            log.error_message = "المشروع لم يجتز جميع الاختبارات."
+            log.error_message = (
+                "المشروع لم يجتز جميع الاختبارات."
+            )
         else:
             log.status = "passed"
+            log.error_message = ""
 
         log.save(
             update_fields=[
@@ -118,8 +126,10 @@ def build_project(project_plan):
         }
 
     except Exception as error:
+
         log.status = "failed"
         log.error_message = str(error)
+
         log.save(
             update_fields=[
                 "status",
@@ -127,47 +137,5 @@ def build_project(project_plan):
                 "updated_at",
             ]
         )
-        raise
-from django.db import transaction
 
-from ..models import AIProjectPlan, AIBuildLog
-
-
-def start_project_build(plan_id):
-
-    with transaction.atomic():
-
-        plan = AIProjectPlan.objects.select_for_update().get(
-            id=plan_id
-        )
-
-        if plan.status != "approved":
-            raise ValueError(
-                "المشروع يجب أن يكون معتمدًا قبل البناء."
-            )
-
-        active_build = AIBuildLog.objects.filter(
-            project=plan,
-            status__in=[
-                "started",
-                "generated",
-                "testing",
-            ],
-        ).exists()
-
-        if active_build:
-            raise ValueError(
-                "يوجد بناء نشط لهذا المشروع بالفعل."
-            )
-
-        plan.status = "building"
-        plan.save(update_fields=["status", "updated_at"])
-
-    try:
-        return build_project(plan)
-
-    except Exception:
-        plan.refresh_from_db()
-        plan.status = "failed"
-        plan.save(update_fields=["status", "updated_at"])
         raise
