@@ -25,7 +25,10 @@ urlpatterns = [
 ),
     path("community/", include("community.urls")),
     path("tools/", include("business_tools.urls")),
+    path("ai-factory/", include("ai_factory.urls")),
+    path("ai-assistant/", include("ai_assistant.urls")),
 ]
+
 
 if settings.DEBUG:
     urlpatterns += static(

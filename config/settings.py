@@ -13,7 +13,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 import dj_database_url
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
 
 # Environment settings
 SECRET_KEY = os.getenv(
@@ -83,6 +87,8 @@ INSTALLED_APPS = [
     'community',
     "django.contrib.sitemaps",
     "business_tools",
+    "ai_factory",
+    "ai_assistant",
 ]
 
 MIDDLEWARE = [

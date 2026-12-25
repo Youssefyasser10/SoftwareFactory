@@ -1,0 +1,624 @@
+{% extends "base.html" %}
+
+{% block title %}مراجعة المشروع | MOMKEN BARAMEGY{% endblock %}
+
+{% block extra_css %}
+<style>
+.plan-page {
+    direction: rtl;
+    max-width: 1450px;
+    margin: auto;
+    padding: 35px;
+    color: #F8FAFC;
+}
+
+.plan-back {
+    display: inline-flex;
+    color: #93C5FD;
+    text-decoration: none;
+    margin-bottom: 22px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.plan-hero {
+    padding: 32px;
+    border-radius: 23px;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(59,130,246,.25), transparent 35%),
+        linear-gradient(120deg, #1B3150, #101D32);
+    border: 1px solid #304967;
+    margin-bottom: 25px;
+}
+
+.plan-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.plan-eyebrow {
+    color: #60A5FA;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.plan-hero h1 {
+    font-size: 29px;
+    margin: 0 0 12px;
+}
+
+.plan-hero p {
+    color: #AFC1D8;
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.plan-id {
+    color: #93C5FD;
+    background: rgba(59,130,246,.13);
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.plan-main,
+.plan-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.plan-card {
+    background: #182A42;
+    border: 1px solid #2A405D;
+    border-radius: 18px;
+    padding: 25px;
+}
+
+.plan-card h2 {
+    font-size: 18px;
+    margin: 0 0 20px;
+}
+
+.plan-card p {
+    color: #C0CDDC;
+    font-size: 14px;
+    line-height: 2;
+    white-space: pre-line;
+}
+
+.plan-feature-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #203650;
+    border: 1px solid #304967;
+    border-radius: 12px;
+    padding: 14px;
+    color: #DCE8F6;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.plan-feature-list li span {
+    color: #60A5FA;
+    font-weight: 900;
+}
+
+.plan-tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.plan-tech {
+    padding: 10px 15px;
+    border-radius: 10px;
+    color: #93C5FD;
+    background: rgba(59,130,246,.12);
+    border: 1px solid rgba(59,130,246,.22);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.plan-info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.plan-info-item {
+    padding-bottom: 15px;
+    border-bottom: 1px solid #30435D;
+}
+
+.plan-info-item:last-child {
+    border: 0;
+    padding-bottom: 0;
+}
+
+.plan-info-item span {
+    display: block;
+    color: #91A5BF;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.plan-info-item strong {
+    font-size: 14px;
+    color: #F1F5F9;
+}
+
+.plan-status {
+    display: inline-block;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.status-pending {
+    color: #FCD34D;
+    background: rgba(217,153,27,.15);
+}
+
+.status-approved {
+    color: #93C5FD;
+    background: rgba(59,130,246,.15);
+}
+
+.status-rejected,
+.status-failed {
+    color: #FCA5A5;
+    background: rgba(239,68,68,.15);
+}
+
+.status-building,
+.status-planning {
+    color: #C4B5FD;
+    background: rgba(139,92,246,.15);
+}
+
+.status-review {
+    color: #F9A8D4;
+    background: rgba(236,72,153,.15);
+}
+
+.status-completed {
+    color: #6EE7B7;
+    background: rgba(16,185,129,.15);
+}
+
+.plan-assumptions {
+    padding: 0;
+    list-style: none;
+}
+
+.plan-assumptions li {
+    color: #B8C7D9;
+    font-size: 13px;
+    line-height: 1.9;
+    padding: 12px 0;
+    border-bottom: 1px solid #2B405A;
+}
+
+.plan-assumptions li:last-child {
+    border: 0;
+}
+
+.plan-assumptions li::before {
+    content: "•";
+    color: #60A5FA;
+    font-size: 20px;
+    margin-left: 9px;
+}
+
+.plan-actions {
+    background: linear-gradient(145deg, #1D3450, #17273D);
+    border: 1px solid #36516F;
+    border-radius: 18px;
+    padding: 24px;
+}
+
+.plan-actions h2 {
+    font-size: 18px;
+    margin: 0 0 10px;
+}
+
+.plan-actions > p {
+    color: #94A9C2;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.plan-notes {
+    width: 100%;
+    min-height: 110px;
+    resize: vertical;
+    padding: 13px;
+    border-radius: 11px;
+    border: 1px solid #3A5270;
+    background: #101E32;
+    color: white;
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 14px;
+    box-sizing: border-box;
+}
+
+.plan-notes:focus {
+    border-color: #3B82F6;
+}
+
+.plan-button {
+    width: 100%;
+    border: 0;
+    border-radius: 11px;
+    padding: 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: .2s;
+}
+
+.plan-approve {
+    background: linear-gradient(100deg, #2563EB, #0D9488);
+    color: white;
+}
+
+.plan-approve:hover {
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+}
+
+.plan-reject {
+    background: rgba(239,68,68,.12);
+    border: 1px solid rgba(239,68,68,.3);
+    color: #FCA5A5;
+}
+
+.plan-reject:hover {
+    background: rgba(239,68,68,.22);
+}
+
+.plan-warning {
+    padding: 14px;
+    border-radius: 11px;
+    background: rgba(217,153,27,.1);
+    border: 1px solid rgba(217,153,27,.22);
+    color: #FCD34D;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-top: 15px;
+}
+
+.plan-existing-notes {
+    padding: 13px;
+    background: #203650;
+    border-radius: 10px;
+    color: #D5E2F1;
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre-line;
+}
+
+.plan-empty {
+    color: #8296AF;
+    font-size: 13px;
+}
+
+@media(max-width: 900px) {
+    .plan-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .plan-page {
+        padding: 15px;
+    }
+
+    .plan-hero {
+        padding: 23px;
+    }
+
+    .plan-hero h1 {
+        font-size: 23px;
+    }
+
+    .plan-card {
+        padding: 19px;
+    }
+
+    .plan-feature-list {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="plan-page">
+
+    <a href="{% url 'ai_factory:dashboard' %}" class="plan-back">
+        ← العودة إلى مركز التطوير
+    </a>
+
+    <section class="plan-hero">
+        <div class="plan-hero-top">
+            <div>
+                <div class="plan-eyebrow">AI PROJECT REVIEW</div>
+                <h1>{{ plan.project_name }}</h1>
+                <p>{{ plan.description }}</p>
+            </div>
+
+            <div class="plan-id">
+                PROJECT #{{ plan.id }}
+            </div>
+        </div>
+    </section>
+
+
+    <div class="plan-grid">
+
+        <div class="plan-main">
+
+            <section class="plan-card">
+                <h2>📋 طلب العميل الأصلي</h2>
+                <p>{{ plan.original_request }}</p>
+            </section>
+
+
+            <section class="plan-card">
+                <h2>⚙️ التقنيات المختارة</h2>
+
+                <div class="plan-tech-list">
+                    {% for tech in plan.technologies %}
+                        <span class="plan-tech">{{ tech }}</span>
+                    {% empty %}
+                        <span class="plan-empty">لم يتم تحديد التقنيات.</span>
+                    {% endfor %}
+                </div>
+            </section>
+
+
+            <section class="plan-card">
+                <h2>✨ خصائص البرنامج المطلوبة</h2>
+
+                <ul class="plan-feature-list">
+                    {% for feature in plan.features %}
+                        <li>
+                            <span>✓</span>
+                            {{ feature }}
+                        </li>
+                    {% empty %}
+                        <li>لا توجد خصائص مسجلة.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+
+            <section class="plan-card">
+                <h2>🧠 افتراضات الذكاء الاصطناعي</h2>
+
+                <ul class="plan-assumptions">
+                    {% for assumption in plan.assumptions %}
+                        <li>{{ assumption }}</li>
+                    {% empty %}
+                        <li>لا توجد افتراضات مسجلة في الخطة الحالية.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+        </div>
+
+
+        <aside class="plan-side">
+
+            <section class="plan-card">
+                <h2>📊 معلومات المشروع</h2>
+
+                <div class="plan-info">
+
+                    <div class="plan-info-item">
+                        <span>العميل</span>
+                        <strong>{{ plan.customer.username }}</strong>
+                    </div>
+
+                    <div class="plan-info-item">
+                        <span>قاعدة البيانات</span>
+                        <strong>{{ plan.database|default:"غير محددة" }}</strong>
+                    </div>
+
+                    <div class="plan-info-item">
+                        <span>درجة التعقيد</span>
+                        <strong>{{ plan.estimated_complexity|default:"غير محددة" }}</strong>
+                    </div>
+
+                    <div class="plan-info-item">
+                        <span>طريقة البناء</span>
+                        <strong>{{ plan.template_or_scratch|default:"غير محددة" }}</strong>
+                    </div>
+
+                    <div class="plan-info-item">
+                        <span>تاريخ إنشاء الخطة</span>
+                        <strong>{{ plan.created_at|date:"Y/m/d H:i" }}</strong>
+                    </div>
+
+                    <div class="plan-info-item">
+                        <span>حالة المشروع</span>
+                        <div>
+                            <span class="plan-status status-{{ plan.status }}">
+                                {{ plan.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="plan-info-item">
+                        <span>التكلفة التقديرية</span>
+                        <strong>{{ plan.estimated_cost }} دولار</strong>
+                    </div>
+
+                </div>
+            </section>
+
+
+            {% if plan.admin_notes %}
+            <section class="plan-card">
+                <h2>📝 ملاحظات الإدارة</h2>
+                <div class="plan-existing-notes">{{ plan.admin_notes }}</div>
+            </section>
+            {% endif %}
+            <section class="plan-card">
+                <h2>سجل عمليات البناء</h2>
+
+                {% for log in build_logs %}
+                    <div class="plan-info-item">
+                        <strong>عملية البناء #{{ log.id }}</strong>
+                        <p>الحالة: {{ log.get_status_display }}</p>
+                        <p>التاريخ: {{ log.created_at|date:"Y/m/d H:i" }}</p>
+
+                        <a href="{% url 'ai_factory:build_log_details' log.id %}"
+                        style="color:#60A5FA;text-decoration:none;">
+                            عرض تفاصيل العملية ←
+                        </a>
+                    </div>
+                {% empty %}
+                                    <p>لم تبدأ أي عملية بناء حتى الآن.</p>
+                                {% endfor %}
+                            </section>
+
+                {% if plan.status == "pending" %}
+
+                <section class="plan-actions">
+                    <h2>قرار الإدارة</h2>
+                    <p>راجع تفاصيل المشروع قبل الموافقة على بدء مرحلة التطوير.</p>
+
+                    <form method="POST"
+                        action="{% url 'ai_factory:approve_plan' plan.id %}"
+                        onsubmit="return confirm('هل توافق على المشروع؟');">
+                        {% csrf_token %}
+                        <button type="submit" class="plan-button plan-approve">
+                            ✓ الموافقة على المشروع
+                        </button>
+                    </form>
+
+                    <form method="POST"
+                        action="{% url 'ai_factory:reject_plan' plan.id %}">
+                        {% csrf_token %}
+                        <textarea name="admin_notes"
+                                class="plan-notes"
+                                placeholder="سبب الرفض أو ملاحظات الإدارة..."></textarea>
+
+                        <button type="submit" class="plan-button plan-reject">
+                            ✕ رفض المشروع
+                        </button>
+                    </form>
+                </section>
+
+                {% elif plan.status == "approved" %}
+
+                <section class="plan-actions">
+                    <h2>المشروع تمت الموافقة عليه</h2>
+                    <p>يمكنك الآن بدء إنشاء ملفات البرنامج وفحصها.</p>
+
+                    <form method="POST"
+                        action="{% url 'ai_factory:start_build' plan.id %}"
+                        onsubmit="return confirm('هل تريد بدء بناء المشروع الآن؟');">
+                        {% csrf_token %}
+                        <button type="submit" class="plan-button plan-approve">
+                            ▶ ابدأ بناء المشروع
+                        </button>
+                    </form>
+                </section>
+
+                {% elif plan.status == "building" %}
+
+                <section class="plan-actions">
+                    <h2>جاري بناء المشروع</h2>
+                    <p>محرك البناء يعمل على إنشاء الملفات وفحصها.</p>
+
+                    {% if latest_build %}
+                    <a class="plan-button plan-approve"
+                    href="{% url 'ai_factory:build_log_details' latest_build.id %}"
+                    style="display:block;text-align:center;text-decoration:none;">
+                        متابعة البناء
+                    </a>
+                    {% endif %}
+                </section>
+
+                {% elif plan.status == "failed" %}
+
+                <section class="plan-actions">
+                    <h2>تعثر بناء المشروع</h2>
+                    <p>يمكنك مراجعة تفاصيل المحاولة السابقة ثم إعادة البناء بنفس الخطة المعتمدة.</p>
+
+                    {% if latest_build %}
+                    <a class="plan-button plan-approve"
+                    href="{% url 'ai_factory:build_log_details' latest_build.id %}"
+                    style="display:block;text-align:center;text-decoration:none;">
+                        عرض تفاصيل الخطأ
+                    </a>
+                    {% endif %}
+
+                    <form method="POST"
+                        action="{% url 'ai_factory:start_build' plan.id %}"
+                        onsubmit="return confirm('هل تريد إعادة بناء المشروع؟');">
+                        {% csrf_token %}
+                        <button type="submit" class="plan-button plan-approve">
+                            ↻ إعادة البناء
+                        </button>
+                    </form>
+                </section>
+
+                {% elif latest_build %}
+
+                <section class="plan-actions">
+                    <h2>آخر عملية بناء</h2>
+                    <p>حالة العملية: {{ latest_build.get_status_display }}</p>
+
+                    <a class="plan-button plan-approve"
+                    href="{% url 'ai_factory:build_log_details' latest_build.id %}"
+                    style="display:block;text-align:center;text-decoration:none;">
+                        متابعة البناء
+                    </a>
+                </section>
+
+                {% else %}
+
+                <section class="plan-card">
+                    <h2>حالة المشروع</h2>
+                    <p>{{ plan.get_status_display }}</p>
+                </section>
+
+                {% endif %}
+        </aside>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,5 +1,5 @@
 from decimal import Decimal, ROUND_HALF_UP
-
+from ai_factory.models import AIProjectPlan
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -372,7 +372,37 @@ def confirm_order(request):
         status="awaiting_payment",
         modules=[],
     )
+        # إنشاء مشروع تلقائي في مركز AI Factory
+    project_features = [
+        feature.name for feature in selected_features
+    ]
 
+    project_request = (
+        f"برنامج الإدارة المطلوب: {program.name}\n"
+        f"نوع التنفيذ: {build_type}\n"
+        f"المنصة: {platform}\n"
+        f"اللغة: {language}\n"
+        f"المميزات المطلوبة: {', '.join(project_features)}\n"
+        f"ملاحظات العميل: {order.customer_notes}"
+    )
+
+    AIProjectPlan.objects.create(
+        customer=request.user,
+        project_name=f"{program.name} - طلب #{order.id}",
+        original_request=project_request,
+        description=(
+            f"مشروع لإنشاء {program.name} "
+            f"بناءً على إعدادات العميل والميزات المختارة."
+        ),
+        technologies=[platform, language],
+        database="",
+        features=project_features,
+        assumptions=[],
+        estimated_complexity="",
+        template_or_scratch=build_type,
+        estimated_cost=0,
+        status="pending",
+    )
     request.session["current_order_id"] = order.id
     request.session.pop("pending_order", None)
 

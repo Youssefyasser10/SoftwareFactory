@@ -1,0 +1,1907 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% load ai_markdown %}
+
+{% block title %}MOMKEN AI Studio | المساعد الذكي{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --bg:#080e1b;
+    --panel:#0e192b;
+    --panel2:#14243a;
+    --panel3:#192e49;
+    --line:rgba(148,163,184,.13);
+    --blue:#3985ff;
+    --cyan:#20c5df;
+    --text:#edf4ff;
+    --muted:#879bb6;
+    --green:#37d99a;
+    --red:#fb7185;
+}
+
+html:has(.ai-workspace),body:has(.ai-workspace) {
+    margin:0!important;
+    padding:0!important;
+    width:100%;
+    height:100%;
+    overflow:hidden!important;
+    background:var(--bg)!important;
+}
+
+body:has(.ai-workspace) {
+    min-height:100vh;
+}
+
+body:has(.ai-workspace) .sidebar,
+body:has(.ai-workspace) #sidebar,
+body:has(.ai-workspace) .main-sidebar,
+body:has(.ai-workspace) .site-sidebar,
+body:has(.ai-workspace) .sidebar-overlay,
+body:has(.ai-workspace) .navbar,
+body:has(.ai-workspace) .site-header,
+body:has(.ai-workspace) .main-header,
+body:has(.ai-workspace) .mobile-menu-toggle,
+body:has(.ai-workspace) .main-footer,
+body:has(.ai-workspace) footer:not(.ai-footer) {
+    display:none!important;
+}
+
+body:has(.ai-workspace) .main-content {
+    position:fixed!important;
+    inset:0!important;
+    width:100%!important;
+    height:100dvh!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+    background:var(--bg)!important;
+}
+
+body:has(.ai-workspace) .content-wrapper {
+    margin:0!important;
+    padding:0!important;
+    width:100%!important;
+}
+
+/* WORKSPACE */
+
+.ai-workspace {
+    position:relative;
+    display:grid;
+    grid-template-columns:300px minmax(0,1fr);
+    width:100%;
+    height:100dvh;
+    overflow:hidden;
+    direction:rtl;
+    color:var(--text);
+    background:
+        radial-gradient(ellipse at 70% -20%,rgba(37,99,235,.17),transparent 45%),
+        var(--bg);
+    font-family:inherit;
+    transition:grid-template-columns .28s ease;
+}
+
+.ai-workspace * {box-sizing:border-box}
+
+.ai-workspace button,
+.ai-workspace input,
+.ai-workspace textarea {
+    font-family:inherit;
+}
+
+.ai-workspace button {
+    -webkit-tap-highlight-color:transparent;
+}
+
+/* SIDEBAR */
+
+.ai-history {
+    position:relative;
+    z-index:30;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    height:100%;
+    overflow:hidden;
+    background:linear-gradient(180deg,#101e33,#0a1424);
+    border-left:1px solid var(--line);
+    transition:opacity .2s ease,transform .25s ease;
+}
+
+.ai-brand {
+    position:relative;
+    padding:25px 20px 22px;
+    border-bottom:1px solid var(--line);
+}
+
+.ai-brand-top {
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.ai-logo,.ai-top-logo,.ai-welcome-icon {
+    display:grid;
+    place-items:center;
+    color:white;
+    background:linear-gradient(135deg,#2563eb,#0891b2);
+    box-shadow:0 8px 28px rgba(37,99,235,.24);
+}
+
+.ai-logo {
+    width:47px;
+    height:47px;
+    flex-shrink:0;
+    border-radius:15px;
+    font-size:25px;
+    font-weight:900;
+}
+
+.ai-brand h2 {
+    margin:0;
+    color:white;
+    font-size:19px;
+    font-weight:950;
+}
+
+.ai-brand p {
+    margin:5px 0 0;
+    color:#7189aa;
+    font-size:9px;
+    letter-spacing:2px;
+    direction:ltr;
+}
+
+.ai-sidebar-toggle {
+    position:absolute;
+    left:12px;
+    top:50%;
+    transform:translateY(-50%);
+    width:32px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(96,165,250,.2);
+    border-radius:10px;
+    background:#142641;
+    color:#9bcaff;
+    font-size:22px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.ai-sidebar-toggle:hover {
+    background:#2563eb;
+    color:white;
+}
+
+.ai-new-chat {
+    width:calc(100% - 34px);
+    min-height:47px;
+    margin:18px 17px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    border:1px solid rgba(115,170,255,.2);
+    border-radius:13px;
+    color:white;
+    background:linear-gradient(115deg,#2563eb,#087eaf);
+    font-size:13px;
+    font-weight:850;
+    cursor:pointer;
+    box-shadow:0 7px 24px rgba(37,99,235,.17);
+    transition:.2s;
+}
+
+.ai-new-chat:hover {
+    transform:translateY(-2px);
+    filter:brightness(1.12);
+}
+
+.ai-new-chat span {font-size:21px}
+
+.ai-search {
+    position:relative;
+    margin:0 17px 18px;
+}
+
+.ai-search-icon {
+    position:absolute;
+    top:50%;
+    right:13px;
+    transform:translateY(-50%);
+    color:#8298b6;
+    pointer-events:none;
+}
+
+.ai-search input {
+    width:100%;
+    height:43px;
+    padding:0 39px 0 12px;
+    border:1px solid var(--line);
+    border-radius:11px;
+    outline:none;
+    background:#14243b;
+    color:white;
+    font-size:11px;
+}
+
+.ai-search input:focus {
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(57,133,255,.09);
+}
+
+.ai-search input::placeholder {color:#7187a4}
+
+.ai-history-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 19px 12px;
+    color:#8ca1bd;
+    font-size:11px;
+    font-weight:800;
+}
+
+.ai-history-count {
+    min-width:23px;
+    height:22px;
+    padding:0 6px;
+    display:grid;
+    place-items:center;
+    border-radius:7px;
+    color:#a9c9ff;
+    background:rgba(59,130,246,.12);
+    font-size:10px;
+}
+
+.ai-history-list {
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    padding:0 10px 15px;
+}
+
+.ai-history-item {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:45px;
+    margin-bottom:5px;
+    padding:8px 10px;
+    border:1px solid transparent;
+    border-radius:11px;
+    color:#aebed2;
+    font-size:11px;
+    transition:.2s;
+}
+
+.ai-history-item:hover,.ai-history-item.active {
+    color:white;
+    background:#192d49;
+    border-color:rgba(59,130,246,.2);
+}
+
+.history-icon {
+    color:#60a5fa;
+    font-size:16px;
+}
+
+.history-title {
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    color:inherit;
+    text-decoration:none;
+}
+
+.ai-delete {
+    width:29px;
+    height:29px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:#8195ae;
+    font-size:18px;
+    cursor:pointer;
+    opacity:0;
+}
+
+.ai-history-item:hover .ai-delete {opacity:1}
+
+.ai-delete:hover {
+    color:var(--red);
+    background:rgba(239,68,68,.12);
+}
+
+.ai-empty {
+    padding:25px 10px;
+    text-align:center;
+    color:#8195ae;
+    font-size:11px;
+}
+
+.ai-sidebar-bottom {
+    padding:16px;
+    border-top:1px solid var(--line);
+}
+
+.ai-user {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+}
+
+.ai-avatar {
+    width:36px;
+    height:36px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    color:#b7d8ff;
+    background:linear-gradient(145deg,#1e477b,#163052);
+    font-weight:900;
+}
+
+.ai-user-info {min-width:0}
+
+.ai-user-info strong {
+    display:block;
+    max-width:180px;
+    overflow:hidden;
+    color:#e2edfc;
+    font-size:11px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.ai-user-info span {
+    display:block;
+    margin-top:4px;
+    color:#788da9;
+    font-size:10px;
+}
+
+/* MAIN */
+
+.ai-main {
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    min-height:0;
+    height:100%;
+    background:
+        radial-gradient(ellipse at 50% -25%,rgba(37,99,235,.13),transparent 50%),
+        #0b1425;
+}
+
+.ai-topbar {
+    min-height:76px;
+    flex-shrink:0;
+    padding:0 27px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    border-bottom:1px solid var(--line);
+    background:rgba(11,20,37,.82);
+    backdrop-filter:blur(18px);
+}
+
+.ai-top-title,.ai-top-actions {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.ai-top-title {min-width:0}
+
+.ai-top-logo {
+    width:41px;
+    height:41px;
+    flex-shrink:0;
+    border-radius:13px;
+    font-size:21px;
+}
+
+.ai-top-title h3 {
+    margin:0;
+    color:white;
+    font-size:15px;
+    font-weight:900;
+}
+
+.ai-top-title p {
+    margin:5px 0 0;
+    color:var(--muted);
+    font-size:10px;
+}
+
+.ai-top-actions {flex-shrink:0}
+
+.ai-status {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:8px 11px;
+    border:1px solid rgba(55,217,154,.15);
+    border-radius:20px;
+    color:#8ee8c0;
+    background:rgba(55,217,154,.06);
+    font-size:10px;
+}
+
+.ai-status-dot {
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 12px rgba(55,217,154,.6);
+}
+
+.ai-top-btn {
+    min-width:38px;
+    height:38px;
+    padding:0 11px;
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    gap:7px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:#14243b;
+    color:#b5c8e1;
+    text-decoration:none;
+    font-size:12px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.ai-top-btn:hover {
+    border-color:rgba(59,130,246,.45);
+    background:#1b3454;
+    color:white;
+}
+
+.ai-mobile-history {display:none}
+
+/* MESSAGE AREA */
+
+.ai-messages {
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    padding:35px clamp(15px,5vw,85px);
+    scroll-behavior:smooth;
+}
+
+.ai-welcome {
+    width:100%;
+    max-width:790px;
+    margin:clamp(30px,7vh,90px) auto 35px;
+    text-align:center;
+    animation:aiEnter .5s ease;
+}
+
+@keyframes aiEnter {
+    from {opacity:0;transform:translateY(14px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.ai-welcome-icon {
+    width:83px;
+    height:83px;
+    margin:0 auto 24px;
+    border:1px solid rgba(96,165,250,.28);
+    border-radius:27px;
+    background:linear-gradient(145deg,#173d78,#12415b);
+    box-shadow:0 18px 55px rgba(37,99,235,.2);
+    font-size:39px;
+}
+
+.ai-welcome h1 {
+    margin:0 0 14px;
+    color:white;
+    font-size:clamp(25px,3vw,39px);
+    font-weight:950;
+}
+
+.ai-welcome h1 span {
+    color:#62a9ff;
+    background:linear-gradient(90deg,#60a5fa,#22d3ee);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.ai-welcome>p {
+    max-width:550px;
+    margin:auto;
+    color:#91a7c4;
+    font-size:13px;
+    line-height:2.1;
+}
+
+.ai-suggestions-title {
+    margin:32px 0 13px;
+    color:#91a7c4;
+    font-size:11px;
+    font-weight:800;
+    text-align:right;
+}
+
+.ai-suggestions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    text-align:right;
+}
+
+.ai-suggestion {
+    min-height:105px;
+    padding:17px;
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:linear-gradient(145deg,rgba(21,39,64,.92),rgba(15,31,52,.92));
+    color:white;
+    cursor:pointer;
+    text-align:right;
+    transition:.22s;
+}
+
+.ai-suggestion:hover {
+    transform:translateY(-3px);
+    border-color:rgba(59,130,246,.48);
+    background:#1a3456;
+}
+
+.ai-suggestion-icon {
+    display:block;
+    margin-bottom:10px;
+    color:#68aaff;
+    font-size:20px;
+}
+
+.ai-suggestion strong {
+    display:block;
+    margin-bottom:7px;
+    font-size:12px;
+}
+
+.ai-suggestion small {
+    color:#879db9;
+    font-size:10px;
+    line-height:1.7;
+}
+
+/* CHAT MESSAGES */
+
+.ai-message {
+    display:flex;
+    align-items:flex-start;
+    gap:13px;
+    max-width:970px;
+    margin:0 auto 29px;
+    animation:aiEnter .25s ease;
+}
+
+.ai-message.user {flex-direction:row-reverse}
+
+.ai-message-avatar {
+    width:36px;
+    height:36px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(96,165,250,.16);
+    border-radius:12px;
+    background:#193a64;
+    color:#b7d8ff;
+    font-size:13px;
+    font-weight:900;
+}
+
+.ai-message.assistant .ai-message-avatar {
+    color:white;
+    background:linear-gradient(140deg,#2563eb,#0891b2);
+}
+
+.ai-message-body {
+    min-width:0;
+    max-width:min(780px,88%);
+}
+
+.ai-message-name {
+    margin-bottom:8px;
+    color:#8ca4c3;
+    font-size:10px;
+    font-weight:800;
+}
+
+.ai-message-content {
+    color:#dce8f7;
+    font-size:13px;
+    line-height:2;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.ai-message.user .ai-message-content {
+    padding:12px 16px;
+    border:1px solid rgba(70,139,255,.2);
+    border-radius:15px 4px 15px 15px;
+    background:#17345a;
+    color:white;
+}
+
+.ai-message.assistant .ai-message-content {padding:0 2px}
+
+.ai-message-meta {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:8px;
+    color:#7187a4;
+    font-size:9px;
+}
+
+.ai-copy-message {
+    padding:3px 7px;
+    border:1px solid transparent;
+    border-radius:6px;
+    background:transparent;
+    color:#8ba5c5;
+    font-size:10px;
+    cursor:pointer;
+}
+
+.ai-copy-message:hover {
+    border-color:var(--line);
+    color:#c4dcff;
+    background:#14243b;
+}
+
+/* MARKDOWN */
+
+.ai-message.assistant .ai-message-content code {
+    padding:3px 7px;
+    border:1px solid rgba(96,165,250,.2);
+    border-radius:6px;
+    background:#152945;
+    color:#8ec5ff;
+    direction:ltr;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:.92em;
+}
+
+.ai-message.assistant .ai-message-content pre {
+    direction:ltr;
+    text-align:left;
+    margin:18px 0;
+    padding:20px;
+    overflow-x:auto;
+    border:1px solid rgba(96,165,250,.2);
+    border-radius:13px;
+    background:#07111f;
+}
+
+.ai-message.assistant .ai-message-content pre code {
+    display:block;
+    padding:0;
+    border:0;
+    background:transparent;
+    color:#d7e9ff;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:12px;
+    line-height:1.85;
+    white-space:pre;
+}
+
+.ai-message.assistant .ai-message-content h1,
+.ai-message.assistant .ai-message-content h2,
+.ai-message.assistant .ai-message-content h3,
+.ai-message.assistant .ai-message-content h4 {
+    margin:24px 0 12px;
+    color:#8ec5ff;
+    font-weight:900;
+    line-height:1.6;
+}
+
+.ai-message.assistant .ai-message-content p {margin:10px 0}
+
+.ai-message.assistant .ai-message-content ul,
+.ai-message.assistant .ai-message-content ol {
+    padding-right:25px;
+    margin:12px 0;
+}
+
+.ai-message.assistant .ai-message-content li {margin:7px 0}
+
+.ai-message.assistant .ai-message-content blockquote {
+    margin:16px 0;
+    padding:10px 15px;
+    border-right:3px solid var(--blue);
+    border-radius:8px;
+    background:rgba(57,133,255,.08);
+    color:#a9c8ed;
+}
+
+.ai-message.assistant .ai-message-content table {
+    width:100%;
+    margin:18px 0;
+    border-collapse:collapse;
+    font-size:12px;
+}
+
+.ai-message.assistant .ai-message-content th,
+.ai-message.assistant .ai-message-content td {
+    padding:11px;
+    border:1px solid rgba(148,163,184,.17);
+    text-align:right;
+}
+
+.ai-message.assistant .ai-message-content th {
+    background:#19375c;
+    color:#b9d8ff;
+}
+
+.ai-message.assistant .ai-message-content td {
+    background:#122139;
+    color:#dce8f7;
+}
+
+.ai-message.assistant .ai-message-content a {
+    color:#65b5ff;
+    text-decoration:underline;
+    overflow-wrap:anywhere;
+}
+
+.ai-message.assistant .ai-message-content hr {
+    border:0;
+    border-top:1px solid rgba(148,163,184,.2);
+    margin:20px 0;
+}
+
+/* ATTACHMENTS IN OLD MESSAGES */
+
+.ai-message-attachments {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+}
+
+.ai-file-chip {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    max-width:100%;
+    padding:9px 11px;
+    border:1px solid rgba(96,165,250,.18);
+    border-radius:11px;
+    background:rgba(17,39,66,.8);
+    color:#cfe3ff;
+    font-size:10px;
+}
+
+.ai-file-chip-icon {
+    color:#72b6ff;
+    font-size:17px;
+}
+
+.ai-file-chip-name {
+    max-width:220px;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+/* COMPOSER */
+
+.ai-composer-area {
+    position:relative;
+    z-index:5;
+    flex-shrink:0;
+    padding:14px clamp(15px,5vw,85px) 17px;
+    background:linear-gradient(180deg,rgba(11,20,37,.65),#0b1425 30%);
+}
+
+.ai-composer {
+    max-width:970px;
+    margin:auto;
+    padding:13px 15px 10px;
+    border:1px solid rgba(90,140,205,.28);
+    border-radius:19px;
+    background:linear-gradient(145deg,#172a44,#122139);
+    box-shadow:0 12px 40px rgba(0,0,0,.23);
+    transition:.2s;
+}
+
+.ai-composer:focus-within {
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(57,133,255,.09),0 12px 40px rgba(0,0,0,.2);
+}
+
+.ai-composer.drag-over {
+    border-color:#38bdf8;
+    background:#183654;
+    box-shadow:0 0 0 4px rgba(56,189,248,.12);
+}
+
+.ai-composer textarea {
+    display:block;
+    width:100%;
+    min-height:48px;
+    max-height:180px;
+    padding:7px;
+    resize:none;
+    border:0;
+    outline:none;
+    background:transparent;
+    color:white;
+    font-size:13px;
+    line-height:1.9;
+}
+
+.ai-composer textarea::placeholder {color:#7d93b1}
+
+.ai-composer-footer {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+}
+
+.ai-composer-tools {
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.ai-attach-btn {
+    min-width:39px;
+    height:39px;
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    gap:7px;
+    padding:0 11px;
+    border:1px solid rgba(96,165,250,.2);
+    border-radius:11px;
+    background:#1b3454;
+    color:#a9d1ff;
+    font-size:18px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.ai-attach-btn:hover {
+    background:#244a77;
+    border-color:#3985ff;
+    color:white;
+}
+
+.ai-attach-label {
+    font-size:10px;
+}
+
+.ai-composer-hint {
+    color:#7d93b1;
+    font-size:10px;
+}
+
+.ai-send {
+    width:43px;
+    height:43px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-radius:13px;
+    background:linear-gradient(135deg,#2877ed,#087eaf);
+    color:white;
+    font-size:21px;
+    cursor:pointer;
+    box-shadow:0 5px 18px rgba(37,99,235,.22);
+    transition:.2s;
+}
+
+.ai-send:hover {
+    transform:translateY(-2px);
+    filter:brightness(1.13);
+}
+
+.ai-send:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+    transform:none;
+}
+
+/* SELECTED FILES */
+
+.ai-attachments-preview {
+    display:none;
+    flex-wrap:wrap;
+    gap:9px;
+    padding:11px 4px 13px;
+}
+
+.ai-attachments-preview.has-files {display:flex}
+
+.ai-preview-item {
+    position:relative;
+    width:105px;
+    min-height:92px;
+    padding:7px;
+    border:1px solid rgba(96,165,250,.2);
+    border-radius:12px;
+    background:#0c1a2d;
+    overflow:hidden;
+}
+
+.ai-preview-image {
+    width:100%;
+    height:55px;
+    display:block;
+    object-fit:cover;
+    border-radius:7px;
+    background:#14243b;
+}
+
+.ai-preview-file-icon {
+    height:55px;
+    display:grid;
+    place-items:center;
+    color:#8ec5ff;
+    font-size:26px;
+}
+
+.ai-preview-name {
+    display:block;
+    width:100%;
+    margin-top:5px;
+    overflow:hidden;
+    color:#d5e5fa;
+    font-size:9px;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+.ai-preview-size {
+    display:block;
+    margin-top:2px;
+    color:#8297b3;
+    font-size:8px;
+}
+
+.ai-preview-remove {
+    position:absolute;
+    top:5px;
+    left:5px;
+    width:22px;
+    height:22px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:50%;
+    background:rgba(7,17,31,.88);
+    color:white;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.ai-preview-remove:hover {
+    background:#dc3545;
+}
+
+.ai-file-notice {
+    width:100%;
+    padding:8px 10px;
+    border-radius:8px;
+    color:#93b9e7;
+    background:rgba(57,133,255,.08);
+    font-size:9px;
+    line-height:1.7;
+}
+
+.ai-disclaimer {
+    margin:10px 0 0;
+    color:#7187a4;
+    font-size:9px;
+    text-align:center;
+}
+
+/* SIDEBAR COLLAPSE */
+
+.ai-workspace.sidebar-hidden {
+    grid-template-columns:0 minmax(0,1fr);
+}
+
+.ai-workspace.sidebar-hidden .ai-history {
+    visibility:hidden;
+    opacity:0;
+    pointer-events:none;
+}
+
+/* OVERLAY */
+
+.ai-sidebar-overlay {display:none}
+
+/* RESPONSIVE */
+
+@media(max-width:1050px) {
+    .ai-workspace {grid-template-columns:260px minmax(0,1fr)}
+    .ai-workspace.sidebar-hidden {grid-template-columns:0 minmax(0,1fr)}
+    .ai-topbar {padding:0 18px}
+    .ai-messages {padding-right:25px;padding-left:25px}
+}
+
+@media(max-width:760px) {
+    .ai-workspace,.ai-workspace.sidebar-hidden {
+        display:block;
+        height:100dvh;
+        width:100%;
+    }
+
+    .ai-history {
+        display:flex;
+        position:absolute;
+        top:0;
+        right:0;
+        bottom:0;
+        width:min(320px,86%);
+        height:100%;
+        z-index:50;
+        transform:translateX(105%);
+        visibility:hidden;
+        opacity:0;
+        box-shadow:-15px 0 45px rgba(0,0,0,.45);
+    }
+
+    .ai-history.mobile-open {
+        transform:translateX(0);
+        visibility:visible;
+        opacity:1;
+        pointer-events:auto;
+    }
+
+    .ai-sidebar-overlay {
+        position:absolute;
+        inset:0;
+        z-index:40;
+        display:block;
+        background:rgba(0,0,0,.55);
+        opacity:0;
+        visibility:hidden;
+        transition:.2s;
+    }
+
+    .ai-sidebar-overlay.visible {
+        opacity:1;
+        visibility:visible;
+    }
+
+    .ai-main {width:100%;height:100%}
+
+    .ai-topbar {
+        min-height:65px;
+        padding:0 12px;
+        gap:8px;
+    }
+
+    .ai-top-logo {display:none}
+    .ai-top-title {gap:8px}
+    .ai-top-title h3 {font-size:12px}
+    .ai-top-title p {font-size:9px}
+
+    .ai-mobile-history {
+        display:inline-flex;
+        min-width:35px;
+        width:35px;
+        height:35px;
+        padding:0;
+        font-size:16px;
+    }
+
+    .ai-status {padding:7px 8px;font-size:9px}
+
+    .ai-top-btn {
+        min-width:34px;
+        height:35px;
+        padding:0 8px;
+        font-size:10px;
+    }
+
+    .ai-back-btn {
+        font-size:0;
+        width:35px;
+        padding:0;
+    }
+
+    .ai-back-btn .back-label {display:none}
+
+    .ai-messages {padding:20px 13px}
+    .ai-welcome {margin-top:5vh}
+
+    .ai-welcome-icon {
+        width:67px;
+        height:67px;
+        border-radius:22px;
+        font-size:31px;
+        margin-bottom:18px;
+    }
+
+    .ai-welcome h1 {font-size:25px}
+    .ai-welcome>p {font-size:11px}
+    .ai-suggestions-title {margin-top:24px}
+    .ai-suggestions {gap:8px}
+
+    .ai-suggestion {min-height:93px;padding:12px}
+    .ai-suggestion strong {font-size:11px}
+    .ai-suggestion small {font-size:9px}
+
+    .ai-message {gap:9px;margin-bottom:23px}
+    .ai-message-avatar {
+        width:31px;
+        height:31px;
+        border-radius:10px;
+    }
+
+    .ai-message-body {max-width:89%}
+    .ai-message-content {font-size:12px}
+
+    .ai-composer-area {padding:9px 10px 12px}
+    .ai-composer {padding:9px 10px;border-radius:15px}
+    .ai-composer textarea {min-height:43px;font-size:12px}
+    .ai-composer-hint {font-size:9px}
+    .ai-disclaimer {font-size:8px}
+}
+
+@media(max-width:390px) {
+    .ai-status {display:none}
+    .ai-welcome h1 {font-size:22px}
+    .ai-suggestions {grid-template-columns:1fr}
+    .ai-suggestion {min-height:75px}
+    .ai-suggestion-icon {margin-bottom:5px}
+    .ai-attach-label {display:none}
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .ai-workspace *,
+    .ai-workspace *::before,
+    .ai-workspace *::after {
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+        scroll-behavior:auto!important;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ai-workspace" id="aiWorkspace">
+
+    <!-- SIDEBAR -->
+    <aside class="ai-history" id="aiHistory">
+
+        <div class="ai-brand">
+            <div class="ai-brand-top">
+                <div class="ai-logo">✦</div>
+                <div>
+                    <h2>MOMKEN AI</h2>
+                    <p>INTELLIGENT WORKSPACE</p>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                class="ai-sidebar-toggle"
+                id="aiSidebarToggle"
+                title="إخفاء القائمة الجانبية"
+                aria-label="إخفاء القائمة الجانبية"
+                aria-expanded="true"
+            >‹</button>
+        </div>
+
+        <form method="POST" action="{% url 'ai_assistant:new_conversation' %}">
+            {% csrf_token %}
+            <button class="ai-new-chat" type="submit">
+                <span>＋</span>
+                محادثة جديدة
+            </button>
+        </form>
+
+        <div class="ai-search">
+            <span class="ai-search-icon">⌕</span>
+            <input
+                type="search"
+                id="historySearch"
+                placeholder="ابحث في محادثاتك..."
+                autocomplete="off"
+                aria-label="البحث في المحادثات"
+            >
+        </div>
+
+        <div class="ai-history-heading">
+            <span>سجل المحادثات</span>
+            <span class="ai-history-count">{{ conversations|length }}</span>
+        </div>
+
+        <div class="ai-history-list" id="historyList">
+            {% for item in conversations %}
+            <div
+                class="ai-history-item {% if item.id == conversation.id %}active{% endif %}"
+                data-title="{{ item.title|lower }}"
+            >
+                <span class="history-icon">◈</span>
+
+                <a
+                    class="history-title"
+                    href="{% url 'ai_assistant:chat_home' %}?conversation={{ item.id }}"
+                    title="{{ item.title }}"
+                >
+                    {{ item.title|truncatechars:35 }}
+                </a>
+
+                <form
+                    method="POST"
+                    action="{% url 'ai_assistant:delete_conversation' item.id %}"
+                    onsubmit="return confirm('هل تريد حذف هذه المحادثة نهائيًا؟')"
+                >
+                    {% csrf_token %}
+                    <button
+                        class="ai-delete"
+                        type="submit"
+                        title="حذف المحادثة"
+                        aria-label="حذف المحادثة"
+                    >×</button>
+                </form>
+            </div>
+            {% empty %}
+            <div class="ai-empty">لا توجد محادثات سابقة.</div>
+            {% endfor %}
+        </div>
+
+        <div class="ai-sidebar-bottom">
+            <div class="ai-user">
+                <div class="ai-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <div class="ai-user-info">
+                    <strong>{{ request.user.username }}</strong>
+                    <span>مساحة العمل الشخصية</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div
+        class="ai-sidebar-overlay"
+        id="aiSidebarOverlay"
+        onclick="toggleAIHistory()"
+    ></div>
+
+    <!-- MAIN -->
+    <main class="ai-main">
+
+        <header class="ai-topbar">
+            <div class="ai-top-title">
+
+                <button
+                    type="button"
+                    class="ai-top-btn ai-mobile-history"
+                    onclick="toggleAIHistory()"
+                    aria-label="فتح سجل المحادثات"
+                    title="سجل المحادثات"
+                >☰</button>
+
+                <button
+                    type="button"
+                    class="ai-top-btn"
+                    id="aiTopSidebarToggle"
+                    onclick="toggleDesktopSidebar()"
+                    aria-label="إظهار أو إخفاء سجل المحادثات"
+                    title="إظهار أو إخفاء سجل المحادثات"
+                >◫</button>
+
+                <div class="ai-top-logo">✦</div>
+
+                <div>
+                    <h3>MOMKEN AI Studio</h3>
+                    <p>مساحة الذكاء الاصطناعي الخاصة بك</p>
+                </div>
+            </div>
+
+            <div class="ai-top-actions">
+                <div class="ai-status">
+                    <span class="ai-status-dot"></span>
+                    جاهز للمحادثة
+                </div>
+
+                <button
+                    type="button"
+                    class="ai-top-btn"
+                    onclick="scrollToBottom()"
+                    title="الانتقال إلى آخر رسالة"
+                    aria-label="آخر رسالة"
+                >↓</button>
+
+                <a href="/" class="ai-top-btn ai-back-btn" title="العودة للرئيسية">
+                    <span>⌂</span>
+                    <span class="back-label">الرئيسية</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- MESSAGES -->
+        <section class="ai-messages" id="aiMessages">
+
+            {% if chat_messages %}
+                {% for message in chat_messages %}
+                <article class="ai-message {{ message.role }}">
+
+                    <div class="ai-message-avatar">
+                        {% if message.role == "user" %}
+                            {{ request.user.username|first|upper }}
+                        {% else %}
+                            ✦
+                        {% endif %}
+                    </div>
+
+                    <div class="ai-message-body">
+                        <div class="ai-message-name">
+                            {% if message.role == "user" %}
+                                {{ request.user.username }}
+                            {% else %}
+                                MOMKEN AI
+                            {% endif %}
+                        </div>
+
+                        <div class="ai-message-content">
+                            {% if message.role == "assistant" %}
+                                {{ message.content|ai_markdown }}
+                            {% else %}
+                                {{ message.content }}
+                            {% endif %}
+                        </div>
+
+                        {% if message.attachments.all %}
+                        <div class="ai-message-attachments">
+                            {% for attachment in message.attachments.all %}
+                            <div class="ai-file-chip">
+                                <span class="ai-file-chip-icon">
+                                    {% if attachment.file_type == ".pdf" %}▤
+                                    {% elif attachment.file_type == ".png" or attachment.file_type == ".jpg" or attachment.file_type == ".jpeg" or attachment.file_type == ".webp" %}▧
+                                    {% elif attachment.file_type == ".docx" %}▤
+                                    {% elif attachment.file_type == ".xlsx" or attachment.file_type == ".csv" %}▦
+                                    {% else %}▧{% endif %}
+                                </span>
+                                <span class="ai-file-chip-name" title="{{ attachment.original_name }}">
+                                    {{ attachment.original_name }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="ai-message-meta">
+                            <span>{{ message.created_at|date:"Y/m/d - H:i" }}</span>
+
+                            {% if message.role == "assistant" %}
+                            <button
+                                type="button"
+                                class="ai-copy-message"
+                                onclick="copyMessage(this)"
+                            >نسخ الإجابة</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+
+            {% else %}
+            <div class="ai-welcome">
+                <div class="ai-welcome-icon">✦</div>
+
+                <h1>أهلاً بك في <span>MOMKEN AI</span></h1>
+
+                <p>
+                    مساحتك الذكية للتفكير والتعلم والبرمجة وتطوير الأفكار.
+                    اكتب سؤالك أو أرفق ملفًا أو صورة وابدأ مباشرة.
+                </p>
+
+                <div class="ai-suggestions-title">
+                    اكتشف ما يمكنك فعله — اقتراحات اختيارية
+                </div>
+
+                <div class="ai-suggestions">
+                    <button
+                        class="ai-suggestion"
+                        type="button"
+                        onclick="useSuggestion('ساعدني في تعلم Python من البداية مع خطة عملية.')"
+                    >
+                        <span class="ai-suggestion-icon">⌘</span>
+                        <strong>تعلم البرمجة</strong>
+                        <small>ابدأ رحلة تعلم Python والبرمجة.</small>
+                    </button>
+
+                    <button
+                        class="ai-suggestion"
+                        type="button"
+                        onclick="useSuggestion('اقترح لي فكرة مشروع برنامج إداري مبتكر واشرح مميزاته.')"
+                    >
+                        <span class="ai-suggestion-icon">◇</span>
+                        <strong>ابتكار مشروع</strong>
+                        <small>حوّل فكرتك إلى مشروع قابل للتطوير.</small>
+                    </button>
+
+                    <button
+                        class="ai-suggestion"
+                        type="button"
+                        onclick="useSuggestion('اشرح لي Django وكيف أبني به تطبيق ويب متكامل.')"
+                    >
+                        <span class="ai-suggestion-icon">⚙</span>
+                        <strong>مساعد البرمجة</strong>
+                        <small>افهم الأكواد وحل المشكلات التقنية.</small>
+                    </button>
+
+                    <button
+                        class="ai-suggestion"
+                        type="button"
+                        onclick="useSuggestion('ساعدني في تنظيم وإدارة مشروع تجاري باستخدام أدوات رقمية.')"
+                    >
+                        <span class="ai-suggestion-icon">▦</span>
+                        <strong>إدارة الأعمال</strong>
+                        <small>أفكار لتنظيم وإدارة الأعمال.</small>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- COMPOSER -->
+        <div class="ai-composer-area">
+
+            <form
+                class="ai-composer"
+                id="aiChatForm"
+                method="POST"
+                enctype="multipart/form-data"
+                action="{% url 'ai_assistant:send_message' conversation.id %}"
+            >
+                {% csrf_token %}
+
+                <textarea
+                    name="message"
+                    id="aiMessageInput"
+                    placeholder="اكتب رسالتك إلى MOMKEN AI..."
+                    rows="2"
+                    maxlength="8000"
+                    aria-label="رسالتك إلى المساعد الذكي"
+                ></textarea>
+
+                <div
+                    class="ai-attachments-preview"
+                    id="aiAttachmentsPreview"
+                    aria-live="polite"
+                ></div>
+
+                <div class="ai-composer-footer">
+                    <div class="ai-composer-tools">
+
+                        <input
+                            type="file"
+                            id="aiFileInput"
+                            name="files"
+                            multiple
+                            hidden
+                            accept=".pdf,.docx,.txt,.csv,.xlsx,.png,.jpg,.jpeg,.webp"
+                        >
+
+                        <button
+                            type="button"
+                            class="ai-attach-btn"
+                            id="aiAttachButton"
+                            title="إرفاق ملفات أو صور"
+                            aria-label="إرفاق ملفات أو صور"
+                        >
+                            <span>＋</span>
+                            <span class="ai-attach-label">إرفاق ملف</span>
+                        </button>
+
+                        <span class="ai-composer-hint">
+                            Enter للإرسال · Shift + Enter لسطر جديد
+                        </span>
+                    </div>
+
+                    <button
+                        class="ai-send"
+                        type="submit"
+                        id="aiSendButton"
+                        title="إرسال الرسالة"
+                        aria-label="إرسال الرسالة"
+                    >↑</button>
+                </div>
+            </form>
+
+            <p class="ai-disclaimer">
+                PDF · Word · Excel · CSV · TXT · PNG · JPG · WEBP
+                — حتى 5 ملفات، 10 ميجابايت لكل ملف.
+            </p>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(function () {
+    "use strict";
+
+    const workspace = document.getElementById("aiWorkspace");
+    const history = document.getElementById("aiHistory");
+    const overlay = document.getElementById("aiSidebarOverlay");
+
+    const input = document.getElementById("aiMessageInput");
+    const form = document.getElementById("aiChatForm");
+    const sendButton = document.getElementById("aiSendButton");
+    const messages = document.getElementById("aiMessages");
+    const search = document.getElementById("historySearch");
+
+    const fileInput = document.getElementById("aiFileInput");
+    const attachButton = document.getElementById("aiAttachButton");
+    const preview = document.getElementById("aiAttachmentsPreview");
+    const composer = document.querySelector(".ai-composer");
+
+    const MAX_FILES = 5;
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    const MAX_TOTAL_SIZE = 25 * 1024 * 1024;
+
+    const allowedExtensions = new Set([
+        ".pdf", ".docx", ".txt", ".csv", ".xlsx",
+        ".png", ".jpg", ".jpeg", ".webp"
+    ]);
+
+    let selectedFiles = [];
+    let objectUrls = [];
+
+    function extensionOf(name) {
+        const index = name.lastIndexOf(".");
+        return index >= 0 ? name.slice(index).toLowerCase() : "";
+    }
+
+    function formatSize(size) {
+        if (size < 1024) return size + " B";
+        if (size < 1024 * 1024) return (size / 1024).toFixed(1) + " KB";
+        return (size / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function isImage(file) {
+        return [".png", ".jpg", ".jpeg", ".webp"].includes(extensionOf(file.name));
+    }
+
+    function clearObjectUrls() {
+        objectUrls.forEach(url => URL.revokeObjectURL(url));
+        objectUrls = [];
+    }
+
+    function renderPreviews() {
+        clearObjectUrls();
+        preview.innerHTML = "";
+
+        if (!selectedFiles.length) {
+            preview.classList.remove("has-files");
+            return;
+        }
+
+        preview.classList.add("has-files");
+
+        selectedFiles.forEach((file, index) => {
+            const item = document.createElement("div");
+            item.className = "ai-preview-item";
+
+            if (isImage(file)) {
+                const image = document.createElement("img");
+                image.className = "ai-preview-image";
+                image.alt = file.name;
+
+                const url = URL.createObjectURL(file);
+                objectUrls.push(url);
+                image.src = url;
+
+                item.appendChild(image);
+            } else {
+                const icon = document.createElement("div");
+                icon.className = "ai-preview-file-icon";
+                icon.textContent = extensionOf(file.name) === ".pdf" ? "▤" : "▧";
+                item.appendChild(icon);
+            }
+
+            const name = document.createElement("span");
+            name.className = "ai-preview-name";
+            name.textContent = file.name;
+            name.title = file.name;
+
+            const size = document.createElement("span");
+            size.className = "ai-preview-size";
+            size.textContent = formatSize(file.size);
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "ai-preview-remove";
+            remove.textContent = "×";
+            remove.title = "إزالة الملف";
+            remove.setAttribute("aria-label", "إزالة " + file.name);
+
+            remove.addEventListener("click", function () {
+                selectedFiles.splice(index, 1);
+                syncFileInput();
+                renderPreviews();
+            });
+
+            item.appendChild(name);
+            item.appendChild(size);
+            item.appendChild(remove);
+            preview.appendChild(item);
+        });
+
+        const notice = document.createElement("div");
+        notice.className = "ai-file-notice";
+        notice.textContent =
+            selectedFiles.length + " ملف مرفق · " +
+            formatSize(selectedFiles.reduce((sum, file) => sum + file.size, 0)) +
+            " · يمكنك إزالة أي ملف قبل الإرسال.";
+
+        preview.appendChild(notice);
+    }
+
+    function syncFileInput() {
+        const transfer = new DataTransfer();
+
+        selectedFiles.forEach(file => transfer.items.add(file));
+        fileInput.files = transfer.files;
+    }
+
+    function addFiles(files) {
+        const incoming = Array.from(files);
+
+        for (const file of incoming) {
+            const extension = extensionOf(file.name);
+
+            if (!allowedExtensions.has(extension)) {
+                alert("نوع الملف غير مدعوم: " + file.name);
+                continue;
+            }
+
+            if (file.size > MAX_FILE_SIZE) {
+                alert("الملف أكبر من 10 ميجابايت: " + file.name);
+                continue;
+            }
+
+            if (selectedFiles.some(existing =>
+                existing.name === file.name &&
+                existing.size === file.size &&
+                existing.lastModified === file.lastModified
+            )) {
+                continue;
+            }
+
+            if (selectedFiles.length >= MAX_FILES) {
+                alert("يمكنك إرفاق 5 ملفات كحد أقصى.");
+                break;
+            }
+
+            const total = selectedFiles.reduce((sum, item) => sum + item.size, 0);
+
+            if (total + file.size > MAX_TOTAL_SIZE) {
+                alert("إجمالي حجم المرفقات لا يمكن أن يتجاوز 25 ميجابايت.");
+                break;
+            }
+
+            selectedFiles.push(file);
+        }
+
+        syncFileInput();
+        renderPreviews();
+    }
+
+    attachButton.addEventListener("click", function () {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", function () {
+        addFiles(fileInput.files);
+        syncFileInput();
+    });
+
+    /* Drag and drop */
+
+    ["dragenter", "dragover"].forEach(eventName => {
+        composer.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            composer.classList.add("drag-over");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+        composer.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            composer.classList.remove("drag-over");
+        });
+    });
+
+    composer.addEventListener("drop", function (event) {
+        if (event.dataTransfer && event.dataTransfer.files.length) {
+            addFiles(event.dataTransfer.files);
+        }
+    });
+
+    /* Textarea */
+
+    function resizeInput() {
+        if (!input) return;
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 180) + "px";
+    }
+
+    input.addEventListener("input", resizeInput);
+
+    input.addEventListener("keydown", function (event) {
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.isComposing
+        ) {
+            event.preventDefault();
+
+            if (input.value.trim() || selectedFiles.length) {
+                form.requestSubmit();
+            }
+        }
+    });
+
+    /* Form */
+
+    form.addEventListener("submit", function (event) {
+        const hasText = input.value.trim().length > 0;
+        const hasFiles = selectedFiles.length > 0;
+
+        if (!hasText && !hasFiles) {
+            event.preventDefault();
+            input.focus();
+            return;
+        }
+
+        if (sendButton) {
+            sendButton.disabled = true;
+            sendButton.textContent = "…";
+        }
+
+        if (attachButton) {
+            attachButton.disabled = true;
+        }
+    });
+
+    /* Suggestions */
+
+    window.useSuggestion = function (text) {
+        input.value = text;
+        resizeInput();
+        input.focus();
+    };
+
+    /* Scroll */
+
+    window.scrollToBottom = function () {
+        if (!messages) return;
+
+        messages.scrollTo({
+            top: messages.scrollHeight,
+            behavior: "smooth"
+        });
+    };
+
+    /* Sidebar */
+
+    function updateSidebarButtons(hidden) {
+        const inside = document.getElementById("aiSidebarToggle");
+        const outside = document.getElementById("aiTopSidebarToggle");
+
+        if (inside) {
+            inside.textContent = hidden ? "›" : "‹";
+            inside.title = hidden ? "إظهار القائمة الجانبية" : "إخفاء القائمة الجانبية";
+            inside.setAttribute("aria-expanded", String(!hidden));
+        }
+
+        if (outside) {
+            outside.textContent = hidden ? "☰" : "◫";
+            outside.title = hidden ? "إظهار سجل المحادثات" : "إخفاء سجل المحادثات";
+            outside.setAttribute("aria-expanded", String(!hidden));
+        }
+    }
+
+    window.toggleDesktopSidebar = function () {
+        if (!workspace) return;
+
+        if (window.innerWidth <= 760) {
+            window.toggleAIHistory();
+            return;
+        }
+
+        const hidden = workspace.classList.toggle("sidebar-hidden");
+        updateSidebarButtons(hidden);
+    };
+
+    document.getElementById("aiSidebarToggle").addEventListener("click", function () {
+        window.toggleDesktopSidebar();
+    });
+
+    window.toggleAIHistory = function () {
+        if (!history || !overlay) return;
+
+        const isOpen = history.classList.toggle("mobile-open");
+        overlay.classList.toggle("visible", isOpen);
+    };
+
+    /* Search */
+
+    if (search) {
+        search.addEventListener("input", function () {
+            const query = this.value.toLowerCase().trim();
+
+            document.querySelectorAll(".ai-history-item").forEach(item => {
+                const title = (item.dataset.title || "").toLowerCase();
+                item.style.display = title.includes(query) ? "flex" : "none";
+            });
+        });
+    }
+
+    /* Copy */
+
+    window.copyMessage = async function (button) {
+        const message = button.closest(".ai-message");
+        const content = message
+            ? message.querySelector(".ai-message-content")
+            : null;
+
+        if (!content) return;
+
+        try {
+            await navigator.clipboard.writeText(content.innerText);
+
+            const oldText = button.textContent;
+            button.textContent = "تم النسخ ✓";
+
+            setTimeout(() => {
+                button.textContent = oldText;
+            }, 1600);
+        } catch (error) {
+            button.textContent = "تعذر النسخ";
+        }
+    };
+
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 760 && history && overlay) {
+            history.classList.remove("mobile-open");
+            overlay.classList.remove("visible");
+        }
+    });
+
+    window.scrollToBottom();
+})();
+</script>
+{% endblock %}

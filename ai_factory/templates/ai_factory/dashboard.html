@@ -1,0 +1,821 @@
+{% extends "base.html" %}
+
+{% block title %}AI Development Center | MOMKEN BARAMEGY{% endblock %}
+
+{% block extra_css %}
+<style>
+.ai-center {
+    direction: rtl;
+    width: 100%;
+    max-width: 1600px;
+    margin: auto;
+    padding: 35px;
+    color: #F8FAFC;
+}
+
+/* HERO */
+
+.ai-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 245px;
+    padding: 38px;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(59,130,246,.28), transparent 35%),
+        linear-gradient(120deg, #172B49, #101B30 65%, #142B49);
+    border: 1px solid #2B4263;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 28px;
+}
+
+.ai-hero::after {
+    content: "AI";
+    position: absolute;
+    left: 35px;
+    top: -35px;
+    font-size: 190px;
+    font-weight: 900;
+    color: rgba(255,255,255,.035);
+    pointer-events: none;
+}
+
+.ai-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.ai-eyebrow {
+    color: #60A5FA;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.ai-hero h1 {
+    font-size: clamp(25px, 3vw, 37px);
+    font-weight: 850;
+    margin: 0 0 14px;
+    line-height: 1.5;
+}
+
+.ai-hero p {
+    color: #B7C7DC;
+    font-size: 15px;
+    line-height: 1.9;
+    max-width: 620px;
+    margin: 0;
+}
+
+.ai-hero-side {
+    position: relative;
+    z-index: 2;
+    min-width: 190px;
+    text-align: center;
+}
+
+.ai-orb {
+    width: 105px;
+    height: 105px;
+    border-radius: 30px;
+    margin: auto auto 15px;
+    display: grid;
+    place-items: center;
+    font-size: 43px;
+    background: linear-gradient(145deg, #2563EB, #0D9488);
+    box-shadow: 0 15px 45px rgba(37,99,235,.3);
+}
+
+.ai-connection {
+    color: #86EFAC;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ai-connection::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #22C55E;
+    border-radius: 50%;
+    margin-left: 7px;
+    box-shadow: 0 0 12px #22C55E;
+}
+
+/* SECTION HEADINGS */
+
+.ai-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 38px 0 20px;
+}
+
+.ai-section-heading h2 {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.ai-section-heading p {
+    color: #8295AE;
+    font-size: 13px;
+    margin: 7px 0 0;
+}
+
+/* STATS */
+
+.ai-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ai-stat {
+    position: relative;
+    overflow: hidden;
+    padding: 24px;
+    min-height: 155px;
+    border-radius: 19px;
+    background: linear-gradient(145deg, #1B2C45, #152338);
+    border: 1px solid #2A3E59;
+    transition: .25s;
+}
+
+.ai-stat:hover {
+    transform: translateY(-4px);
+    border-color: #4775B5;
+}
+
+.ai-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-stat-label {
+    color: #A9B8CA;
+    font-size: 13px;
+}
+
+.ai-stat-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    font-size: 20px;
+    background: rgba(59,130,246,.14);
+}
+
+.ai-stat strong {
+    display: block;
+    font-size: 36px;
+    margin-top: 15px;
+    font-weight: 850;
+}
+
+.stat-blue strong { color: #60A5FA; }
+.stat-purple strong { color: #C4B5FD; }
+.stat-pink strong { color: #F9A8D4; }
+.stat-green strong { color: #6EE7B7; }
+
+.ai-stat small {
+    display: block;
+    margin-top: 5px;
+    color: #71859F;
+    font-size: 12px;
+}
+
+/* WORKFLOW */
+
+.ai-workflow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.ai-workflow-item {
+    background: #182A42;
+    border: 1px solid #293F5D;
+    border-radius: 17px;
+    padding: 21px;
+    position: relative;
+}
+
+.ai-workflow-number {
+    width: 35px;
+    height: 35px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: #263F60;
+    color: #93C5FD;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.ai-workflow-item h3 {
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+.ai-workflow-item p {
+    color: #879BB5;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* PROJECTS */
+
+.ai-project-panel {
+    background: linear-gradient(145deg, #192B43, #142238);
+    border: 1px solid #2B405B;
+    border-radius: 21px;
+    overflow: hidden;
+}
+
+.ai-project-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 23px;
+    border-bottom: 1px solid #293D56;
+}
+
+.ai-project-toolbar h2 {
+    font-size: 19px;
+    margin: 0;
+}
+
+.ai-project-toolbar p {
+    color: #8295AE;
+    font-size: 12px;
+    margin: 7px 0 0;
+}
+
+.ai-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ai-search,
+.ai-select {
+    height: 43px;
+    border: 1px solid #354C69;
+    border-radius: 11px;
+    padding: 0 13px;
+    background: #101E32;
+    color: #E2E8F0;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.ai-search {
+    width: 220px;
+}
+
+.ai-select {
+    min-width: 150px;
+}
+
+.ai-search:focus,
+.ai-select:focus {
+    border-color: #3B82F6;
+}
+
+.ai-table-wrapper {
+    overflow-x: auto;
+}
+
+.ai-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+.ai-table th {
+    padding: 17px 20px;
+    text-align: right;
+    background: rgba(8,18,33,.25);
+    color: #91A4BC;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ai-table td {
+    padding: 19px 20px;
+    border-top: 1px solid #293D56;
+    color: #DCE6F2;
+    font-size: 13px;
+}
+
+.ai-table tbody tr {
+    transition: .2s;
+}
+
+.ai-table tbody tr:hover {
+    background: rgba(59,130,246,.06);
+}
+
+.ai-project-name {
+    font-weight: 750;
+    color: #F8FAFC;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.ai-project-subtitle {
+    color: #8498B2;
+    font-size: 11px;
+}
+
+.ai-customer {
+    color: #B6C7DB;
+}
+
+.ai-complexity {
+    color: #A5B4FC;
+    font-weight: 700;
+}
+
+.ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.status-pending {
+    color: #FCD34D;
+    background: rgba(217,153,27,.13);
+    border: 1px solid rgba(217,153,27,.25);
+}
+
+.status-approved {
+    color: #93C5FD;
+    background: rgba(59,130,246,.13);
+}
+
+.status-planning {
+    color: #C4B5FD;
+    background: rgba(139,92,246,.13);
+}
+
+.status-building {
+    color: #C4B5FD;
+    background: rgba(139,92,246,.13);
+}
+
+.status-review {
+    color: #F9A8D4;
+    background: rgba(236,72,153,.13);
+}
+
+.status-completed {
+    color: #6EE7B7;
+    background: rgba(16,185,129,.13);
+}
+
+.status-rejected,
+.status-failed,
+.status-cancelled {
+    color: #FCA5A5;
+    background: rgba(239,68,68,.13);
+}
+
+.ai-date {
+    color: #91A4BC;
+    font-size: 12px;
+}
+
+.ai-details-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    color: #93C5FD;
+    background: rgba(59,130,246,.12);
+    border: 1px solid rgba(59,130,246,.2);
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.ai-details-link:hover {
+    color: white;
+    background: #2563EB;
+}
+
+.ai-empty {
+    padding: 65px 20px;
+    text-align: center;
+}
+
+.ai-empty-icon {
+    width: 80px;
+    height: 80px;
+    display: grid;
+    place-items: center;
+    margin: auto auto 18px;
+    border-radius: 24px;
+    background: #223954;
+    font-size: 35px;
+}
+
+.ai-empty h3 {
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.ai-empty p {
+    color: #8498B2;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* FOOTER NOTE */
+
+.ai-note {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 19px;
+    border-radius: 15px;
+    background: rgba(37,99,235,.07);
+    border: 1px solid rgba(59,130,246,.2);
+    margin-top: 24px;
+}
+
+.ai-note-icon {
+    font-size: 23px;
+}
+
+.ai-note p {
+    color: #9CB0C9;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+    .ai-stats,
+    .ai-workflow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .ai-center {
+        padding: 15px;
+    }
+
+    .ai-hero {
+        padding: 25px;
+        min-height: auto;
+    }
+
+    .ai-hero-side {
+        display: none;
+    }
+
+    .ai-stats,
+    .ai-workflow {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-stat {
+        min-height: 130px;
+    }
+
+    .ai-project-toolbar {
+        align-items: stretch;
+    }
+
+    .ai-filters {
+        width: 100%;
+    }
+
+    .ai-search,
+    .ai-select {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ai-center">
+
+    <!-- HERO -->
+    <section class="ai-hero">
+        <div class="ai-hero-content">
+            <div class="ai-eyebrow">MOMKEN BARAMEGY / AI SYSTEM</div>
+
+            <h1>مركز تطوير المشاريع بالذكاء الاصطناعي</h1>
+
+            <p>
+                تحكم كامل في دورة تطوير البرامج، بداية من تحليل طلب العميل
+                وإعداد الخطة التقنية، مرورًا بموافقة الإدارة، وحتى مراجعة
+                المشروع واعتماده النهائي.
+            </p>
+        </div>
+
+        <div class="ai-hero-side">
+            <div class="ai-orb">🤖</div>
+            <div class="ai-connection">خدمة التحليل متاحة</div>
+        </div>
+    </section>
+
+
+    <!-- STATISTICS -->
+    <div class="ai-section-heading">
+        <div>
+            <h2>نظرة عامة على المشاريع</h2>
+            <p>متابعة حالة جميع المشاريع داخل مركز التطوير.</p>
+        </div>
+    </div>
+
+    <section class="ai-stats">
+
+        <div class="ai-stat stat-blue">
+            <div class="ai-stat-top">
+                <span class="ai-stat-label">تنتظر موافقة الإدارة</span>
+                <div class="ai-stat-icon">📋</div>
+            </div>
+            <strong>{{ pending_count }}</strong>
+            <small>خطط تحتاج إلى مراجعة</small>
+        </div>
+
+        <div class="ai-stat stat-purple">
+            <div class="ai-stat-top">
+                <span class="ai-stat-label">مشاريع قيد التنفيذ</span>
+                <div class="ai-stat-icon">⚙️</div>
+            </div>
+            <strong>{{ building_count }}</strong>
+            <small>مشاريع في مرحلة التطوير</small>
+        </div>
+
+        <div class="ai-stat stat-pink">
+            <div class="ai-stat-top">
+                <span class="ai-stat-label">تنتظر المراجعة النهائية</span>
+                <div class="ai-stat-icon">🔍</div>
+            </div>
+            <strong>{{ review_count }}</strong>
+            <small>مشاريع جاهزة لفحص الإدارة</small>
+        </div>
+
+        <div class="ai-stat stat-green">
+            <div class="ai-stat-top">
+                <span class="ai-stat-label">مشاريع مكتملة</span>
+                <div class="ai-stat-icon">✓</div>
+            </div>
+            <strong>{{ completed_count }}</strong>
+            <small>مشاريع تم اعتمادها</small>
+        </div>
+
+    </section>
+
+
+    <!-- WORKFLOW -->
+    <div class="ai-section-heading">
+        <div>
+            <h2>مراحل العمل</h2>
+            <p>دورة تنفيذ المشروع من الطلب إلى التسليم.</p>
+        </div>
+    </div>
+
+    <section class="ai-workflow">
+
+        <div class="ai-workflow-item">
+            <div class="ai-workflow-number">01</div>
+            <h3>تحليل الطلب</h3>
+            <p>يفهم الذكاء الاصطناعي متطلبات العميل ويجهز المواصفات الفنية.</p>
+        </div>
+
+        <div class="ai-workflow-item">
+            <div class="ai-workflow-number">02</div>
+            <h3>موافقة الإدارة</h3>
+            <p>تراجع الإدارة الخطة والتقنيات والتكلفة قبل السماح بالبدء.</p>
+        </div>
+
+        <div class="ai-workflow-item">
+            <div class="ai-workflow-number">03</div>
+            <h3>بناء البرنامج</h3>
+            <p>ينفذ وكيل البرمجة المشروع داخل بيئة تشغيل معزولة.</p>
+        </div>
+
+        <div class="ai-workflow-item">
+            <div class="ai-workflow-number">04</div>
+            <h3>المراجعة والتسليم</h3>
+            <p>تفحص الإدارة النتائج والاختبارات قبل اعتماد النسخة النهائية.</p>
+        </div>
+
+    </section>
+
+
+    <!-- PROJECTS -->
+    <div class="ai-section-heading">
+        <div>
+            <h2>إدارة المشاريع</h2>
+            <p>جميع الخطط والطلبات التي تم تحليلها بواسطة الذكاء الاصطناعي.</p>
+        </div>
+    </div>
+
+    <section class="ai-project-panel">
+
+        <div class="ai-project-toolbar">
+            <div>
+                <h2>سجل المشاريع</h2>
+                <p>يمكنك البحث عن مشروع أو تصفية النتائج حسب الحالة.</p>
+            </div>
+
+            <div class="ai-filters">
+                <input
+                    type="text"
+                    class="ai-search"
+                    id="aiSearch"
+                    placeholder="ابحث عن مشروع أو عميل..."
+                >
+
+                <select class="ai-select" id="aiStatusFilter">
+                    <option value="">جميع الحالات</option>
+                    <option value="pending">بانتظار الموافقة</option>
+                    <option value="approved">تمت الموافقة</option>
+                    <option value="planning">إعداد الخطة</option>
+                    <option value="building">قيد التنفيذ</option>
+                    <option value="review">المراجعة النهائية</option>
+                    <option value="completed">مكتمل</option>
+                    <option value="rejected">مرفوض</option>
+                    <option value="failed">فشل التنفيذ</option>
+                </select>
+            </div>
+        </div>
+
+        {% if plans %}
+
+        <div class="ai-table-wrapper">
+            <table class="ai-table" id="aiProjectsTable">
+
+                <thead>
+                    <tr>
+                        <th>اسم المشروع</th>
+                        <th>العميل</th>
+                        <th>التعقيد</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الطلب</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for plan in plans %}
+                    <tr
+                        data-search="{{ plan.project_name|lower }} {{ plan.customer.username|lower }}"
+                        data-status="{{ plan.status }}"
+                    >
+                        <td>
+                            <span class="ai-project-name">
+                                {{ plan.project_name }}
+                            </span>
+                            <span class="ai-project-subtitle">
+                                رقم المشروع #{{ plan.id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="ai-customer">
+                                {{ plan.customer.username }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="ai-complexity">
+                                {{ plan.estimated_complexity }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="ai-badge status-{{ plan.status }}">
+                                {{ plan.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="ai-date">
+                                {{ plan.created_at|date:"Y/m/d" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'ai_factory:plan_details' plan.id %}"
+                                class="ai-details-link"
+                            >
+                                عرض التفاصيل ←
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="ai-empty" id="aiNoResults" style="display:none;">
+            <div class="ai-empty-icon">🔎</div>
+            <h3>لا توجد نتائج مطابقة</h3>
+            <p>جرّب تغيير كلمات البحث أو اختيار حالة أخرى.</p>
+        </div>
+
+        {% else %}
+
+        <div class="ai-empty">
+            <div class="ai-empty-icon">📂</div>
+            <h3>لا توجد مشاريع حتى الآن</h3>
+            <p>
+                عندما يرسل العملاء طلباتهم ويحللها الذكاء الاصطناعي،
+                ستظهر جميع الخطط هنا لمراجعتها وإدارتها.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <div class="ai-note">
+        <div class="ai-note-icon">🔐</div>
+        <p>
+            جميع عمليات الموافقة والإدارة مخصصة للمستخدمين أصحاب الصلاحيات.
+            الموافقة على الخطة لا تبدأ التنفيذ تلقائيًا في المرحلة الحالية؛
+            سيتم ربطها بمحرك التنفيذ المعزول بعد تجهيز واختبار نظام الأمان.
+        </p>
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search = document.getElementById("aiSearch");
+    const filter = document.getElementById("aiStatusFilter");
+    const table = document.getElementById("aiProjectsTable");
+    const noResults = document.getElementById("aiNoResults");
+
+    if (!search || !filter || !table) return;
+
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+
+    function filterProjects() {
+        const query = search.value.trim().toLowerCase();
+        const status = filter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const text = row.dataset.search || "";
+            const rowStatus = row.dataset.status || "";
+
+            const matchesSearch = text.includes(query);
+            const matchesStatus = !status || rowStatus === status;
+
+            const visible = matchesSearch && matchesStatus;
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) visibleCount++;
+        });
+
+        noResults.style.display = visibleCount === 0 ? "block" : "none";
+        table.style.display = visibleCount === 0 ? "none" : "table";
+    }
+
+    search.addEventListener("input", filterProjects);
+    filter.addEventListener("change", filterProjects);
+
+});
+</script>
+{% endblock %}
