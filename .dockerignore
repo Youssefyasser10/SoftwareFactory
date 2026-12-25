@@ -1,0 +1,39 @@
+# Python environments
+venv/
+.venv/
+env/
+
+# Git
+.git/
+.gitignore
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django generated files
+staticfiles/
+media/
+
+# Local database
+db.sqlite3
+*.sqlite3
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+client_secret*.json
+clint*.json
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Reports and temporary files
+attachments_report.txt
+momken_drive_test.txt
