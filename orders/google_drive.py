@@ -29,12 +29,37 @@ class GoogleDriveStorage(Storage):
         return settings.DEBUG
 
     def _service(self):
+        required_settings = {
+            "GOOGLE_DRIVE_CLIENT_ID": getattr(
+                settings, "GOOGLE_DRIVE_CLIENT_ID", ""
+            ),
+            "GOOGLE_DRIVE_CLIENT_SECRET": getattr(
+                settings, "GOOGLE_DRIVE_CLIENT_SECRET", ""
+            ),
+            "GOOGLE_DRIVE_REFRESH_TOKEN": getattr(
+                settings, "GOOGLE_DRIVE_REFRESH_TOKEN", ""
+            ),
+            "GOOGLE_DRIVE_FOLDER_ID": getattr(
+                settings, "GOOGLE_DRIVE_FOLDER_ID", ""
+            ),
+        }
+
+        missing = [
+            key for key, value in required_settings.items()
+            if not value
+        ]
+
+        if missing:
+            raise ValueError(
+                f"Missing Google Drive settings: {', '.join(missing)}"
+            )
+
         credentials = Credentials(
             token=None,
-            refresh_token=settings.GOOGLE_DRIVE_REFRESH_TOKEN,
+            refresh_token=required_settings["GOOGLE_DRIVE_REFRESH_TOKEN"],
             token_uri="https://oauth2.googleapis.com/token",
-            client_id=settings.GOOGLE_DRIVE_CLIENT_ID,
-            client_secret=settings.GOOGLE_DRIVE_CLIENT_SECRET,
+            client_id=required_settings["GOOGLE_DRIVE_CLIENT_ID"],
+            client_secret=required_settings["GOOGLE_DRIVE_CLIENT_SECRET"],
             scopes=["https://www.googleapis.com/auth/drive.file"],
         )
 
@@ -59,22 +84,6 @@ class GoogleDriveStorage(Storage):
             return self.local_storage.save(name, content)
 
         try:
-            required_settings = {
-                "GOOGLE_DRIVE_CLIENT_ID": settings.GOOGLE_DRIVE_CLIENT_ID,
-                "GOOGLE_DRIVE_CLIENT_SECRET": settings.GOOGLE_DRIVE_CLIENT_SECRET,
-                "GOOGLE_DRIVE_REFRESH_TOKEN": settings.GOOGLE_DRIVE_REFRESH_TOKEN,
-                "GOOGLE_DRIVE_FOLDER_ID": settings.GOOGLE_DRIVE_FOLDER_ID,
-            }
-
-            missing = [
-                key for key, value in required_settings.items()
-                if not value
-            ]
-
-            if missing:
-                raise ValueError(
-                    f"Missing Google Drive settings: {', '.join(missing)}"
-                )
 
             service = self._service()
             original_name = os.path.basename(name)

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Database Diagnostic{% endblock %}
+
+{% block content %}
+
+<div dir="rtl" style="
+    max-width:800px;
+    margin:50px auto;
+    padding:30px;
+    background:#182438;
+    color:#F8FAFC;
+    border-radius:16px;
+">
+
+    <h2>فحص قاعدة بيانات MOMKEN BARAMEGY</h2>
+
+    <hr>
+
+    <p>نوع قاعدة البيانات: {{ database_vendor }}</p>
+
+    <p>عدد الأقسام: {{ categories }}</p>
+
+    <p>إجمالي البرامج: {{ programs }}</p>
+
+    <p>البرامج النشطة: {{ active_programs }}</p>
+
+    <p>البرامج غير النشطة: {{ inactive_programs }}</p>
+
+    <p>برامج بدون سعر: {{ missing_prices }}</p>
+
+    <p>إجمالي الخصائص: {{ features }}</p>
+
+    <p>الخصائص النشطة: {{ active_features }}</p>
+
+</div>
+
+{% endblock %}
