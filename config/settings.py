@@ -37,7 +37,7 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1,softwarefactory-f0ae8e10.reverhost.com"
+        "localhost,127.0.0.1,softwarefactory-f0ae8e10.reverhost.com,coliseum-peaceful-peacock.abasthan.app"
     ).split(",")
     if host.strip()
 ]
