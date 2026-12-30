@@ -2809,3 +2809,4 @@ def plans(request):
         "smartops/plans.html",
         context,
     )
+    
