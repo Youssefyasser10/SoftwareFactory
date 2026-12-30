@@ -1,0 +1,961 @@
+{% extends "smartops/base_smartops.html" %}
+{% load smartops_tags %}
+{% block title %}{{ table.name }} | SmartOps Hub{% endblock %}
+{% block page_name %}تفاصيل الجدول{% endblock %}
+{% block content %}
+
+<div class="so-table-detail">
+
+    <div class="so-table-breadcrumb">
+        <a href="{% url 'smartops:dashboard' %}">الرئيسية</a>
+        <span>/</span>
+        <a href="{% url 'smartops:modules' %}">الوحدات</a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_detail' module.id %}">
+            {{ module.name }}
+        </a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_tables' module.id %}">
+            الجداول
+        </a>
+        <span>/</span>
+        <strong>{{ table.name }}</strong>
+    </div>
+
+    <!-- TABLE HERO -->
+    <div class="so-table-hero">
+
+        <div class="so-table-hero-info">
+
+            <div class="so-table-icon">
+                <i data-lucide="database"></i>
+            </div>
+
+            <div>
+                <span class="so-eyebrow">TABLE WORKSPACE</span>
+                <h1>{{ table.name }}</h1>
+                <p>
+                    {{ table.description|default:"إدارة وتنظيم بيانات هذا الجدول." }}
+                </p>
+            </div>
+
+        </div>
+
+        <a
+            href="{% url 'smartops:module_tables' module.id %}"
+            class="so-table-back"
+        >
+            <i data-lucide="arrow-right"></i>
+            العودة للجداول
+        </a>
+
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="so-table-stats">
+
+        <div class="so-table-stat">
+            <div class="so-table-stat-icon blue">
+                <i data-lucide="columns-3"></i>
+            </div>
+
+            <div>
+                <span>عدد الحقول</span>
+                <strong>{{ fields_count }}</strong>
+            </div>
+        </div>
+
+        <div class="so-table-stat">
+            <div class="so-table-stat-icon purple">
+                <i data-lucide="database"></i>
+            </div>
+
+            <div>
+                <span>عدد السجلات</span>
+                <strong>{{ records_count }}</strong>
+            </div>
+        </div>
+
+        <div class="so-table-stat">
+            <div class="so-table-stat-icon green">
+                <i data-lucide="check-circle"></i>
+            </div>
+
+            <div>
+                <span>حالة الجدول</span>
+                <strong>
+                    {% if table.is_active %}نشط{% else %}متوقف{% endif %}
+                </strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FIELDS SECTION -->
+    <section class="so-fields-section">
+
+        <div class="so-section-heading">
+
+            <div>
+                <span class="so-eyebrow">FIELD BUILDER</span>
+                <h2>حقول الجدول</h2>
+                <p>خصص البيانات التي تريد تخزينها داخل هذا الجدول.</p>
+            </div>
+
+            <a
+                href="{% url 'smartops:field_create' module.id table.id %}"
+                class="so-primary-btn"
+            >
+                <i data-lucide="plus"></i>
+                إضافة حقل
+            </a>
+
+        </div>
+
+        {% if fields %}
+
+            <div class="so-fields-list">
+
+                {% for field in fields %}
+
+                    <article class="so-field-card">
+
+                        <div class="so-field-main">
+
+                            <div class="so-field-icon">
+
+                                {% if field.field_type == "text" %}
+                                    <i data-lucide="type"></i>
+                                {% elif field.field_type == "long_text" %}
+                                    <i data-lucide="align-left"></i>
+                                {% elif field.field_type == "integer" or field.field_type == "decimal" %}
+                                    <i data-lucide="hash"></i>
+                                {% elif field.field_type == "date" %}
+                                    <i data-lucide="calendar"></i>
+                                {% elif field.field_type == "boolean" %}
+                                    <i data-lucide="toggle-left"></i>
+                                {% elif field.field_type == "choice" %}
+                                    <i data-lucide="list"></i>
+                                {% elif field.field_type == "email" %}
+                                    <i data-lucide="mail"></i>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="so-field-information">
+
+                                <h3>{{ field.name }}</h3>
+
+                                <code>{{ field.key }}</code>
+
+                                <div class="so-field-meta">
+
+                                    <span>{{ field.get_field_type_display }}</span>
+
+                                    {% if field.is_required %}
+                                        <span class="so-required">مطلوب</span>
+                                    {% else %}
+                                        <span>اختياري</span>
+                                    {% endif %}
+
+                                </div>
+
+                                {% if field.field_type == "choice" %}
+                                    <div class="so-field-choices">
+                                        {% for choice in field.choices %}
+                                            <span>{{ choice }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                {% if field.default_value %}
+                                    <p class="so-field-default">
+                                        القيمة الافتراضية: {{ field.default_value }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="so-field-actions">
+
+                            <a
+                                href="{% url 'smartops:field_edit' module.id table.id field.id %}"
+                                class="so-field-action edit"
+                                title="تعديل الحقل"
+                            >
+                                <i data-lucide="pencil"></i>
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{% url 'smartops:field_delete' module.id table.id field.id %}"
+                                onsubmit="return confirm('هل أنت متأكد من حذف هذا الحقل؟');"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="so-field-action delete"
+                                    title="حذف الحقل"
+                                >
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="so-fields-empty">
+
+                <div class="so-empty-icon">
+                    <i data-lucide="columns-3"></i>
+                </div>
+
+                <h3>الجدول لا يحتوي على حقول بعد</h3>
+
+                <p>
+                    ابدأ بإضافة الحقول التي تحتاجها مثل الاسم والتاريخ
+                    والرقم والبريد الإلكتروني.
+                </p>
+
+                <a
+                    href="{% url 'smartops:field_create' module.id table.id %}"
+                    class="so-primary-btn"
+                >
+                    <i data-lucide="plus"></i>
+                    إنشاء أول حقل
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- RECORDS SECTION -->
+    <section class="so-records-section">
+
+        <div class="so-section-heading">
+
+            <div>
+                <span class="so-eyebrow">DATA RECORDS</span>
+                <h2>سجلات البيانات</h2>
+                <p>إدارة البيانات المحفوظة داخل هذا الجدول.</p>
+            </div>
+
+            {% if fields %}
+                <a
+                    href="{% url 'smartops:record_create' module.id table.id %}"
+                    class="so-primary-btn"
+                >
+                    <i data-lucide="plus"></i>
+                    إضافة سجل جديد
+                </a>
+            {% endif %}
+
+        </div>
+
+        {% if not fields %}
+
+            <div class="so-records-empty">
+
+                <i data-lucide="columns-3"></i>
+
+                <div>
+                    <h3>أضف حقول الجدول أولاً</h3>
+                    <p>
+                        يجب إنشاء حقل واحد على الأقل قبل البدء في إضافة البيانات.
+                    </p>
+                </div>
+
+            </div>
+
+        {% elif records %}
+
+            <div class="so-records-table-wrapper">
+
+                <table class="so-records-table">
+
+                    <thead>
+                        <tr>
+                            <th class="so-record-number">#</th>
+
+                            {% for field in fields %}
+                                <th>{{ field.name }}</th>
+                            {% endfor %}
+
+                            <th>تاريخ الإنشاء</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in records %}
+
+                            <tr>
+
+                                <td class="so-record-number">
+                                    {{ forloop.counter }}
+                                </td>
+
+                                {% for field in fields %}
+
+                                    <td>
+
+                                        {% with value=record.data|get_item:field.key %}
+
+                                            {% if value == None %}
+                                                <span class="so-empty-value">—</span>
+
+                                            {% elif field.field_type == "boolean" %}
+
+                                                {% if value %}
+                                                    <span class="so-value-yes">
+                                                        <i data-lucide="check"></i>
+                                                        نعم
+                                                    </span>
+                                                {% else %}
+                                                    <span class="so-value-no">
+                                                        <i data-lucide="x"></i>
+                                                        لا
+                                                    </span>
+                                                {% endif %}
+
+                                            {% elif field.field_type == "long_text" %}
+                                                <span class="so-record-text">
+                                                    {{ value|truncatechars:60 }}
+                                                </span>
+
+                                            {% else %}
+                                                <span class="so-record-text">
+                                                    {{ value|default:"—" }}
+                                                </span>
+                                            {% endif %}
+
+                                        {% endwith %}
+
+                                    </td>
+
+                                {% endfor %}
+
+                                <td class="so-record-date">
+                                    {{ record.created_at|date:"Y/m/d" }}
+                                </td>
+
+                                <td>
+
+                                    <div class="so-record-actions">
+
+                                        <a
+                                            href="{% url 'smartops:record_edit' module.id table.id record.id %}"
+                                            class="so-record-action edit"
+                                            title="تعديل السجل"
+                                        >
+                                            <i data-lucide="pencil"></i>
+                                        </a>
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'smartops:record_delete' module.id table.id record.id %}"
+                                            onsubmit="return confirm('هل أنت متأكد من حذف هذا السجل؟');"
+                                        >
+                                            {% csrf_token %}
+
+                                            <button
+                                                type="submit"
+                                                class="so-record-action delete"
+                                                title="حذف السجل"
+                                            >
+                                                <i data-lucide="trash-2"></i>
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if records_count > 20 %}
+                <div class="so-records-footer">
+                    يتم عرض أول 20 سجلاً من إجمالي {{ records_count }} سجل.
+                </div>
+            {% endif %}
+
+        {% else %}
+
+            <div class="so-records-empty">
+
+                <i data-lucide="database"></i>
+
+                <div>
+                    <h3>لا توجد سجلات حتى الآن</h3>
+                    <p>
+                        ابدأ بإضافة أول سجل لتخزين البيانات داخل هذا الجدول.
+                    </p>
+
+                    <a
+                        href="{% url 'smartops:record_create' module.id table.id %}"
+                        class="so-primary-btn"
+                    >
+                        <i data-lucide="plus"></i>
+                        إضافة أول سجل
+                    </a>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<style>
+
+.so-table-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    color: #f1f5f9;
+}
+
+.so-table-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.so-table-breadcrumb a {
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.so-table-breadcrumb a:hover,
+.so-table-breadcrumb strong {
+    color: #60a5fa;
+}
+
+.so-table-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 27px;
+    border: 1px solid rgba(148,163,184,.12);
+    border-radius: 19px;
+    background:
+        radial-gradient(circle at 10% 20%, rgba(37,99,235,.15), transparent 35%),
+        #131f34;
+}
+
+.so-table-hero-info {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.so-table-icon {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    color: #60a5fa;
+    background: rgba(37,99,235,.16);
+}
+
+.so-table-icon svg {
+    width: 27px;
+    height: 27px;
+}
+
+.so-eyebrow {
+    color: #60a5fa;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.so-table-hero h1 {
+    margin: 5px 0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.so-table-hero p,
+.so-section-heading p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.so-table-back,
+.so-primary-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 11px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.so-table-back {
+    color: #cbd5e1;
+    border: 1px solid rgba(148,163,184,.16);
+    background: #192943;
+}
+
+.so-table-back:hover {
+    color: white;
+    background: #223653;
+}
+
+.so-primary-btn {
+    color: white;
+    border: 1px solid #3b82f6;
+    background: #2563eb;
+}
+
+.so-primary-btn:hover {
+    color: white;
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.so-table-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.so-table-stat {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 19px;
+    border: 1px solid rgba(148,163,184,.11);
+    border-radius: 15px;
+    background: #131f34;
+}
+
+.so-table-stat-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+}
+
+.so-table-stat-icon.blue {
+    color: #60a5fa;
+    background: rgba(59,130,246,.14);
+}
+
+.so-table-stat-icon.purple {
+    color: #c084fc;
+    background: rgba(168,85,247,.14);
+}
+
+.so-table-stat-icon.green {
+    color: #4ade80;
+    background: rgba(34,197,94,.12);
+}
+
+.so-table-stat span {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.so-table-stat strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 19px;
+}
+
+.so-fields-section,
+.so-records-section {
+    padding: 23px;
+    border: 1px solid rgba(148,163,184,.11);
+    border-radius: 17px;
+    background: #131f34;
+}
+
+.so-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.so-section-heading h2 {
+    margin: 5px 0;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.so-fields-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.so-field-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 16px;
+    border: 1px solid rgba(148,163,184,.10);
+    border-radius: 13px;
+    background: #182438;
+    transition: .2s ease;
+}
+
+.so-field-card:hover {
+    border-color: rgba(59,130,246,.35);
+}
+
+.so-field-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    min-width: 0;
+}
+
+.so-field-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: #60a5fa;
+    background: rgba(59,130,246,.13);
+}
+
+.so-field-information h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.so-field-information code {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.so-field-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 9px;
+}
+
+.so-field-meta span,
+.so-field-choices span {
+    padding: 4px 9px;
+    border-radius: 7px;
+    color: #cbd5e1;
+    background: rgba(148,163,184,.09);
+    font-size: 10px;
+}
+
+.so-field-meta .so-required {
+    color: #fca5a5;
+    background: rgba(239,68,68,.10);
+}
+
+.so-field-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 9px;
+}
+
+.so-field-default {
+    margin: 8px 0 0;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.so-field-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.so-field-actions form {
+    margin: 0;
+}
+
+.so-field-action {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(148,163,184,.13);
+    border-radius: 9px;
+    cursor: pointer;
+    background: #22324a;
+}
+
+.so-field-action.edit {
+    color: #60a5fa;
+}
+
+.so-field-action.delete {
+    color: #f87171;
+}
+
+.so-field-action:hover {
+    filter: brightness(1.2);
+}
+
+.so-fields-empty {
+    padding: 42px 20px;
+    text-align: center;
+    border: 1px dashed rgba(148,163,184,.2);
+    border-radius: 14px;
+    background: rgba(15,23,42,.25);
+}
+
+.so-empty-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 15px;
+    border-radius: 16px;
+    color: #60a5fa;
+    background: rgba(59,130,246,.13);
+}
+
+.so-fields-empty h3,
+.so-records-empty h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.so-fields-empty p,
+.so-records-empty p {
+    margin: 0 auto 17px;
+    max-width: 480px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.so-records-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgba(148,163,184,.12);
+    border-radius: 12px;
+}
+
+.so-records-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.so-records-table th {
+    padding: 15px 14px;
+    color: #94a3b8;
+    background: #192943;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.so-records-table td {
+    padding: 14px;
+    border-top: 1px solid rgba(148,163,184,.09);
+    color: #e2e8f0;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.so-records-table tbody tr {
+    background: #182438;
+    transition: .2s ease;
+}
+
+.so-records-table tbody tr:hover {
+    background: #20314a;
+}
+
+.so-record-number {
+    width: 45px;
+    color: #64748b !important;
+}
+
+.so-record-text {
+    display: inline-block;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+.so-empty-value {
+    color: #64748b;
+}
+
+.so-record-date {
+    color: #94a3b8 !important;
+}
+
+.so-value-yes,
+.so-value-no {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+}
+
+.so-value-yes {
+    color: #4ade80;
+    background: rgba(34,197,94,.10);
+}
+
+.so-value-no {
+    color: #f87171;
+    background: rgba(239,68,68,.10);
+}
+
+.so-record-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.so-record-actions form {
+    margin: 0;
+}
+
+.so-record-action {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(148,163,184,.13);
+    border-radius: 8px;
+    cursor: pointer;
+    background: #22324a;
+}
+
+.so-record-action.edit {
+    color: #60a5fa;
+}
+
+.so-record-action.delete {
+    color: #f87171;
+}
+
+.so-record-action:hover {
+    filter: brightness(1.25);
+}
+
+.so-records-footer {
+    margin-top: 15px;
+    color: #94a3b8;
+    font-size: 11px;
+    text-align: center;
+}
+
+.so-records-empty {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 22px;
+    border: 1px dashed rgba(148,163,184,.18);
+    border-radius: 12px;
+    background: #182438;
+}
+
+.so-records-empty > svg {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    color: #60a5fa;
+}
+
+.so-records-empty p {
+    margin: 0 0 12px;
+}
+
+@media (max-width: 700px) {
+
+    .so-table-hero {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .so-table-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .so-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .so-field-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .so-field-actions {
+        align-self: flex-end;
+    }
+
+    .so-fields-section,
+    .so-records-section {
+        padding: 16px;
+    }
+
+    .so-records-empty {
+        align-items: flex-start;
+    }
+
+}
+
+</style>
+
+{% endblock %}

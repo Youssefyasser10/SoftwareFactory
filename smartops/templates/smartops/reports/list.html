@@ -1,0 +1,576 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}التقارير | SmartOps Hub{% endblock %}
+{% block page_name %}التقارير{% endblock %}
+{% block nav_reports %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.so-reports {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: #F8FAFC;
+}
+
+.so-reports-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 28px;
+    border: 1px solid #263B58;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #182B45, #111C30);
+}
+
+.so-reports-hero h2 {
+    margin: 0 0 9px;
+    font-size: 25px;
+}
+
+.so-reports-hero p {
+    margin: 0;
+    color: #94A3B8;
+    line-height: 1.8;
+}
+
+.so-report-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 19px;
+    border: 0;
+    border-radius: 11px;
+    background: #2563EB;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+.so-report-primary-btn:hover {
+    background: #1D4ED8;
+    transform: translateY(-2px);
+    color: #fff;
+}
+
+.so-report-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.so-report-stat {
+    padding: 21px;
+    background: #182438;
+    border: 1px solid #263B58;
+    border-radius: 16px;
+}
+
+.so-report-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+.so-report-stat-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #2563EB22;
+    color: #60A5FA;
+}
+
+.so-report-stat strong {
+    display: block;
+    font-size: 29px;
+    color: #F8FAFC;
+}
+
+.so-report-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.so-report-search {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 420px;
+}
+
+.so-report-search input {
+    width: 100%;
+    padding: 12px 42px 12px 14px;
+    color: #F8FAFC;
+    background: #182438;
+    border: 1px solid #263B58;
+    border-radius: 11px;
+    outline: none;
+}
+
+.so-report-search input:focus {
+    border-color: #3B82F6;
+}
+
+.so-report-search i {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+}
+
+.so-report-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.so-report-filter {
+    padding: 9px 15px;
+    color: #94A3B8;
+    background: #182438;
+    border: 1px solid #263B58;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.so-report-filter.active,
+.so-report-filter:hover {
+    color: #fff;
+    background: #2563EB;
+    border-color: #2563EB;
+}
+
+.so-reports-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.so-report-card {
+    padding: 21px;
+    background: #182438;
+    border: 1px solid #263B58;
+    border-radius: 16px;
+    transition: .2s;
+}
+
+.so-report-card:hover {
+    border-color: #3B82F6;
+    transform: translateY(-2px);
+}
+
+.so-report-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.so-report-card-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #2563EB22;
+    color: #60A5FA;
+}
+
+.so-report-status {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.so-report-status.active {
+    color: #4ADE80;
+    background: #14532D44;
+}
+
+.so-report-status.inactive {
+    color: #FBBF24;
+    background: #78350F44;
+}
+
+.so-report-card h3 {
+    margin: 17px 0 7px;
+    font-size: 17px;
+}
+
+.so-report-card p {
+    min-height: 42px;
+    margin: 0;
+    color: #94A3B8;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.so-report-meta {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 15px 0;
+    margin-top: 13px;
+    border-top: 1px solid #263B58;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.so-report-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.so-report-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.so-report-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    background: #111C30;
+    color: #CBD5E1;
+    text-decoration: none;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.so-report-action:hover {
+    color: #fff;
+    border-color: #3B82F6;
+}
+
+.so-report-action.primary {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #fff;
+}
+
+.so-report-action.danger:hover {
+    border-color: #EF4444;
+    color: #F87171;
+}
+
+.so-report-empty {
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+    text-align: center;
+    border: 1px dashed #334155;
+    border-radius: 16px;
+    background: #182438;
+}
+
+.so-report-empty i {
+    color: #60A5FA;
+    margin-bottom: 15px;
+}
+
+.so-report-empty h3 {
+    margin: 0 0 9px;
+}
+
+.so-report-empty p {
+    color: #94A3B8;
+}
+
+.so-report-empty a {
+    display: inline-flex;
+    margin-top: 12px;
+}
+
+@media (max-width: 800px) {
+    .so-reports-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-report-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .so-reports-hero {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="so-reports">
+
+    <!-- Hero -->
+    <section class="so-reports-hero">
+        <div>
+            <h2>مركز التقارير والتحليلات</h2>
+            <p>
+                أنشئ تقارير مخصصة من بيانات وحداتك وجداولك،
+                ونظم معلوماتك في مكان واحد.
+            </p>
+        </div>
+
+        <a href="{% url 'smartops:report_create' %}"
+           class="so-report-primary-btn">
+            <i data-lucide="plus"></i>
+            إنشاء تقرير جديد
+        </a>
+    </section>
+
+    <!-- Statistics -->
+    <section class="so-report-stats">
+
+        <div class="so-report-stat">
+            <div class="so-report-stat-top">
+                <span>إجمالي التقارير</span>
+                <span class="so-report-stat-icon">
+                    <i data-lucide="files"></i>
+                </span>
+            </div>
+            <strong>{{ reports_count }}</strong>
+        </div>
+
+        <div class="so-report-stat">
+            <div class="so-report-stat-top">
+                <span>التقارير النشطة</span>
+                <span class="so-report-stat-icon">
+                    <i data-lucide="check-circle"></i>
+                </span>
+            </div>
+            <strong>{{ active_reports_count }}</strong>
+        </div>
+
+        <div class="so-report-stat">
+            <div class="so-report-stat-top">
+                <span>التقارير المتوقفة</span>
+                <span class="so-report-stat-icon">
+                    <i data-lucide="pause-circle"></i>
+                </span>
+            </div>
+            <strong>{{ inactive_reports_count }}</strong>
+        </div>
+
+    </section>
+
+    <!-- Toolbar -->
+    <section class="so-report-toolbar">
+
+        <div class="so-report-search">
+            <i data-lucide="search"></i>
+            <input
+                type="text"
+                id="reportSearch"
+                placeholder="ابحث عن تقرير..."
+            >
+        </div>
+
+        <div class="so-report-filters">
+            <button type="button"
+                    class="so-report-filter active"
+                    data-filter="all">
+                الكل
+            </button>
+
+            <button type="button"
+                    class="so-report-filter"
+                    data-filter="active">
+                نشطة
+            </button>
+
+            <button type="button"
+                    class="so-report-filter"
+                    data-filter="inactive">
+                متوقفة
+            </button>
+        </div>
+
+    </section>
+
+    <!-- Reports -->
+    <section class="so-reports-grid" id="reportsGrid">
+
+        {% for report in reports %}
+
+        <article class="so-report-card"
+                 data-name="{{ report.name|lower }}"
+                 data-status="{% if report.is_active %}active{% else %}inactive{% endif %}">
+
+            <div class="so-report-card-top">
+
+                <span class="so-report-card-icon">
+                    {% if report.report_type == "chart" %}
+                        <i data-lucide="chart-column"></i>
+                    {% elif report.report_type == "summary" %}
+                        <i data-lucide="calculator"></i>
+                    {% elif report.report_type == "grouped" %}
+                        <i data-lucide="layers"></i>
+                    {% else %}
+                        <i data-lucide="table"></i>
+                    {% endif %}
+                </span>
+
+                <span class="so-report-status {% if report.is_active %}active{% else %}inactive{% endif %}">
+                    {% if report.is_active %}
+                        نشط
+                    {% else %}
+                        متوقف
+                    {% endif %}
+                </span>
+
+            </div>
+
+            <h3>{{ report.name }}</h3>
+
+            <p>
+                {{ report.description|default:"لا يوجد وصف لهذا التقرير."|truncatechars:120 }}
+            </p>
+
+            <div class="so-report-meta">
+
+                <span>
+                    <i data-lucide="folder"></i>
+                    {{ report.module.name }}
+                </span>
+
+                <span>
+                    <i data-lucide="database"></i>
+                    {{ report.table.name }}
+                </span>
+
+                <span>
+                    <i data-lucide="calendar"></i>
+                    {{ report.created_at|date:"Y/m/d" }}
+                </span>
+
+            </div>
+
+            <div class="so-report-actions">
+
+                <a href="{% url 'smartops:report_detail' report.id %}"
+                   class="so-report-action primary">
+                    <i data-lucide="eye"></i>
+                    عرض التقرير
+                </a>
+
+                <form method="post"
+                      action="{% url 'smartops:report_toggle' report.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="so-report-action">
+                        {% if report.is_active %}
+                            <i data-lucide="pause"></i>
+                            إيقاف
+                        {% else %}
+                            <i data-lucide="play"></i>
+                            تفعيل
+                        {% endif %}
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{% url 'smartops:report_delete' report.id %}"
+                      onsubmit="return confirm('هل أنت متأكد من حذف هذا التقرير؟');">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="so-report-action danger">
+                        <i data-lucide="trash-2"></i>
+                        حذف
+                    </button>
+                </form>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="so-report-empty">
+            <i data-lucide="file-chart-column" width="45" height="45"></i>
+            <h3>لا توجد تقارير حتى الآن</h3>
+            <p>ابدأ بإنشاء أول تقرير مخصص من بيانات النظام.</p>
+
+            <a href="{% url 'smartops:report_create' %}"
+               class="so-report-primary-btn">
+                <i data-lucide="plus"></i>
+                إنشاء أول تقرير
+            </a>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search = document.getElementById("reportSearch");
+    const cards = document.querySelectorAll(".so-report-card");
+    const filters = document.querySelectorAll(".so-report-filter");
+
+    let currentFilter = "all";
+
+    function filterReports() {
+
+        const query = search.value.trim().toLowerCase();
+
+        cards.forEach(card => {
+
+            const name = card.dataset.name || "";
+            const status = card.dataset.status || "";
+
+            const matchesSearch = name.includes(query);
+
+            const matchesFilter =
+                currentFilter === "all" ||
+                status === currentFilter;
+
+            card.style.display =
+                matchesSearch && matchesFilter ? "" : "none";
+        });
+    }
+
+    search.addEventListener("input", filterReports);
+
+    filters.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            filters.forEach(item => item.classList.remove("active"));
+
+            this.classList.add("active");
+
+            currentFilter = this.dataset.filter;
+
+            filterReports();
+        });
+    });
+
+});
+</script>
+{% endblock %}

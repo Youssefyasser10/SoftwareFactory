@@ -1,0 +1,543 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}جداول {{ module.name }} | SmartOps Hub{% endblock %}
+{% block page_name %}إدارة الجداول{% endblock %}
+
+{% block content %}
+
+<div class="so-tables-page">
+
+    <div class="so-tables-breadcrumb">
+        <a href="{% url 'smartops:dashboard' %}">الرئيسية</a>
+        <span>/</span>
+        <a href="{% url 'smartops:modules' %}">الوحدات</a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_detail' module.id %}">
+            {{ module.name }}
+        </a>
+        <span>/</span>
+        <span>الجداول</span>
+    </div>
+
+    <header class="so-tables-header">
+        <div>
+            <span class="so-tables-eyebrow">DATA MANAGEMENT</span>
+            <h1>إدارة الجداول</h1>
+            <p>أنشئ ونظّم جداول البيانات الخاصة بوحدة {{ module.name }}.</p>
+        </div>
+
+        <a href="{% url 'smartops:table_create' module.id %}"
+           class="so-table-create-btn">
+            <i data-lucide="plus"></i>
+            إنشاء جدول جديد
+        </a>
+    </header>
+
+    <section class="so-tables-summary">
+
+        <div class="so-tables-summary-card">
+            <div class="so-tables-summary-icon">
+                <i data-lucide="database"></i>
+            </div>
+            <div>
+                <span>إجمالي الجداول</span>
+                <strong>{{ tables_count }}</strong>
+            </div>
+        </div>
+
+        <div class="so-tables-summary-card">
+            <div class="so-tables-summary-icon purple">
+                <i data-lucide="columns-3"></i>
+            </div>
+            <div>
+                <span>إجمالي الحقول</span>
+                <strong>{{ total_fields }}</strong>
+            </div>
+        </div>
+
+        <div class="so-tables-summary-card">
+            <div class="so-tables-summary-icon green">
+                <i data-lucide="rows-3"></i>
+            </div>
+            <div>
+                <span>إجمالي السجلات</span>
+                <strong>{{ total_records }}</strong>
+            </div>
+        </div>
+
+    </section>
+
+    {% if tables %}
+
+        <div class="so-tables-toolbar">
+            <div class="so-tables-search">
+                <i data-lucide="search"></i>
+                <input
+                    type="search"
+                    id="tableSearch"
+                    placeholder="ابحث عن جدول..."
+                >
+            </div>
+        </div>
+
+        <section class="so-tables-grid" id="tablesGrid">
+
+            {% for table in tables %}
+
+                <article class="so-table-card"
+                         data-name="{{ table.name|lower }}">
+
+                    <div class="so-table-card-top">
+                        <div class="so-table-card-icon">
+                            <i data-lucide="table"></i>
+                        </div>
+
+                        <span class="so-table-card-status">
+                            {% if table.is_active %}
+                                نشط
+                            {% else %}
+                                متوقف
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <h3>{{ table.name }}</h3>
+
+                    <p>
+                        {{ table.description|default:"لا يوجد وصف لهذا الجدول."|truncatechars:100 }}
+                    </p>
+
+                    <div class="so-table-card-info">
+                        <span>
+                            <i data-lucide="columns-3"></i>
+                            {{ table.fields.count }} حقل
+                        </span>
+
+                        <span>
+                            <i data-lucide="rows-3"></i>
+                            {{ table.records.count }} سجل
+                        </span>
+                    </div>
+
+                   <div class="so-table-card-footer">
+                        <span>
+                            {{ table.created_at|date:"Y/m/d" }}
+                        </span>
+
+                        <a
+                            href="{% url 'smartops:table_detail' module.id table.id %}"
+                            class="so-open-table-btn"
+                        >
+                            فتح الجدول
+                            <i data-lucide="arrow-left"></i>
+                        </a>
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+        <div class="so-tables-no-results" id="tablesNoResults">
+            لا توجد جداول تطابق البحث.
+        </div>
+
+    {% else %}
+
+        <section class="so-tables-empty">
+
+            <div class="so-tables-empty-icon">
+                <i data-lucide="database"></i>
+            </div>
+
+            <h2>لم تنشئ أي جدول حتى الآن</h2>
+
+            <p>
+                ابدأ بإنشاء أول جدول لتنظيم بياناتك.
+                يمكنك بعد ذلك إضافة الحقول وتسجيل البيانات.
+            </p>
+
+            <a href="{% url 'smartops:table_create' module.id %}"
+               class="so-table-create-btn">
+                <i data-lucide="plus"></i>
+                إنشاء أول جدول
+            </a>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+<style>
+
+.so-tables-page {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding-bottom: 35px;
+}
+
+.so-tables-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-tables-breadcrumb a {
+    color: var(--so-muted);
+    text-decoration: none;
+}
+
+.so-tables-breadcrumb a:hover {
+    color: var(--so-primary);
+}
+
+.so-tables-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.so-tables-eyebrow {
+    color: var(--so-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.so-tables-header h1 {
+    color: var(--so-text);
+    font-size: 25px;
+    margin: 7px 0;
+}
+
+.so-tables-header p {
+    color: var(--so-muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.so-table-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 17px;
+    color: white;
+    background: #2563eb;
+    border: 1px solid #3b82f6;
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.so-table-create-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.so-table-create-btn i {
+    width: 17px;
+    height: 17px;
+}
+
+.so-tables-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.so-tables-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 19px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 15px;
+}
+
+.so-tables-summary-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: #60a5fa;
+    background: rgba(59,130,246,.13);
+}
+
+.so-tables-summary-icon.purple {
+    color: #c084fc;
+    background: rgba(168,85,247,.13);
+}
+
+.so-tables-summary-icon.green {
+    color: #4ade80;
+    background: rgba(34,197,94,.13);
+}
+
+.so-tables-summary-card span {
+    display: block;
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-tables-summary-card strong {
+    display: block;
+    margin-top: 5px;
+    color: var(--so-text);
+    font-size: 23px;
+}
+
+.so-tables-toolbar {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.so-tables-search {
+    width: min(100%, 380px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 13px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 10px;
+}
+
+.so-tables-search i {
+    width: 17px;
+    color: var(--so-muted);
+}
+
+.so-tables-search input {
+    width: 100%;
+    height: 43px;
+    color: var(--so-text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.so-tables-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.so-table-card {
+    padding: 20px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 15px;
+    transition: .2s;
+}
+
+.so-table-card:hover {
+    border-color: rgba(59,130,246,.45);
+    transform: translateY(-3px);
+}
+
+.so-table-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.so-table-card-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: #60a5fa;
+    background: rgba(59,130,246,.13);
+}
+
+.so-table-card-status {
+    color: #4ade80;
+    background: rgba(34,197,94,.10);
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 11px;
+}
+
+.so-table-card h3 {
+    color: var(--so-text);
+    font-size: 16px;
+    margin: 18px 0 8px;
+}
+
+.so-table-card p {
+    min-height: 42px;
+    color: var(--so-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.so-table-card-info {
+    display: flex;
+    gap: 16px;
+    padding: 13px 0;
+    border-top: 1px solid var(--so-border);
+    border-bottom: 1px solid var(--so-border);
+}
+
+.so-table-card-info span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--so-muted);
+    font-size: 11px;
+}
+
+.so-table-card-info i {
+    width: 14px;
+    height: 14px;
+}
+
+.so-table-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    color: var(--so-muted);
+    font-size: 10px;
+}
+
+.so-table-coming-soon {
+    color: #60a5fa;
+}
+
+.so-tables-empty {
+    padding: 55px 20px;
+    text-align: center;
+    background: var(--so-surface);
+    border: 1px dashed rgba(148,163,184,.25);
+    border-radius: 17px;
+}
+
+.so-tables-empty-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 18px;
+    display: grid;
+    place-items: center;
+    color: #60a5fa;
+    background: rgba(59,130,246,.13);
+    border-radius: 17px;
+}
+
+.so-tables-empty h2 {
+    color: var(--so-text);
+    font-size: 18px;
+}
+
+.so-tables-empty p {
+    max-width: 440px;
+    margin: 10px auto 22px;
+    color: var(--so-muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.so-tables-no-results {
+    display: none;
+    padding: 20px;
+    text-align: center;
+    color: var(--so-muted);
+    font-size: 13px;
+}
+
+@media(max-width: 1000px) {
+    .so-tables-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .so-tables-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .so-tables-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .so-tables-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-tables-empty {
+        padding: 35px 15px;
+    }
+}
+.so-open-table-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    color: #60a5fa;
+    background: rgba(37, 99, 235, .12);
+    border: 1px solid rgba(59, 130, 246, .2);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.so-open-table-btn:hover {
+    color: #fff;
+    background: #2563eb;
+    border-color: #3b82f6;
+}
+
+.so-open-table-btn i {
+    width: 14px;
+    height: 14px;
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const search = document.getElementById("tableSearch");
+    const cards = document.querySelectorAll(".so-table-card");
+    const noResults = document.getElementById("tablesNoResults");
+
+    if (!search) return;
+
+    search.addEventListener("input", function () {
+        const query = search.value.trim().toLowerCase();
+        let count = 0;
+
+        cards.forEach(function (card) {
+            const visible = (card.dataset.name || "").includes(query);
+            card.style.display = visible ? "" : "none";
+            if (visible) count++;
+        });
+
+        if (noResults) {
+            noResults.style.display = count === 0 ? "block" : "none";
+        }
+    });
+});
+</script>
+{% endblock %}

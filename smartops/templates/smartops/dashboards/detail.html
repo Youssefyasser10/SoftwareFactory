@@ -1,0 +1,1344 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}{{ dashboard.name }} | SmartOps Hub{% endblock %}
+{% block page_name %}{{ dashboard.name }}{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.so-dashboard-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 35px;
+}
+
+.so-dashboard-hero {
+    background: linear-gradient(135deg, #182b49, #142238);
+    border: 1px solid #263d5c;
+    border-radius: 18px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.so-dashboard-hero h2 {
+    color: #f8fafc;
+    font-size: 23px;
+    margin: 0 0 8px;
+}
+
+.so-dashboard-hero p {
+    color: #94a3b8;
+    margin: 0;
+    font-size: 13px;
+}
+
+.so-dashboard-hero-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 15px;
+    background: #2563eb22;
+    color: #60a5fa;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+}
+
+.so-dashboard-hero-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.so-dashboard-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.so-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: .2s;
+}
+
+.so-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+}
+
+.so-btn-primary {
+    background: #2563eb;
+    color: white;
+}
+
+.so-btn-secondary {
+    background: #263b59;
+    color: #dbeafe;
+}
+
+.so-btn-danger {
+    background: #7f1d1d33;
+    color: #fca5a5;
+    border: 1px solid #7f1d1d66;
+}
+
+.so-btn-success {
+    background: #065f4633;
+    color: #6ee7b7;
+    border: 1px solid #065f4666;
+}
+
+.so-dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.so-stat-card {
+    background: #182438;
+    border: 1px solid #293b54;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.so-stat-card span {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.so-stat-card strong {
+    color: #f8fafc;
+    font-size: 25px;
+}
+
+.so-section {
+    background: #182438;
+    border: 1px solid #293b54;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.so-section-header {
+    padding: 19px 21px;
+    border-bottom: 1px solid #293b54;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.so-section-header h3 {
+    color: #f8fafc;
+    font-size: 16px;
+    margin: 0;
+}
+
+.so-section-body {
+    padding: 21px;
+}
+
+.so-widget-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.so-widget {
+    grid-column: span 6;
+    min-width: 0;
+    background: #192b43;
+    border: 1px solid #30445f;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.so-widget[data-width="1"],
+.so-widget[data-width="2"],
+.so-widget[data-width="3"],
+.so-widget[data-width="4"],
+.so-widget[data-width="5"] {
+    grid-column: span 6;
+}
+
+.so-widget[data-width="6"] {
+    grid-column: span 6;
+}
+
+.so-widget[data-width="7"],
+.so-widget[data-width="8"],
+.so-widget[data-width="9"],
+.so-widget[data-width="10"],
+.so-widget[data-width="11"] {
+    grid-column: span 12;
+}
+
+.so-widget[data-width="12"] {
+    grid-column: span 12;
+}
+
+.so-widget-header {
+    padding: 15px 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #30445f;
+}
+
+.so-widget-header h4 {
+    color: #e2e8f0;
+    font-size: 14px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.so-widget-type {
+    color: #93c5fd;
+    font-size: 10px;
+    background: #2563eb22;
+    border-radius: 20px;
+    padding: 5px 9px;
+    white-space: nowrap;
+}
+
+.so-widget-body {
+    padding: 20px;
+    min-width: 0;
+}
+
+.so-widget-number {
+    color: #f8fafc;
+    font-size: 32px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.so-widget-caption {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.so-widget-chart {
+    height: 280px;
+    position: relative;
+    width: 100%;
+}
+
+.so-widget-chart canvas {
+    max-width: 100%;
+}
+
+.so-widget-table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.so-widget-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 400px;
+}
+
+.so-widget-table th,
+.so-widget-table td {
+    padding: 11px 12px;
+    text-align: right;
+    border-bottom: 1px solid #30445f;
+    color: #cbd5e1;
+    font-size: 12px;
+}
+
+.so-widget-table th {
+    color: #93c5fd;
+    background: #20334d;
+    font-weight: 700;
+}
+
+.so-widget-empty {
+    padding: 25px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.so-widget-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #30445f;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.so-widget-footer small {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.so-widget-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.so-mini-btn {
+    border: 1px solid #405572;
+    background: #243750;
+    color: #cbd5e1;
+    border-radius: 7px;
+    padding: 6px 9px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.so-mini-btn:hover {
+    background: #334b6b;
+}
+
+.so-mini-btn.danger {
+    color: #fca5a5;
+    border-color: #7f1d1d;
+}
+
+.so-widget-edit {
+    display: none;
+    padding: 17px;
+    background: #142238;
+    border-top: 1px solid #30445f;
+}
+
+.so-widget-edit.open {
+    display: block;
+}
+
+.so-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.so-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.so-form-group.full {
+    grid-column: 1 / -1;
+}
+
+.so-form-group label {
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.so-form-control {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0d192b;
+    color: #f8fafc;
+    border: 1px solid #354b68;
+    border-radius: 9px;
+    padding: 11px 12px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.so-form-control:focus {
+    border-color: #3b82f6;
+}
+
+.so-form-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 17px;
+}
+
+.so-add-form {
+    display: none;
+}
+
+.so-add-form.open {
+    display: block;
+}
+
+.so-add-empty {
+    padding: 35px 20px;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.so-add-empty i {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 12px;
+    color: #60a5fa;
+}
+
+.so-add-empty h4 {
+    color: #e2e8f0;
+    margin: 0 0 8px;
+}
+
+.so-add-empty p {
+    font-size: 12px;
+    margin: 0;
+}
+
+.so-hidden {
+    display: none !important;
+}
+
+@media (max-width: 850px) {
+    .so-widget-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .so-widget,
+    .so-widget[data-width] {
+        grid-column: span 2;
+    }
+
+    .so-dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .so-dashboard-hero {
+        padding: 18px;
+    }
+
+    .so-section-body {
+        padding: 13px;
+    }
+
+    .so-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-form-group.full {
+        grid-column: auto;
+    }
+
+    .so-widget {
+        grid-column: span 2;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="so-dashboard-detail">
+
+    <!-- Dashboard Header -->
+    <section class="so-dashboard-hero">
+
+        <div class="so-dashboard-hero-info">
+
+            <div class="so-dashboard-hero-icon">
+                <i data-lucide="{{ dashboard.icon }}"></i>
+            </div>
+
+            <div>
+                <h2>{{ dashboard.name }}</h2>
+
+                <p>
+                    {{ dashboard.description|default:"لوحة التحكم المخصصة الخاصة بك" }}
+                </p>
+            </div>
+
+        </div>
+
+        <div class="so-dashboard-actions">
+
+            <a href="{% url 'smartops:dashboard_builder' %}"
+               class="so-btn so-btn-secondary">
+                <i data-lucide="arrow-right"></i>
+                العودة للوحات التحكم
+            </a>
+
+            <button type="button"
+                    class="so-btn so-btn-primary"
+                    onclick="toggleAddForm()">
+                <i data-lucide="plus"></i>
+                إضافة عنصر
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Statistics -->
+    <section class="so-dashboard-stats">
+
+        <div class="so-stat-card">
+            <span>إجمالي العناصر</span>
+            <strong>{{ dashboard.widgets.count }}</strong>
+        </div>
+
+        <div class="so-stat-card">
+            <span>العناصر المعروضة</span>
+            <strong>{{ widgets|length }}</strong>
+        </div>
+
+        <div class="so-stat-card">
+            <span>الجداول المتاحة</span>
+            <strong>{{ tables|length }}</strong>
+        </div>
+
+    </section>
+
+
+    <!-- Add Widget Form -->
+    <section class="so-section so-add-form" id="addWidgetForm">
+
+        <div class="so-section-header">
+            <h3>
+                <i data-lucide="plus-circle"></i>
+                إضافة عنصر جديد
+            </h3>
+
+            <button type="button"
+                    class="so-mini-btn"
+                    onclick="toggleAddForm()">
+                إغلاق
+            </button>
+        </div>
+
+        <div class="so-section-body">
+
+            <form method="post"
+                  action="{% url 'smartops:dashboard_widget_create' dashboard.id %}"
+                  class="widget-form">
+
+                {% csrf_token %}
+
+                <div class="so-form-grid">
+
+                    <div class="so-form-group">
+                        <label>عنوان العنصر</label>
+                        <input type="text"
+                               name="title"
+                               class="so-form-control"
+                               maxlength="150"
+                               required
+                               placeholder="مثلاً: إجمالي المبيعات">
+                    </div>
+
+                    <div class="so-form-group">
+                        <label>جدول البيانات</label>
+
+                        <select name="table"
+                                class="so-form-control table-select"
+                                required>
+                            <option value="">اختر الجدول</option>
+
+                            {% for table in tables %}
+                                <option value="{{ table.id }}">
+                                    {{ table.module.name }} - {{ table.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="so-form-group">
+                        <label>نوع العنصر</label>
+
+                        <select name="widget_type"
+                                class="so-form-control widget-type-select">
+
+                            {% for value, label in widget_types %}
+                                <option value="{{ value }}">
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="so-form-group aggregation-group">
+                        <label>طريقة الحساب</label>
+
+                        <select name="aggregation"
+                                class="so-form-control aggregation-select">
+
+                            {% for value, label in aggregation_choices %}
+                                <option value="{{ value }}">
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="so-form-group field-group">
+                        <label>حقل الحساب</label>
+
+                        <select name="field"
+                                class="so-form-control field-select">
+                            <option value="">اختر الحقل</option>
+
+                            {% for table in tables %}
+                                {% for field in table.fields.all %}
+                                    <option value="{{ field.id }}"
+                                            data-table-id="{{ table.id }}"
+                                            data-field-type="{{ field.field_type }}">
+                                        {{ field.name }}
+                                    </option>
+                                {% endfor %}
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="so-form-group group-by-group so-hidden">
+                        <label>التصنيف حسب</label>
+
+                        <select name="group_by"
+                                class="so-form-control group-by-select">
+                            <option value="">اختر حقل التصنيف</option>
+
+                            {% for table in tables %}
+                                {% for field in table.fields.all %}
+                                    <option value="{{ field.id }}"
+                                            data-table-id="{{ table.id }}">
+                                        {{ field.name }}
+                                    </option>
+                                {% endfor %}
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="so-form-group">
+                        <label>عرض العنصر</label>
+
+                        <select name="width" class="so-form-control">
+                            <option value="3">ربع الصفحة</option>
+                            <option value="4">ثلث الصفحة</option>
+                            <option value="6" selected>نصف الصفحة</option>
+                            <option value="8">ثلثا الصفحة</option>
+                            <option value="9">ثلاثة أرباع الصفحة</option>
+                            <option value="12">عرض كامل</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="so-form-actions">
+
+                    <button type="submit" class="so-btn so-btn-primary">
+                        <i data-lucide="plus"></i>
+                        إنشاء العنصر
+                    </button>
+
+                    <button type="button"
+                            class="so-btn so-btn-secondary"
+                            onclick="toggleAddForm()">
+                        إلغاء
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- Widgets -->
+    <section class="so-section">
+
+        <div class="so-section-header">
+
+            <h3>
+                <i data-lucide="layout-dashboard"></i>
+                محتويات لوحة التحكم
+            </h3>
+
+            <span class="so-widget-type">
+                {{ widgets|length }} عنصر
+            </span>
+
+        </div>
+
+        <div class="so-section-body">
+
+            {% if widgets %}
+
+                <div class="so-widget-grid">
+
+                    {% for widget in widgets %}
+
+                        <article class="so-widget"
+                                 data-width="{{ widget.width }}">
+
+                            <div class="so-widget-header">
+
+                                <h4>{{ widget.title }}</h4>
+
+                                <span class="so-widget-type">
+                                    {{ widget.get_widget_type_display }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="so-widget-body">
+
+                                {% if widget.widget_type == "number" or widget.widget_type == "records" %}
+
+                                    <div class="so-widget-number">
+                                        {{ widget.display_value|default:"—" }}
+                                    </div>
+
+                                    <div class="so-widget-caption">
+                                        {{ widget.table.name }}
+                                    </div>
+
+
+                                {% elif widget.widget_type == "table" %}
+
+                                    {% if widget.table_headers %}
+
+                                        <div class="so-widget-table-wrap">
+
+                                            <table class="so-widget-table">
+
+                                                <thead>
+                                                    <tr>
+                                                        {% for header in widget.table_headers %}
+                                                            <th>{{ header.name }}</th>
+                                                        {% endfor %}
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+
+                                                    {% for row in widget.table_rows %}
+
+                                                        <tr>
+                                                            {% for cell in row %}
+                                                                <td>{{ cell.value|default:"—" }}</td>
+                                                            {% endfor %}
+                                                        </tr>
+
+                                                    {% empty %}
+
+                                                        <tr>
+                                                            <td colspan="{{ widget.table_headers|length }}">
+                                                                لا توجد سجلات حتى الآن.
+                                                            </td>
+                                                        </tr>
+
+                                                    {% endfor %}
+
+                                                </tbody>
+
+                                            </table>
+
+                                        </div>
+
+                                    {% else %}
+
+                                        <div class="so-widget-empty">
+                                            لا توجد حقول في هذا الجدول.
+                                        </div>
+
+                                    {% endif %}
+
+                                {% elif widget.widget_type == "bar_chart" or widget.widget_type == "line_chart" or widget.widget_type == "pie_chart" %}
+
+                                    {% if widget.chart_data %}
+
+                                        <div class="so-widget-chart">
+
+                                            <canvas
+                                                class="so-chart-canvas"
+                                                data-chart="{{ widget.chart_data|escape }}"
+                                                data-type="{{ widget.widget_type }}">
+                                            </canvas>
+
+                                        </div>
+
+                                    {% else %}
+
+                                        <div class="so-widget-empty">
+                                            {{ widget.chart_error|default:"لا توجد بيانات كافية للرسم البياني." }}
+                                        </div>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <div class="so-widget-empty">
+                                        نوع العنصر غير معروف.
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Widget Footer -->
+                            <div class="so-widget-footer">
+
+                                <small>
+                                    {{ widget.table.name }}
+                                </small>
+
+                                <div class="so-widget-controls">
+
+                                    <button type="button"
+                                            class="so-mini-btn"
+                                            onclick="toggleEditForm({{ widget.id }})">
+                                        <i data-lucide="settings"></i>
+                                        تعديل
+                                    </button>
+
+                                    <form method="post"
+                                          action="{% url 'smartops:dashboard_widget_move' dashboard.id widget.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden"
+                                               name="direction"
+                                               value="up">
+
+                                        <button type="submit" class="so-mini-btn"
+                                                title="تحريك لأعلى">
+                                            ↑
+                                        </button>
+                                    </form>
+
+                                    <form method="post"
+                                          action="{% url 'smartops:dashboard_widget_move' dashboard.id widget.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden"
+                                               name="direction"
+                                               value="down">
+
+                                        <button type="submit" class="so-mini-btn"
+                                                title="تحريك لأسفل">
+                                            ↓
+                                        </button>
+                                    </form>
+
+                                    <form method="post"
+                                          action="{% url 'smartops:dashboard_widget_delete' dashboard.id widget.id %}"
+                                          onsubmit="return confirm('هل تريد حذف هذا العنصر؟');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="so-mini-btn danger">
+                                            <i data-lucide="trash-2"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Edit Widget -->
+                            <div class="so-widget-edit"
+                                 id="editWidget{{ widget.id }}">
+
+                                <form method="post"
+                                      action="{% url 'smartops:dashboard_widget_edit' dashboard.id widget.id %}"
+                                      class="widget-form">
+
+                                    {% csrf_token %}
+
+                                    <div class="so-form-grid">
+
+                                        <div class="so-form-group">
+                                            <label>عنوان العنصر</label>
+
+                                            <input type="text"
+                                                   name="title"
+                                                   class="so-form-control"
+                                                   value="{{ widget.title }}"
+                                                   maxlength="150"
+                                                   required>
+                                        </div>
+
+                                        <div class="so-form-group">
+                                            <label>جدول البيانات</label>
+
+                                            <select name="table"
+                                                    class="so-form-control table-select"
+                                                    required>
+
+                                                {% for table in tables %}
+
+                                                    <option value="{{ table.id }}"
+                                                        {% if widget.table_id == table.id %}selected{% endif %}>
+                                                        {{ table.module.name }} - {{ table.name }}
+                                                    </option>
+
+                                                {% endfor %}
+
+                                            </select>
+                                        </div>
+
+                                        <div class="so-form-group">
+                                            <label>نوع العنصر</label>
+
+                                            <select name="widget_type"
+                                                    class="so-form-control widget-type-select">
+
+                                                {% for value, label in widget_types %}
+
+                                                    <option value="{{ value }}"
+                                                        {% if widget.widget_type == value %}selected{% endif %}>
+                                                        {{ label }}
+                                                    </option>
+
+                                                {% endfor %}
+
+                                            </select>
+                                        </div>
+
+                                        <div class="so-form-group aggregation-group">
+                                            <label>طريقة الحساب</label>
+
+                                            <select name="aggregation"
+                                                    class="so-form-control aggregation-select">
+
+                                                {% for value, label in aggregation_choices %}
+
+                                                    <option value="{{ value }}"
+                                                        {% if widget.aggregation == value %}selected{% endif %}>
+                                                        {{ label }}
+                                                    </option>
+
+                                                {% endfor %}
+
+                                            </select>
+                                        </div>
+
+                                        <div class="so-form-group field-group">
+                                            <label>حقل الحساب</label>
+
+                                            <select name="field"
+                                                    class="so-form-control field-select">
+
+                                                <option value="">اختر الحقل</option>
+
+                                                {% for table in tables %}
+                                                    {% for field in table.fields.all %}
+
+                                                        <option value="{{ field.id }}"
+                                                                data-table-id="{{ table.id }}"
+                                                                data-field-type="{{ field.field_type }}"
+                                                            {% if widget.field_id == field.id %}selected{% endif %}>
+                                                            {{ field.name }}
+                                                        </option>
+
+                                                    {% endfor %}
+                                                {% endfor %}
+
+                                            </select>
+                                        </div>
+
+                                        <div class="so-form-group group-by-group so-hidden">
+                                            <label>التصنيف حسب</label>
+
+                                            <select name="group_by"
+                                                    class="so-form-control group-by-select">
+
+                                                <option value="">اختر حقل التصنيف</option>
+
+                                                {% for table in tables %}
+                                                    {% for field in table.fields.all %}
+
+                                                        <option value="{{ field.id }}"
+                                                                data-table-id="{{ table.id }}"
+                                                            {% if widget.settings.group_by|stringformat:"s" == field.id|stringformat:"s" %}selected{% endif %}>
+                                                            {{ field.name }}
+                                                        </option>
+
+                                                    {% endfor %}
+                                                {% endfor %}
+
+                                            </select>
+                                        </div>
+
+                                        <div class="so-form-group">
+                                            <label>عرض العنصر</label>
+
+                                            <select name="width" class="so-form-control">
+
+                                                <option value="3" {% if widget.width == 3 %}selected{% endif %}>ربع الصفحة</option>
+                                                <option value="4" {% if widget.width == 4 %}selected{% endif %}>ثلث الصفحة</option>
+                                                <option value="6" {% if widget.width == 6 %}selected{% endif %}>نصف الصفحة</option>
+                                                <option value="8" {% if widget.width == 8 %}selected{% endif %}>ثلثا الصفحة</option>
+                                                <option value="9" {% if widget.width == 9 %}selected{% endif %}>ثلاثة أرباع الصفحة</option>
+                                                <option value="12" {% if widget.width == 12 %}selected{% endif %}>عرض كامل</option>
+
+                                            </select>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="so-form-actions">
+
+                                        <button type="submit"
+                                                class="so-btn so-btn-success">
+                                            <i data-lucide="save"></i>
+                                            حفظ التعديلات
+                                        </button>
+
+                                        <button type="button"
+                                                class="so-btn so-btn-secondary"
+                                                onclick="toggleEditForm({{ widget.id }})">
+                                            إلغاء
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="so-add-empty">
+
+                    <i data-lucide="layout-dashboard"></i>
+
+                    <h4>لوحة التحكم فارغة</h4>
+
+                    <p>
+                        ابدأ بإضافة إحصائية أو جدول أو رسم بياني لعرض بياناتك.
+                    </p>
+
+                    <br>
+
+                    <button type="button"
+                            class="so-btn so-btn-primary"
+                            onclick="toggleAddForm()">
+                        <i data-lucide="plus"></i>
+                        إضافة أول عنصر
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+/* ==========================================
+   Add Widget Form
+========================================== */
+
+function toggleAddForm() {
+    const form = document.getElementById("addWidgetForm");
+
+    if (!form) return;
+
+    form.classList.toggle("open");
+
+    if (form.classList.contains("open")) {
+        form.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+}
+
+
+/* ==========================================
+   Edit Widget Form
+========================================== */
+
+function toggleEditForm(widgetId) {
+    const form = document.getElementById("editWidget" + widgetId);
+
+    if (!form) return;
+
+    form.classList.toggle("open");
+
+    if (form.classList.contains("open")) {
+        form.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+    }
+}
+
+
+/* ==========================================
+   Widget Form Logic
+========================================== */
+
+function initializeWidgetForm(form) {
+
+    const tableSelect = form.querySelector(".table-select");
+    const typeSelect = form.querySelector(".widget-type-select");
+    const aggregationSelect = form.querySelector(".aggregation-select");
+    const fieldSelect = form.querySelector(".field-select");
+    const groupSelect = form.querySelector(".group-by-select");
+
+    const aggregationGroup = form.querySelector(".aggregation-group");
+    const fieldGroup = form.querySelector(".field-group");
+    const groupByGroup = form.querySelector(".group-by-group");
+
+    if (
+        !tableSelect ||
+        !typeSelect ||
+        !aggregationSelect ||
+        !fieldSelect ||
+        !groupSelect
+    ) {
+        return;
+    }
+
+    function filterOptions(select, tableId, numericOnly) {
+
+        const options = Array.from(select.options);
+
+        options.forEach(option => {
+
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            const matchesTable =
+                option.dataset.tableId === tableId;
+
+            const isNumeric =
+                ["integer", "decimal"].includes(
+                    option.dataset.fieldType
+                );
+
+            const matchesType =
+                !numericOnly || isNumeric;
+
+            option.hidden = !matchesTable || !matchesType;
+        });
+
+        const selected = select.selectedOptions[0];
+
+        if (
+            selected &&
+            selected.value &&
+            selected.hidden
+        ) {
+            select.value = "";
+        }
+    }
+
+    function updateForm() {
+
+        const tableId = tableSelect.value;
+        const widgetType = typeSelect.value;
+        const aggregation = aggregationSelect.value;
+
+        const isTable = widgetType === "table";
+
+        const isChart = [
+            "bar_chart",
+            "line_chart",
+            "pie_chart"
+        ].includes(widgetType);
+
+        const needsNumericField =
+            aggregation !== "count" && !isTable;
+
+        aggregationGroup.classList.toggle("so-hidden", isTable);
+        fieldGroup.classList.toggle("so-hidden", isTable);
+        groupByGroup.classList.toggle("so-hidden", !isChart);
+
+        fieldSelect.disabled = isTable;
+        aggregationSelect.disabled = isTable;
+        groupSelect.disabled = !isChart;
+
+        filterOptions(
+            fieldSelect,
+            tableId,
+            needsNumericField
+        );
+
+        filterOptions(
+            groupSelect,
+            tableId,
+            false
+        );
+
+        if (isTable) {
+            aggregationSelect.value = "count";
+        }
+
+        fieldSelect.required = needsNumericField;
+        groupSelect.required = isChart;
+    }
+
+    tableSelect.addEventListener("change", updateForm);
+    typeSelect.addEventListener("change", updateForm);
+    aggregationSelect.addEventListener("change", updateForm);
+
+    updateForm();
+}
+
+
+/* ==========================================
+   Initialize All Forms
+========================================== */
+
+document.querySelectorAll(".widget-form").forEach(form => {
+    initializeWidgetForm(form);
+});
+
+
+/* ==========================================
+   Render Charts
+========================================== */
+
+document.querySelectorAll(".so-chart-canvas").forEach(canvas => {
+
+    const rawData = canvas.dataset.chart;
+
+    if (!rawData) return;
+
+    let chartData;
+
+    try {
+        chartData = JSON.parse(rawData);
+    } catch (error) {
+        console.error("Invalid chart data:", error);
+        return;
+    }
+
+    const chartType = canvas.dataset.type;
+
+    let type = "bar";
+
+    if (chartType === "line_chart") {
+        type = "line";
+    }
+
+    if (chartType === "pie_chart") {
+        type = "pie";
+    }
+
+    new Chart(canvas, {
+        type: type,
+
+        data: {
+            labels: chartData.labels,
+
+            datasets: [{
+                label: "البيانات",
+                data: chartData.values,
+                borderWidth: 2,
+                borderRadius: type === "bar" ? 6 : 0,
+                tension: 0.35,
+                fill: type === "line",
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: type === "pie",
+                    labels: {
+                        color: "#cbd5e1",
+                        font: {
+                            family: "Cairo"
+                        }
+                    }
+                }
+            },
+
+            scales: type === "pie" ? {} : {
+                x: {
+                    ticks: {
+                        color: "#94a3b8",
+                        font: {
+                            family: "Cairo"
+                        }
+                    },
+                    grid: {
+                        color: "#ffffff0a"
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#94a3b8"
+                    },
+                    grid: {
+                        color: "#ffffff12"
+                    }
+                }
+            }
+        }
+    });
+
+});
+
+
+/* ==========================================
+   Refresh Icons
+========================================== */
+
+if (window.lucide) {
+    window.lucide.createIcons();
+}
+
+</script>
+
+{% endblock %}

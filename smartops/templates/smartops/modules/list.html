@@ -1,0 +1,811 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}وحدات النظام | SmartOps Hub{% endblock %}
+{% block page_name %}وحدات النظام{% endblock %}
+{% block nav_modules %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.so-modules-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.so-modules-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.so-modules-eyebrow {
+    color: #60a5fa;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.so-modules-heading h1 {
+    color: #f8fafc;
+    font-size: 25px;
+    margin: 7px 0;
+}
+
+.so-modules-heading p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.so-create-module-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #2563eb;
+    color: white;
+    padding: 12px 17px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    border: 0;
+    cursor: pointer;
+}
+
+.so-create-module-btn:hover {
+    background: #1d4ed8;
+}
+
+.so-modules-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.so-module-stat {
+    background: #182438;
+    border: 1px solid #293b54;
+    border-radius: 13px;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.so-module-stat-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+}
+
+.so-module-stat-icon.blue {
+    background: #2563eb22;
+    color: #60a5fa;
+}
+
+.so-module-stat-icon.green {
+    background: #05966922;
+    color: #34d399;
+}
+
+.so-module-stat-icon.orange {
+    background: #d9770622;
+    color: #fbbf24;
+}
+
+.so-module-stat-info span {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.so-module-stat-info strong {
+    color: #f8fafc;
+    font-size: 22px;
+}
+
+.so-modules-navigation {
+    background: #182438;
+    border: 1px solid #293b54;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.so-modules-navigation h3 {
+    color: #f8fafc;
+    font-size: 15px;
+    margin: 0 0 16px;
+}
+
+.so-navigation-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.so-navigation-link {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px;
+    border: 1px solid #30445f;
+    border-radius: 11px;
+    background: #1c2d45;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.so-navigation-link:hover {
+    background: #243c5c;
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+}
+
+.so-navigation-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #2563eb22;
+    color: #60a5fa;
+    border-radius: 9px;
+}
+
+.so-navigation-text strong {
+    display: block;
+    color: #e2e8f0;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.so-navigation-text small {
+    display: block;
+    color: #94a3b8;
+    font-size: 9px;
+}
+
+.so-modules-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+.so-modules-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #182438;
+    border: 1px solid #30445f;
+    border-radius: 9px;
+    padding: 0 12px;
+    width: 270px;
+    max-width: 100%;
+}
+
+.so-modules-search span {
+    color: #94a3b8;
+    font-size: 19px;
+}
+
+.so-modules-search input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: #f8fafc;
+    padding: 12px 0;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.so-modules-filters {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.so-module-filter {
+    background: #182438;
+    color: #94a3b8;
+    border: 1px solid #30445f;
+    padding: 9px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.so-module-filter.active {
+    background: #2563eb22;
+    color: #93c5fd;
+    border-color: #2563eb;
+}
+
+.so-modules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.so-module-card {
+    min-width: 0;
+    background: #182438;
+    border: 1px solid #293b54;
+    border-radius: 14px;
+    padding: 18px;
+    transition: .2s;
+}
+
+.so-module-card:hover {
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+}
+
+.so-module-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.so-module-card-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: #2563eb22;
+    color: #60a5fa;
+    font-size: 20px;
+}
+
+.so-module-card-status {
+    color: #34d399;
+    background: #05966918;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+}
+
+.so-module-card-status.inactive {
+    color: #fbbf24;
+    background: #d9770618;
+}
+
+.so-module-card h3 {
+    color: #f8fafc;
+    font-size: 16px;
+    margin: 17px 0 8px;
+}
+
+.so-module-card-description {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.8;
+    min-height: 40px;
+    margin: 0;
+}
+
+.so-module-card-footer {
+    border-top: 1px solid #293b54;
+    margin-top: 17px;
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.so-module-date {
+    color: #64748b;
+    font-size: 10px;
+}
+
+.so-module-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.so-module-actions form {
+    margin: 0;
+}
+
+.so-module-action {
+    background: #263b59;
+    color: #bfdbfe;
+    border: 1px solid #354d6c;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 10px;
+}
+
+.so-module-action:hover {
+    background: #334b6b;
+}
+
+.so-module-action.delete {
+    color: #fca5a5;
+    border-color: #7f1d1d66;
+    background: #7f1d1d22;
+}
+
+.so-modules-empty,
+.so-module-no-results {
+    background: #182438;
+    border: 1px solid #293b54;
+    border-radius: 14px;
+    padding: 40px 20px;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.so-modules-empty h3 {
+    color: #f8fafc;
+}
+
+.so-modules-empty p {
+    font-size: 12px;
+    line-height: 1.9;
+    max-width: 430px;
+    margin: 0 auto 20px;
+}
+
+.so-modules-empty-icon {
+    font-size: 36px;
+    color: #60a5fa;
+    margin-bottom: 12px;
+}
+
+.so-module-no-results {
+    display: none;
+    padding: 20px;
+    font-size: 12px;
+}
+
+@media (max-width: 1050px) {
+    .so-navigation-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .so-modules-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .so-modules-stats,
+    .so-modules-grid,
+    .so-navigation-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-modules-search {
+        width: 100%;
+    }
+
+    .so-modules-header {
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="so-modules-page">
+
+    <!-- Header -->
+    <header class="so-modules-header">
+
+        <div class="so-modules-heading">
+            <span class="so-modules-eyebrow">SYSTEM MODULES</span>
+            <h1>وحدات النظام</h1>
+            <p>أنشئ ونظّم الأقسام التي يتكوّن منها نظام أعمالك.</p>
+        </div>
+
+        <a href="{% url 'smartops:module_create' %}"
+           class="so-create-module-btn">
+            <i data-lucide="plus"></i>
+            إنشاء وحدة جديدة
+        </a>
+
+    </header>
+
+
+    <!-- Statistics -->
+    <section class="so-modules-stats">
+
+        <article class="so-module-stat">
+            <div class="so-module-stat-icon blue">
+                <i data-lucide="blocks"></i>
+            </div>
+            <div class="so-module-stat-info">
+                <span>إجمالي الوحدات</span>
+                <strong>{{ modules_count }}</strong>
+            </div>
+        </article>
+
+        <article class="so-module-stat">
+            <div class="so-module-stat-icon green">
+                <i data-lucide="check-circle"></i>
+            </div>
+            <div class="so-module-stat-info">
+                <span>وحدات نشطة</span>
+                <strong>{{ active_modules_count }}</strong>
+            </div>
+        </article>
+
+        <article class="so-module-stat">
+            <div class="so-module-stat-icon orange">
+                <i data-lucide="pause-circle"></i>
+            </div>
+            <div class="so-module-stat-info">
+                <span>وحدات متوقفة</span>
+                <strong>{{ inactive_modules_count }}</strong>
+            </div>
+        </article>
+
+    </section>
+
+
+    <!-- SmartOps Navigation -->
+<section class="so-modules-navigation">
+
+    <h3>
+        <i data-lucide="compass"></i>
+        التنقل داخل SmartOps Hub
+    </h3>
+
+    <div class="so-navigation-grid">
+
+        <a href="{% url 'smartops:dashboard' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="house"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>الرئيسية</strong>
+                <small>نظرة عامة على النظام</small>
+            </span>
+        </a>
+
+        <a href="{% url 'smartops:modules' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="blocks"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>وحدات النظام</strong>
+                <small>إدارة وحدات العمل</small>
+            </span>
+        </a>
+
+        <a href="{% url 'smartops:automation' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="workflow"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>الأتمتة</strong>
+                <small>قواعد العمليات التلقائية</small>
+            </span>
+        </a>
+
+        <a href="{% url 'smartops:dashboard_builder' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="chart-no-axes-combined"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>لوحات التحكم</strong>
+                <small>إنشاء لوحات مخصصة</small>
+            </span>
+        </a>
+
+        <a href="{% url 'smartops:reports' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="file-chart-column"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>التقارير</strong>
+                <small>التقارير وتحليل البيانات</small>
+            </span>
+        </a>
+
+        <a href="{% url 'smartops:users' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="users"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>المستخدمون</strong>
+                <small>إدارة مستخدمي النظام</small>
+            </span>
+        </a>
+
+        <a href="{% url 'smartops:settings' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="settings"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>الإعدادات</strong>
+                <small>تخصيص إعدادات النظام</small>
+            </span>
+        </a>
+
+        <a href="{% url 'smartops:plans' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="credit-card"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>الباقات والاشتراكات</strong>
+                <small>إدارة الباقات والاشتراكات</small>
+            </span>
+        </a>
+
+        <a href="{% url 'smartops:guide' %}" class="so-navigation-link">
+            <span class="so-navigation-icon">
+                <i data-lucide="book-open"></i>
+            </span>
+            <span class="so-navigation-text">
+                <strong>دليل الاستخدام</strong>
+                <small>شرح وظائف النظام</small>
+            </span>
+        </a>
+
+    </div>
+
+</section>
+
+
+    <!-- Search and Filters -->
+    {% if modules %}
+
+        <section class="so-modules-toolbar">
+
+            <div class="so-modules-search">
+                <i data-lucide="search"></i>
+                <input type="search"
+                       id="moduleSearch"
+                       placeholder="ابحث عن وحدة..."
+                       autocomplete="off">
+            </div>
+
+            <div class="so-modules-filters">
+
+                <button type="button"
+                        class="so-module-filter active"
+                        data-filter="all">
+                    الكل
+                </button>
+
+                <button type="button"
+                        class="so-module-filter"
+                        data-filter="active">
+                    النشطة
+                </button>
+
+                <button type="button"
+                        class="so-module-filter"
+                        data-filter="inactive">
+                    المتوقفة
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Modules -->
+        <section class="so-modules-grid" id="modulesGrid">
+
+            {% for module in modules %}
+
+                <article class="so-module-card"
+                         data-name="{{ module.name|lower }}"
+                         data-status="{% if module.is_active %}active{% else %}inactive{% endif %}">
+
+                    <div class="so-module-card-top">
+
+                        <div class="so-module-card-icon">
+
+                            {% if module.icon == "grid" %}
+                                <i data-lucide="grid-2x2"></i>
+                            {% elif module.icon == "users" %}
+                                <i data-lucide="users"></i>
+                            {% elif module.icon == "box" %}
+                                <i data-lucide="package"></i>
+                            {% elif module.icon == "chart" %}
+                                <i data-lucide="chart-column"></i>
+                            {% elif module.icon == "calendar" %}
+                                <i data-lucide="calendar"></i>
+                            {% elif module.icon == "settings" %}
+                                <i data-lucide="settings"></i>
+                            {% else %}
+                                <i data-lucide="layers"></i>
+                            {% endif %}
+
+                        </div>
+
+                        <span class="so-module-card-status {% if not module.is_active %}inactive{% endif %}">
+                            {% if module.is_active %}
+                                ● نشطة
+                            {% else %}
+                                ● متوقفة
+                            {% endif %}
+                        </span>
+
+                    </div>
+
+                    <h3>{{ module.name }}</h3>
+
+                    <p class="so-module-card-description">
+                        {{ module.description|default:"لا يوجد وصف لهذه الوحدة حتى الآن."|truncatechars:100 }}
+                    </p>
+
+                    <div class="so-module-card-footer">
+
+                        <span class="so-module-date">
+                            <i data-lucide="calendar-days"></i>
+                            {{ module.created_at|date:"Y/m/d" }}
+                        </span>
+
+                        <div class="so-module-actions">
+
+                            <a href="{% url 'smartops:module_detail' module.id %}"
+                               class="so-module-action"
+                               style="text-decoration:none;">
+                                فتح الوحدة
+                            </a>
+
+                            <form method="post"
+                                  action="{% url 'smartops:module_toggle' module.id %}">
+                                {% csrf_token %}
+
+                                <button type="submit" class="so-module-action">
+                                    {% if module.is_active %}
+                                        إيقاف
+                                    {% else %}
+                                        تفعيل
+                                    {% endif %}
+                                </button>
+                            </form>
+
+                            <form method="post"
+                                  action="{% url 'smartops:module_delete' module.id %}"
+                                  onsubmit="return confirm('هل أنت متأكد من حذف هذه الوحدة؟ لا يمكن التراجع عن هذا الإجراء.');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="so-module-action delete">
+                                    حذف
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+        <div class="so-module-no-results" id="moduleNoResults">
+            لا توجد وحدات تطابق البحث.
+        </div>
+
+    {% else %}
+
+        <section class="so-modules-empty">
+
+            <div class="so-modules-empty-icon">
+                <i data-lucide="blocks"></i>
+            </div>
+
+            <h3>لم تنشئ أي وحدة حتى الآن</h3>
+
+            <p>
+                ابدأ ببناء نظامك عن طريق إنشاء أول وحدة.
+                يمكنك تخصيصها وإضافة البيانات والحقول إليها لاحقاً.
+            </p>
+
+            <a href="{% url 'smartops:module_create' %}"
+               class="so-create-module-btn">
+                <i data-lucide="plus"></i>
+                إنشاء أول وحدة
+            </a>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("moduleSearch");
+    const filterButtons = document.querySelectorAll(".so-module-filter");
+    const cards = document.querySelectorAll(".so-module-card");
+    const noResults = document.getElementById("moduleNoResults");
+
+    if (searchInput && cards.length) {
+
+        let currentFilter = "all";
+
+        function filterModules() {
+
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            cards.forEach(function (card) {
+
+                const name = card.dataset.name || "";
+                const status = card.dataset.status || "";
+
+                const matchesSearch = name.includes(query);
+                const matchesFilter =
+                    currentFilter === "all" ||
+                    status === currentFilter;
+
+                const visible = matchesSearch && matchesFilter;
+
+                card.style.display = visible ? "" : "none";
+
+                if (visible) visibleCount++;
+
+            });
+
+            if (noResults) {
+                noResults.style.display =
+                    visibleCount === 0 ? "block" : "none";
+            }
+        }
+
+        searchInput.addEventListener("input", filterModules);
+
+        filterButtons.forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                filterButtons.forEach(function (item) {
+                    item.classList.remove("active");
+                });
+
+                button.classList.add("active");
+                currentFilter = button.dataset.filter;
+
+                filterModules();
+
+            });
+
+        });
+
+    }
+
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+
+});
+</script>
+
+{% endblock %}

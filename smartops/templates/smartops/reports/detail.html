@@ -1,0 +1,826 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}{{ report.name }} | SmartOps Hub{% endblock %}
+{% block page_name %}تفاصيل التقرير{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    color: #F8FAFC;
+}
+
+.report-hero {
+    background: linear-gradient(135deg, #182438, #1D3557);
+    border: 1px solid #29466B;
+    border-radius: 18px;
+    padding: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.report-hero h1 {
+    font-size: 25px;
+    margin: 0 0 10px;
+}
+
+.report-hero p {
+    color: #94A3B8;
+    margin: 0;
+    line-height: 1.8;
+}
+
+.report-description {
+    margin-top: 10px !important;
+}
+
+.report-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.report-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 17px;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.report-btn-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.report-btn-secondary {
+    background: #26364D;
+    color: #E2E8F0;
+}
+
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.report-stat {
+    background: #182438;
+    border: 1px solid #26364D;
+    border-radius: 14px;
+    padding: 19px;
+}
+
+.report-stat-label {
+    color: #94A3B8;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.report-stat-value {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.report-panel {
+    background: #182438;
+    border: 1px solid #26364D;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.report-panel-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid #26364D;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.report-panel-header h2 {
+    font-size: 17px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.report-panel-body {
+    padding: 20px;
+}
+
+.report-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.report-info-item {
+    background: #111D30;
+    border: 1px solid #26364D;
+    padding: 15px;
+    border-radius: 11px;
+}
+
+.report-info-label {
+    color: #94A3B8;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.report-info-value {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.report-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.report-status-active {
+    background: #064E3B;
+    color: #6EE7B7;
+}
+
+.report-status-inactive {
+    background: #7F1D1D;
+    color: #FECACA;
+}
+
+.report-table-wrapper {
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.report-table th {
+    background: #22344D;
+    color: #BFDBFE;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 15px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.report-table td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #26364D;
+    color: #E2E8F0;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.report-table tr:hover td {
+    background: #1E3049;
+}
+
+.report-empty {
+    padding: 45px 20px;
+    text-align: center;
+    color: #94A3B8;
+}
+
+.report-empty i {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 12px;
+    color: #64748B;
+}
+
+.report-summary-card {
+    background: linear-gradient(135deg, #172D4A, #1D3B65);
+    border: 1px solid #315783;
+    border-radius: 15px;
+    padding: 25px;
+}
+
+.report-summary-label {
+    color: #BFDBFE;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.report-summary-value {
+    font-size: 34px;
+    font-weight: 900;
+    color: #FFFFFF;
+    overflow-wrap: anywhere;
+}
+
+.report-summary-note {
+    color: #94A3B8;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.report-chart-container {
+    position: relative;
+    width: 100%;
+    min-height: 300px;
+}
+
+.report-chart-container canvas {
+    max-width: 100%;
+}
+
+.report-log {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #26364D;
+    font-size: 13px;
+}
+
+.report-log:last-child {
+    border-bottom: 0;
+}
+
+.report-log small {
+    color: #94A3B8;
+}
+
+.report-type-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #1E3A5F;
+    color: #BFDBFE;
+    border: 1px solid #315783;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 800px) {
+    .report-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .report-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-hero {
+        align-items: flex-start;
+    }
+
+    .report-summary-value {
+        font-size: 27px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="report-detail">
+
+    <!-- HEADER -->
+    <section class="report-hero">
+        <div>
+            <h1>{{ report.name }}</h1>
+
+            <p>
+                {{ report.module.name }}
+                <span style="margin: 0 7px;">/</span>
+                {{ report.table.name }}
+            </p>
+
+            {% if report.description %}
+                <p class="report-description">
+                    {{ report.description }}
+                </p>
+            {% endif %}
+
+            <div style="margin-top:15px;">
+                <span class="report-type-label">
+                    <i data-lucide="file-chart-column"></i>
+                    {{ report.get_report_type_display }}
+                </span>
+            </div>
+        </div>
+
+        <div class="report-actions">
+            <a href="{% url 'smartops:reports' %}"
+               class="report-btn report-btn-secondary">
+                <i data-lucide="arrow-right"></i>
+                العودة للتقارير
+            </a>
+
+            <form method="post"
+                  action="{% url 'smartops:report_toggle' report.id %}">
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="report-btn report-btn-secondary">
+                    <i data-lucide="power"></i>
+
+                    {% if report.is_active %}
+                        تعطيل التقرير
+                    {% else %}
+                        تفعيل التقرير
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+    </section>
+
+
+    <!-- STATISTICS -->
+    <section class="report-stats">
+
+        <div class="report-stat">
+            <div class="report-stat-label">إجمالي السجلات</div>
+            <div class="report-stat-value">{{ records_count }}</div>
+        </div>
+
+        <div class="report-stat">
+            <div class="report-stat-label">عدد الحقول</div>
+            <div class="report-stat-value">{{ selected_field_objects|length }}</div>
+        </div>
+
+        <div class="report-stat">
+            <div class="report-stat-label">حالة التقرير</div>
+
+            <div class="report-stat-value">
+                {% if report.is_active %}
+                    <span class="report-status report-status-active">
+                        نشط
+                    </span>
+                {% else %}
+                    <span class="report-status report-status-inactive">
+                        متوقف
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- REPORT INFORMATION -->
+    <section class="report-panel">
+
+        <div class="report-panel-header">
+            <h2>
+                <i data-lucide="file-text"></i>
+                معلومات التقرير
+            </h2>
+        </div>
+
+        <div class="report-panel-body">
+
+            <div class="report-info-grid">
+
+                <div class="report-info-item">
+                    <div class="report-info-label">اسم الوحدة</div>
+                    <div class="report-info-value">
+                        {{ report.module.name }}
+                    </div>
+                </div>
+
+                <div class="report-info-item">
+                    <div class="report-info-label">جدول البيانات</div>
+                    <div class="report-info-value">
+                        {{ report.table.name }}
+                    </div>
+                </div>
+
+                <div class="report-info-item">
+                    <div class="report-info-label">نوع التقرير</div>
+                    <div class="report-info-value">
+                        {{ report.get_report_type_display }}
+                    </div>
+                </div>
+
+                <div class="report-info-item">
+                    <div class="report-info-label">تاريخ الإنشاء</div>
+                    <div class="report-info-value">
+                        {{ report.created_at|date:"Y-m-d H:i" }}
+                    </div>
+                </div>
+
+                <div class="report-info-item">
+                    <div class="report-info-label">آخر تحديث</div>
+                    <div class="report-info-value">
+                        {{ report.updated_at|date:"Y-m-d H:i" }}
+                    </div>
+                </div>
+
+                <div class="report-info-item">
+                    <div class="report-info-label">اتجاه الترتيب</div>
+                    <div class="report-info-value">
+                        {{ report.get_sort_direction_display }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- SUMMARY REPORT -->
+    {% if report.report_type == "summary" %}
+
+        <section class="report-panel">
+
+            <div class="report-panel-header">
+                <h2>
+                    <i data-lucide="calculator"></i>
+                    نتيجة التقرير الملخص
+                </h2>
+            </div>
+
+            <div class="report-panel-body">
+
+                <div class="report-summary-card">
+
+                    <div class="report-summary-label">
+                        {% if report.filters.aggregation == "sum" %}
+                            مجموع القيم
+                        {% elif report.filters.aggregation == "avg" %}
+                            متوسط القيم
+                        {% elif report.filters.aggregation == "min" %}
+                            أقل قيمة
+                        {% elif report.filters.aggregation == "max" %}
+                            أكبر قيمة
+                        {% else %}
+                            عدد السجلات
+                        {% endif %}
+                    </div>
+
+                    <div class="report-summary-value">
+                        {{ summary_value|default:"0" }}
+                    </div>
+
+                    <div class="report-summary-note">
+                        النتيجة محسوبة من البيانات المطابقة لإعدادات التقرير.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    <!-- GROUPED REPORT -->
+    {% elif report.report_type == "grouped" %}
+
+        <section class="report-panel">
+
+            <div class="report-panel-header">
+                <h2>
+                    <i data-lucide="layers"></i>
+                    نتائج التجميع
+                </h2>
+
+                <span style="color:#94A3B8;font-size:12px;">
+                    {{ grouped_data|length }} مجموعة
+                </span>
+            </div>
+
+            <div class="report-panel-body">
+
+                {% if chart_data.labels %}
+
+                    <div class="report-table-wrapper">
+                        <table class="report-table">
+
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>المجموعة</th>
+                                    <th>القيمة</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for label in chart_data.labels %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ label }}</td>
+                                        <td>
+                                            {{ chart_data.values|slice:forloop.counter0|last|default:"0" }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                {% else %}
+
+                    <div class="report-empty">
+                        <i data-lucide="layers"></i>
+                        <h3>لا توجد مجموعات لعرضها</h3>
+                        <p>تأكد من وجود بيانات في الحقل المحدد للتجميع.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+    <!-- CHART REPORT -->
+    {% elif report.report_type == "chart" %}
+
+        <section class="report-panel">
+
+            <div class="report-panel-header">
+                <h2>
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    الرسم البياني
+                </h2>
+
+                <span class="report-type-label">
+                    {{ report.get_chart_type_display }}
+                </span>
+            </div>
+
+            <div class="report-panel-body">
+
+                {% if chart_data.labels %}
+
+                    <div class="report-chart-container">
+                        <canvas id="smartReportChart"></canvas>
+                    </div>
+
+                {% else %}
+
+                    <div class="report-empty">
+                        <i data-lucide="chart-no-axes-combined"></i>
+                        <h3>لا توجد بيانات للرسم البياني</h3>
+                        <p>أضف بيانات إلى الجدول أو راجع إعدادات التقرير.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+    <!-- TABLE REPORT -->
+    {% else %}
+
+        <section class="report-panel">
+
+            <div class="report-panel-header">
+                <h2>
+                    <i data-lucide="table"></i>
+                    بيانات التقرير
+                </h2>
+
+                <span style="color:#94A3B8;font-size:12px;">
+                    {{ records_count }} سجل
+                </span>
+            </div>
+
+            {% if table_headers and table_rows %}
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+
+                                {% for header in table_headers %}
+                                    <th>{{ header.name }}</th>
+                                {% endfor %}
+
+                                <th>تاريخ الإنشاء</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in table_rows %}
+                                <tr>
+
+                                    <td>{{ forloop.counter }}</td>
+
+                                    {% for cell in row.cells %}
+                                        <td>{{ cell|default:"—" }}</td>
+                                    {% endfor %}
+
+                                    <td>
+                                        {{ row.created_at|date:"Y-m-d H:i" }}
+                                    </td>
+
+                                </tr>
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="report-empty">
+                    <i data-lucide="database"></i>
+                    <h3>لا توجد بيانات حتى الآن</h3>
+                    <p>أضف سجلات إلى جدول البيانات حتى تظهر هنا.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- EXECUTION LOGS -->
+    <section class="report-panel">
+
+        <div class="report-panel-header">
+            <h2>
+                <i data-lucide="history"></i>
+                سجل تشغيل التقرير
+            </h2>
+        </div>
+
+        <div class="report-panel-body">
+
+            {% for log in logs %}
+
+                <div class="report-log">
+
+                    <div>
+                        <strong>
+                            {% if log.status == "success" %}
+                                تم التنفيذ بنجاح
+                            {% else %}
+                                فشل التنفيذ
+                            {% endif %}
+                        </strong>
+
+                        <br>
+
+                        <small>
+                            {{ log.message|default:"لا توجد تفاصيل إضافية" }}
+                        </small>
+                    </div>
+
+                    <div style="text-align:left;">
+                        <strong>{{ log.records_count }}</strong>
+
+                        <br>
+
+                        <small>
+                            {{ log.executed_at|date:"Y-m-d H:i" }}
+                        </small>
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="report-empty">
+                    <i data-lucide="history"></i>
+                    <p>لم يتم تشغيل التقرير من قبل.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+
+{% if report.report_type == "chart" and chart_data.labels %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ chart_data|json_script:"smart-report-chart-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById("smartReportChart");
+    const dataElement = document.getElementById("smart-report-chart-data");
+
+    if (!canvas || !dataElement || typeof Chart === "undefined") {
+        return;
+    }
+
+    let reportData;
+
+    try {
+        reportData = JSON.parse(dataElement.textContent);
+    } catch (error) {
+        console.error("تعذر قراءة بيانات التقرير:", error);
+        return;
+    }
+
+    const chartType = "{{ report.chart_type|escapejs }}";
+
+    new Chart(canvas, {
+        type: chartType,
+
+        data: {
+            labels: reportData.labels,
+
+            datasets: [{
+                label: "نتائج التقرير",
+                data: reportData.values,
+                backgroundColor: [
+                    "#3B82F6",
+                    "#8B5CF6",
+                    "#06B6D4",
+                    "#10B981",
+                    "#F59E0B",
+                    "#EC4899",
+                    "#6366F1",
+                    "#14B8A6"
+                ],
+                borderColor: "#60A5FA",
+                borderWidth: 2,
+                borderRadius: 7,
+                tension: 0.35,
+                fill: chartType === "line"
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#CBD5E1",
+                        font: {
+                            family: "Cairo"
+                        }
+                    }
+                }
+            },
+
+            scales: chartType === "pie" ? {} : {
+                x: {
+                    ticks: {
+                        color: "#94A3B8"
+                    },
+                    grid: {
+                        color: "rgba(148,163,184,0.08)"
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#94A3B8"
+                    },
+                    grid: {
+                        color: "rgba(148,163,184,0.12)"
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endif %}
+
+{% endblock %}

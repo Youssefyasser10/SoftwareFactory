@@ -1,0 +1,386 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}الباقات والاشتراكات | SmartOps Hub{% endblock %}
+{% block page_name %}الباقات والاشتراكات{% endblock %}
+
+{% block extra_css %}
+<style>
+.so-plans {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.so-plans-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 32px;
+    border: 1px solid rgba(59,130,246,.2);
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(37,99,235,.22), transparent 35%),
+        linear-gradient(135deg, #182438, #101b2e);
+}
+
+.so-plans-hero h2 {
+    margin: 0 0 10px;
+    color: #f8fafc;
+    font-size: 25px;
+}
+
+.so-plans-hero p {
+    margin: 0;
+    max-width: 650px;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.so-current-plan {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 19px 22px;
+    border: 1px solid #294568;
+    border-radius: 16px;
+    background: rgba(37,99,235,.09);
+}
+
+.so-current-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.so-current-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: #60a5fa;
+    background: rgba(37,99,235,.18);
+}
+
+.so-current-info strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.so-current-info span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.so-current-badge {
+    padding: 7px 13px;
+    border-radius: 30px;
+    color: #86efac;
+    background: rgba(34,197,94,.12);
+    border: 1px solid rgba(34,197,94,.2);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.so-plans-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 15px;
+}
+
+.so-plans-heading h3 {
+    margin: 0 0 7px;
+    color: #f8fafc;
+    font-size: 19px;
+}
+
+.so-plans-heading p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.so-plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 19px;
+    align-items: stretch;
+}
+
+.so-plan-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 25px;
+    min-width: 0;
+    border: 1px solid #293b54;
+    border-radius: 19px;
+    background: #182438;
+    transition: .25s;
+}
+
+.so-plan-card:hover {
+    transform: translateY(-4px);
+    border-color: #3b82f6;
+}
+
+.so-plan-card.featured {
+    border-color: #3b82f6;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(37,99,235,.18), transparent 38%),
+        #182438;
+    box-shadow: 0 12px 35px rgba(0,0,0,.18);
+}
+
+.so-plan-popular {
+    position: absolute;
+    top: -12px;
+    left: 22px;
+    padding: 6px 13px;
+    border-radius: 30px;
+    color: white;
+    background: #2563eb;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.so-plan-top {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #293950;
+}
+
+.so-plan-name {
+    color: #f8fafc;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+
+.so-plan-description {
+    min-height: 43px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.so-plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-top: 20px;
+}
+
+.so-plan-price strong {
+    color: #f8fafc;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.so-plan-price span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.so-plan-features {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 22px 0;
+    flex: 1;
+}
+
+.so-plan-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #cbd5e1;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.so-plan-feature i {
+    color: #60a5fa;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.so-plan-action {
+    width: 100%;
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #3b82f6;
+    border-radius: 11px;
+    color: #dbeafe;
+    background: rgba(37,99,235,.1);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.so-plan-action:hover {
+    color: white;
+    background: #2563eb;
+}
+
+.so-plan-action.current {
+    border-color: #334155;
+    color: #86efac;
+    background: rgba(34,197,94,.08);
+    cursor: default;
+}
+
+.so-plan-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 17px 20px;
+    border: 1px solid #293b54;
+    border-radius: 14px;
+    background: #142238;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.so-plan-note i {
+    color: #60a5fa;
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+@media(max-width: 1000px) {
+    .so-plans-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .so-plans-hero {
+        padding: 23px;
+    }
+
+    .so-plans-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .so-plan-card {
+        padding: 22px;
+    }
+
+    .so-current-plan {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .so-plans-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="so-plans">
+
+    <section class="so-plans-hero">
+        <h2>اختر الباقة المناسبة لأعمالك</h2>
+        <p>
+            طوّر تجربة إدارة أعمالك مع SmartOps Hub.
+            اختر الباقة التي تناسب احتياجاتك، وابدأ بإدارة بياناتك
+            وعملياتك من مساحة عمل واحدة.
+        </p>
+    </section>
+
+    <section class="so-current-plan">
+        <div class="so-current-info">
+            <div class="so-current-icon">
+                <i data-lucide="badge-check"></i>
+            </div>
+            <div>
+                <strong>باقتك الحالية</strong>
+                <span>{{ current_plan|upper }}</span>
+            </div>
+        </div>
+        <span class="so-current-badge">نشطة</span>
+    </section>
+
+    <div class="so-plans-heading">
+        <div>
+            <h3>الباقات المتاحة</h3>
+            <p>أسعار واضحة بدون رسوم مخفية.</p>
+        </div>
+    </div>
+
+    <section class="so-plans-grid">
+
+        {% for plan in plans %}
+        <article class="so-plan-card {% if plan.code == 'pro' %}featured{% endif %}">
+
+            {% if plan.code == "pro" %}
+                <span class="so-plan-popular">الأكثر اختيارًا</span>
+            {% endif %}
+
+            <div class="so-plan-top">
+                <div class="so-plan-name">{{ plan.name }}</div>
+
+                <div class="so-plan-description">
+                    {{ plan.description }}
+                </div>
+
+                <div class="so-plan-price">
+                    <strong>{{ plan.price }}</strong>
+                    <span>جنيه مصري / {{ plan.period }}</span>
+                </div>
+            </div>
+
+            <div class="so-plan-features">
+                {% for feature in plan.features %}
+                <div class="so-plan-feature">
+                    <i data-lucide="check-circle-2"></i>
+                    <span>{{ feature }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if plan.code == current_plan %}
+                <div class="so-plan-action current">
+                    <i data-lucide="check"></i>
+                    باقتك الحالية
+                </div>
+            {% else %}
+                <button type="button" class="so-plan-action"
+                    onclick="alert('سيتم تفعيل نظام الاشتراكات والدفع في الخطوة التالية.')">
+                    اختيار الباقة
+                    <i data-lucide="arrow-left"></i>
+                </button>
+            {% endif %}
+
+        </article>
+        {% endfor %}
+
+    </section>
+
+    <div class="so-plan-note">
+        <i data-lucide="info"></i>
+        <span>
+            الباقات المعروضة حاليًا توضح الأسعار والمميزات فقط.
+            اختيار الباقة لا ينشئ اشتراكًا مدفوعًا حتى الآن،
+            وسيتم ربطها بنظام الاشتراكات والفواتير والدفع لاحقًا.
+        </span>
+    </div>
+
+</div>
+{% endblock %}

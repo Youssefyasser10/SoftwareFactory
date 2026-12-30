@@ -1,0 +1,520 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}إنشاء لوحة تحكم | SmartOps Hub{% endblock %}
+{% block page_name %}إنشاء لوحة تحكم{% endblock %}
+
+{% block content %}
+
+<div class="db-form-page">
+
+    <div class="db-breadcrumb">
+        <a href="{% url 'smartops:dashboard' %}">الرئيسية</a>
+        <span>/</span>
+        <a href="{% url 'smartops:dashboard_builder' %}">لوحات التحكم</a>
+        <span>/</span>
+        <strong>إنشاء لوحة جديدة</strong>
+    </div>
+
+    <div class="db-form-header">
+        <div>
+            <span class="db-eyebrow">CUSTOM DASHBOARD BUILDER</span>
+            <h1>أنشئ لوحة التحكم الخاصة بك</h1>
+            <p>خصص لوحة لمتابعة أهم مؤشرات وبيانات أعمالك.</p>
+        </div>
+
+        <div class="db-header-icon">
+            <i data-lucide="layout-dashboard"></i>
+        </div>
+    </div>
+
+    <form method="post" class="db-form">
+        {% csrf_token %}
+
+        <div class="db-form-card">
+
+            <div class="db-section-heading">
+                <div class="db-section-icon">
+                    <i data-lucide="settings-2"></i>
+                </div>
+                <div>
+                    <h2>المعلومات الأساسية</h2>
+                    <p>حدد اسم لوحة التحكم ووصفها.</p>
+                </div>
+            </div>
+
+            <div class="db-input-group">
+                <label for="dashboard-name">
+                    اسم لوحة التحكم <span>*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="dashboard-name"
+                    name="name"
+                    maxlength="150"
+                    placeholder="مثال: لوحة المبيعات"
+                    required
+                >
+            </div>
+
+            <div class="db-input-group">
+                <label for="dashboard-description">
+                    وصف لوحة التحكم
+                </label>
+
+                <textarea
+                    id="dashboard-description"
+                    name="description"
+                    rows="4"
+                    placeholder="اكتب وصفاً مختصراً يوضح الغرض من هذه اللوحة..."
+                ></textarea>
+            </div>
+
+            <div class="db-input-group">
+                <label>اختر أيقونة اللوحة</label>
+
+                <input
+                    type="hidden"
+                    name="icon"
+                    id="dashboard-icon"
+                    value="layout-dashboard"
+                >
+
+                <div class="db-icons-grid">
+
+                    <button type="button" class="db-icon-option active" data-icon="layout-dashboard">
+                        <i data-lucide="layout-dashboard"></i>
+                    </button>
+
+                    <button type="button" class="db-icon-option" data-icon="chart-no-axes-combined">
+                        <i data-lucide="chart-no-axes-combined"></i>
+                    </button>
+
+                    <button type="button" class="db-icon-option" data-icon="briefcase-business">
+                        <i data-lucide="briefcase-business"></i>
+                    </button>
+
+                    <button type="button" class="db-icon-option" data-icon="shopping-cart">
+                        <i data-lucide="shopping-cart"></i>
+                    </button>
+
+                    <button type="button" class="db-icon-option" data-icon="users">
+                        <i data-lucide="users"></i>
+                    </button>
+
+                    <button type="button" class="db-icon-option" data-icon="wallet">
+                        <i data-lucide="wallet"></i>
+                    </button>
+
+                    <button type="button" class="db-icon-option" data-icon="package">
+                        <i data-lucide="package"></i>
+                    </button>
+
+                    <button type="button" class="db-icon-option" data-icon="activity">
+                        <i data-lucide="activity"></i>
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="db-preview-card">
+            <div class="db-preview-heading">
+                <span>معاينة اللوحة</span>
+                <span class="db-preview-label">LIVE PREVIEW</span>
+            </div>
+
+            <div class="db-preview-content">
+                <div class="db-preview-icon" id="preview-icon">
+                    <i data-lucide="layout-dashboard"></i>
+                </div>
+
+                <div>
+                    <h3 id="preview-name">اسم لوحة التحكم</h3>
+                    <p id="preview-description">سيظهر وصف لوحة التحكم هنا.</p>
+                </div>
+            </div>
+
+            <div class="db-preview-widgets">
+                <div><span></span><span></span></div>
+                <div><span></span><span></span></div>
+                <div><span></span><span></span></div>
+            </div>
+
+            <p class="db-preview-note">
+                يمكنك إضافة الإحصائيات والجداول والرسوم البيانية بعد إنشاء اللوحة.
+            </p>
+        </div>
+
+        <div class="db-form-actions">
+            <a href="{% url 'smartops:dashboard_builder' %}" class="db-cancel-button">
+                إلغاء
+            </a>
+
+            <button type="submit" class="db-submit-button">
+                <i data-lucide="plus"></i>
+                إنشاء لوحة التحكم
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.db-form-page {
+    max-width:1100px;
+    margin:auto;
+}
+
+.db-breadcrumb {
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    align-items:center;
+    margin-bottom:24px;
+    color:#718198;
+    font-size:11px;
+}
+
+.db-breadcrumb a {color:#94a3b8;}
+.db-breadcrumb a:hover {color:#60a5fa;}
+.db-breadcrumb strong {color:#e2e8f0;}
+
+.db-form-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.db-eyebrow {
+    color:#60a5fa;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.5px;
+}
+
+.db-form-header h1 {
+    margin:9px 0;
+    color:#f8fafc;
+    font-size:25px;
+}
+
+.db-form-header p {
+    color:#94a3b8;
+    font-size:12px;
+}
+
+.db-header-icon {
+    width:65px;
+    height:65px;
+    display:grid;
+    place-items:center;
+    border-radius:17px;
+    background:rgba(37,99,235,.14);
+    color:#60a5fa;
+}
+
+.db-header-icon svg {width:30px;height:30px;}
+
+.db-form {
+    display:grid;
+    grid-template-columns:1.3fr .7fr;
+    gap:18px;
+    align-items:start;
+}
+
+.db-form-card,.db-preview-card {
+    padding:23px;
+    border:1px solid rgba(148,163,184,.13);
+    border-radius:14px;
+    background:#131f34;
+}
+
+.db-section-heading {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:25px;
+}
+
+.db-section-icon {
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:rgba(59,130,246,.13);
+    color:#60a5fa;
+}
+
+.db-section-icon svg {width:20px;}
+
+.db-section-heading h2 {
+    color:#f8fafc;
+    font-size:15px;
+    margin-bottom:5px;
+}
+
+.db-section-heading p {
+    color:#8191a7;
+    font-size:10px;
+}
+
+.db-input-group {
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    margin-bottom:22px;
+}
+
+.db-input-group label {
+    color:#dbe5f2;
+    font-size:12px;
+    font-weight:700;
+}
+
+.db-input-group label span {color:#f87171;}
+
+.db-input-group input:not([type="hidden"]),
+.db-input-group textarea {
+    width:100%;
+    padding:13px;
+    border:1px solid #293b55;
+    border-radius:9px;
+    outline:none;
+    background:#0d182a;
+    color:#f8fafc;
+    font-family:inherit;
+    font-size:12px;
+    transition:.2s;
+}
+
+.db-input-group input:focus,
+.db-input-group textarea:focus {
+    border-color:#3b82f6;
+    box-shadow:0 0 0 3px rgba(59,130,246,.1);
+}
+
+.db-input-group textarea {
+    resize:vertical;
+    min-height:100px;
+    line-height:1.8;
+}
+
+.db-icons-grid {
+    display:grid;
+    grid-template-columns:repeat(8,minmax(0,1fr));
+    gap:9px;
+}
+
+.db-icon-option {
+    min-height:46px;
+    display:grid;
+    place-items:center;
+    border:1px solid #293b55;
+    border-radius:9px;
+    background:#0d182a;
+    color:#94a3b8;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.db-icon-option svg {width:19px;height:19px;}
+
+.db-icon-option:hover,.db-icon-option.active {
+    border-color:#3b82f6;
+    background:rgba(37,99,235,.14);
+    color:#60a5fa;
+}
+
+.db-preview-card {position:sticky;top:20px;}
+
+.db-preview-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:23px;
+    color:#e2e8f0;
+    font-size:12px;
+    font-weight:700;
+}
+
+.db-preview-label {
+    color:#4ade80;
+    font-size:8px;
+    letter-spacing:1px;
+}
+
+.db-preview-content {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding-bottom:20px;
+    border-bottom:1px solid rgba(148,163,184,.12);
+}
+
+.db-preview-icon {
+    width:45px;
+    height:45px;
+    display:grid;
+    place-items:center;
+    flex-shrink:0;
+    border-radius:11px;
+    background:rgba(37,99,235,.14);
+    color:#60a5fa;
+}
+
+.db-preview-icon svg {width:22px;}
+
+.db-preview-content h3 {
+    margin-bottom:5px;
+    color:#f8fafc;
+    font-size:13px;
+}
+
+.db-preview-content p {
+    color:#8191a7;
+    font-size:10px;
+    line-height:1.7;
+}
+
+.db-preview-widgets {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:7px;
+    margin-top:20px;
+}
+
+.db-preview-widgets div {
+    padding:12px 8px;
+    border:1px solid rgba(148,163,184,.1);
+    border-radius:8px;
+    background:#0d182a;
+}
+
+.db-preview-widgets span {
+    display:block;
+    height:5px;
+    margin:5px 0;
+    border-radius:5px;
+    background:#293b55;
+}
+
+.db-preview-widgets span:last-child {
+    width:55%;
+    height:10px;
+    background:rgba(59,130,246,.35);
+}
+
+.db-preview-note {
+    margin-top:17px;
+    color:#8191a7;
+    font-size:10px;
+    line-height:1.8;
+}
+
+.db-form-actions {
+    grid-column:1/-1;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:3px;
+}
+
+.db-cancel-button,.db-submit-button {
+    min-height:43px;
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    padding:0 19px;
+    border-radius:9px;
+    font-family:inherit;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.db-cancel-button {
+    border:1px solid #293b55;
+    background:#131f34;
+    color:#cbd5e1;
+}
+
+.db-submit-button {
+    border:0;
+    background:#2563eb;
+    color:white;
+}
+
+.db-submit-button:hover {background:#1d4ed8;}
+.db-submit-button svg {width:16px;}
+
+@media(max-width:850px) {
+    .db-form {grid-template-columns:1fr;}
+    .db-preview-card {position:static;}
+}
+
+@media(max-width:500px) {
+    .db-form-header h1 {font-size:20px;}
+    .db-header-icon {width:48px;height:48px;}
+    .db-form-card,.db-preview-card {padding:16px;}
+    .db-icons-grid {grid-template-columns:repeat(4,1fr);}
+    .db-form-actions {flex-direction:column-reverse;}
+    .db-form-actions a,.db-form-actions button {width:100%;}
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const nameInput = document.getElementById("dashboard-name");
+    const descriptionInput = document.getElementById("dashboard-description");
+    const iconInput = document.getElementById("dashboard-icon");
+
+    const previewName = document.getElementById("preview-name");
+    const previewDescription = document.getElementById("preview-description");
+    const previewIcon = document.getElementById("preview-icon");
+
+    function updatePreview() {
+        previewName.textContent =
+            nameInput.value.trim() || "اسم لوحة التحكم";
+
+        previewDescription.textContent =
+            descriptionInput.value.trim() || "سيظهر وصف لوحة التحكم هنا.";
+    }
+
+    nameInput.addEventListener("input", updatePreview);
+    descriptionInput.addEventListener("input", updatePreview);
+
+    document.querySelectorAll(".db-icon-option").forEach(function (button) {
+        button.addEventListener("click", function () {
+            document.querySelectorAll(".db-icon-option").forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            const selectedIcon = button.dataset.icon;
+            iconInput.value = selectedIcon;
+
+            previewIcon.innerHTML = "";
+            const icon = document.createElement("i");
+            icon.setAttribute("data-lucide", selectedIcon);
+            previewIcon.appendChild(icon);
+
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,656 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}إنشاء وحدة جديدة | SmartOps Hub{% endblock %}
+{% block page_name %}إنشاء وحدة جديدة{% endblock %}
+{% block nav_modules %}active{% endblock %}
+
+{% block content %}
+
+<div class="so-create-page">
+
+    <div class="so-create-heading">
+        <div>
+            <span class="so-create-eyebrow">MODULE BUILDER</span>
+            <h1>إنشاء وحدة جديدة</h1>
+            <p>ابدأ بتحديد هوية الوحدة التي تريد إضافتها إلى نظامك.</p>
+        </div>
+
+        <a href="{% url 'smartops:modules' %}" class="so-create-back">
+            <span>→</span>
+            العودة للوحدات
+        </a>
+    </div>
+
+    <form method="post" id="moduleCreateForm">
+
+        {% csrf_token %}
+
+        <div class="so-create-layout">
+
+            <div class="so-create-main">
+
+                <section class="so-create-panel">
+
+                    <div class="so-create-panel-heading">
+                        <div class="so-create-heading-icon">▦</div>
+                        <div>
+                            <h2>المعلومات الأساسية</h2>
+                            <p>أدخل الاسم والوصف الخاص بالوحدة.</p>
+                        </div>
+                    </div>
+
+                    <div class="so-form-group">
+                        <label for="moduleName">
+                            اسم الوحدة <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="moduleName"
+                            name="name"
+                            maxlength="150"
+                            placeholder="مثال: إدارة المخزون"
+                            required
+                        >
+
+                        <small>اختر اسماً واضحاً يعبّر عن وظيفة الوحدة.</small>
+                    </div>
+
+                    <div class="so-form-group">
+                        <label for="moduleDescription">
+                            وصف الوحدة
+                        </label>
+
+                        <textarea
+                            id="moduleDescription"
+                            name="description"
+                            rows="5"
+                            placeholder="اكتب وصفاً مختصراً لما ستقوم به هذه الوحدة..."
+                        ></textarea>
+
+                        <small>يمكنك ترك الوصف فارغاً وإضافته لاحقاً.</small>
+                    </div>
+
+                </section>
+
+                <section class="so-create-panel">
+
+                    <div class="so-create-panel-heading">
+                        <div class="so-create-heading-icon purple">✦</div>
+                        <div>
+                            <h2>تخصيص المظهر</h2>
+                            <p>اختر لوناً وأيقونة لتمييز الوحدة.</p>
+                        </div>
+                    </div>
+
+                    <div class="so-form-group">
+
+                        <label>لون الوحدة</label>
+
+                        <div class="so-color-options">
+
+                            <label class="so-color-option">
+                                <input type="radio" name="color" value="blue" checked>
+                                <span class="so-color-circle blue"></span>
+                                <small>أزرق</small>
+                            </label>
+
+                            <label class="so-color-option">
+                                <input type="radio" name="color" value="purple">
+                                <span class="so-color-circle purple"></span>
+                                <small>بنفسجي</small>
+                            </label>
+
+                            <label class="so-color-option">
+                                <input type="radio" name="color" value="green">
+                                <span class="so-color-circle green"></span>
+                                <small>أخضر</small>
+                            </label>
+
+                            <label class="so-color-option">
+                                <input type="radio" name="color" value="orange">
+                                <span class="so-color-circle orange"></span>
+                                <small>برتقالي</small>
+                            </label>
+
+                            <label class="so-color-option">
+                                <input type="radio" name="color" value="cyan">
+                                <span class="so-color-circle cyan"></span>
+                                <small>سماوي</small>
+                            </label>
+
+                            <label class="so-color-option">
+                                <input type="radio" name="color" value="red">
+                                <span class="so-color-circle red"></span>
+                                <small>أحمر</small>
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <div class="so-form-group">
+
+                        <label for="moduleIcon">أيقونة الوحدة</label>
+
+                        <select name="icon" id="moduleIcon">
+
+                            <option value="grid">▦ - عامة</option>
+                            <option value="users">♙ - مستخدمون</option>
+                            <option value="box">▣ - مخزون</option>
+                            <option value="chart">▥ - تقارير</option>
+                            <option value="calendar">▦ - مواعيد</option>
+                            <option value="settings">⚙ - إعدادات</option>
+
+                        </select>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <aside class="so-create-side">
+
+                <section class="so-create-preview-panel">
+
+                    <span class="so-preview-label">LIVE PREVIEW</span>
+
+                    <h3>معاينة الوحدة</h3>
+
+                    <div class="so-module-preview-card">
+
+                        <div class="so-preview-icon blue" id="previewIcon">
+                            ▦
+                        </div>
+
+                        <span class="so-preview-status">
+                            ● نشطة
+                        </span>
+
+                        <h4 id="previewName">اسم الوحدة</h4>
+
+                        <p id="previewDescription">
+                            سيظهر وصف الوحدة هنا.
+                        </p>
+
+                        <div class="so-preview-footer">
+                            <span>SmartOps Hub</span>
+                            <span>جديدة</span>
+                        </div>
+
+                    </div>
+
+                    <p class="so-preview-hint">
+                        تتحدث المعاينة تلقائياً أثناء تعديل بيانات الوحدة.
+                    </p>
+
+                </section>
+
+                <section class="so-create-info-panel">
+
+                    <div class="so-create-info-icon">ⓘ</div>
+
+                    <h3>ماذا بعد الإنشاء؟</h3>
+
+                    <p>
+                        بعد إنشاء الوحدة ستتمكن من الانتقال إلى إعداداتها
+                        والبدء في تصميم الجداول والحقول الخاصة بها.
+                    </p>
+
+                </section>
+
+                <div class="so-create-buttons">
+
+                    <button type="submit" class="so-submit-module">
+                        إنشاء الوحدة
+                        <span>←</span>
+                    </button>
+
+                    <a href="{% url 'smartops:modules' %}"
+                       class="so-cancel-module">
+                        إلغاء
+                    </a>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+.so-create-page {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.so-create-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.so-create-eyebrow {
+    color: #60a5fa;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.so-create-heading h1 {
+    margin: 7px 0;
+    font-size: 25px;
+}
+
+.so-create-heading p {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.so-create-back {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border: 1px solid var(--so-border);
+    border-radius: 9px;
+    color: #bfdbfe;
+    background: var(--so-surface);
+    font-size: 11px;
+}
+
+.so-create-back:hover {
+    border-color: #3b82f6;
+}
+
+.so-create-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    align-items: start;
+    gap: 20px;
+}
+
+.so-create-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.so-create-panel,
+.so-create-preview-panel,
+.so-create-info-panel {
+    padding: 22px;
+    border: 1px solid var(--so-border);
+    border-radius: 13px;
+    background: var(--so-surface);
+}
+
+.so-create-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.so-create-heading-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: rgba(59,130,246,.13);
+    color: #60a5fa;
+    font-size: 20px;
+}
+
+.so-create-heading-icon.purple {
+    background: rgba(168,85,247,.13);
+    color: #c084fc;
+}
+
+.so-create-panel-heading h2 {
+    font-size: 14px;
+}
+
+.so-create-panel-heading p {
+    margin-top: 3px;
+    color: var(--so-muted);
+    font-size: 10px;
+}
+
+.so-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.so-form-group:last-child {
+    margin-bottom: 0;
+}
+
+.so-form-group > label {
+    color: #dbeafe;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.so-form-group > label span {
+    color: #f87171;
+}
+
+.so-form-group input[type="text"],
+.so-form-group textarea,
+.so-form-group select {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid rgba(148,163,184,.16);
+    border-radius: 9px;
+    outline: none;
+    background: #0d1729;
+    color: #f1f5f9;
+    font-family: inherit;
+    font-size: 11px;
+    transition: .2s;
+}
+
+.so-form-group input:focus,
+.so-form-group textarea:focus,
+.so-form-group select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+}
+
+.so-form-group textarea {
+    resize: vertical;
+    line-height: 1.9;
+}
+
+.so-form-group small {
+    color: #718198;
+    font-size: 9px;
+}
+
+.so-color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.so-color-option {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.so-color-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.so-color-circle {
+    width: 31px;
+    height: 31px;
+    border: 3px solid transparent;
+    border-radius: 50%;
+    transition: .2s;
+}
+
+.so-color-option input:checked + .so-color-circle {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+.so-color-circle.blue {background:#3b82f6;}
+.so-color-circle.purple {background:#a855f7;}
+.so-color-circle.green {background:#22c55e;}
+.so-color-circle.orange {background:#f97316;}
+.so-color-circle.cyan {background:#06b6d4;}
+.so-color-circle.red {background:#ef4444;}
+
+.so-color-option small {
+    color: #94a3b8;
+    font-size: 9px;
+}
+
+.so-create-side {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.so-preview-label {
+    color: #60a5fa;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.so-create-preview-panel > h3 {
+    margin: 7px 0 17px;
+    font-size: 14px;
+}
+
+.so-module-preview-card {
+    padding: 17px;
+    border: 1px solid var(--so-border);
+    border-radius: 11px;
+    background: #0d1729;
+}
+
+.so-preview-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 21px;
+}
+
+.so-preview-icon.blue {background:rgba(59,130,246,.14);color:#60a5fa;}
+.so-preview-icon.purple {background:rgba(168,85,247,.14);color:#c084fc;}
+.so-preview-icon.green {background:rgba(34,197,94,.14);color:#4ade80;}
+.so-preview-icon.orange {background:rgba(249,115,22,.14);color:#fb923c;}
+.so-preview-icon.cyan {background:rgba(6,182,212,.14);color:#22d3ee;}
+.so-preview-icon.red {background:rgba(239,68,68,.14);color:#f87171;}
+
+.so-preview-status {
+    display: inline-block;
+    margin-top: 13px;
+    color: #4ade80;
+    font-size: 9px;
+}
+
+.so-module-preview-card h4 {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.so-module-preview-card > p {
+    min-height: 38px;
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 10px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.so-preview-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid var(--so-border);
+    color: #718198;
+    font-size: 9px;
+}
+
+.so-preview-hint {
+    margin-top: 13px;
+    color: #8191a7;
+    font-size: 9px;
+    line-height: 1.8;
+}
+
+.so-create-info-panel {
+    background: rgba(37,99,235,.07);
+    border-color: rgba(59,130,246,.18);
+}
+
+.so-create-info-icon {
+    margin-bottom: 9px;
+    color: #60a5fa;
+    font-size: 21px;
+}
+
+.so-create-info-panel h3 {
+    font-size: 12px;
+}
+
+.so-create-info-panel p {
+    margin-top: 7px;
+    color: #9eafc6;
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+.so-create-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.so-submit-module {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(135deg,#2563eb,#3b82f6);
+    color: white;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.so-submit-module:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37,99,235,.2);
+}
+
+.so-cancel-module {
+    padding: 11px;
+    border: 1px solid var(--so-border);
+    border-radius: 9px;
+    color: #aab8cb;
+    text-align: center;
+    font-size: 10px;
+}
+
+@media(max-width:1050px) {
+    .so-create-layout {
+        grid-template-columns: minmax(0,1fr) 270px;
+    }
+}
+
+@media(max-width:760px) {
+    .so-create-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .so-create-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .so-create-side {
+        grid-row: 1;
+    }
+
+    .so-create-heading h1 {
+        font-size: 21px;
+    }
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const nameInput = document.getElementById("moduleName");
+    const descriptionInput = document.getElementById("moduleDescription");
+    const iconSelect = document.getElementById("moduleIcon");
+
+    const previewName = document.getElementById("previewName");
+    const previewDescription = document.getElementById("previewDescription");
+    const previewIcon = document.getElementById("previewIcon");
+
+    const icons = {
+        grid: "▦",
+        users: "♙",
+        box: "▣",
+        chart: "▥",
+        calendar: "▦",
+        settings: "⚙"
+    };
+
+    function updatePreview() {
+
+        previewName.textContent =
+            nameInput.value.trim() || "اسم الوحدة";
+
+        previewDescription.textContent =
+            descriptionInput.value.trim() || "سيظهر وصف الوحدة هنا.";
+
+        previewIcon.textContent =
+            icons[iconSelect.value] || "✦";
+
+    }
+
+    nameInput.addEventListener("input", updatePreview);
+    descriptionInput.addEventListener("input", updatePreview);
+    iconSelect.addEventListener("change", updatePreview);
+
+    document.querySelectorAll('input[name="color"]').forEach(function (input) {
+
+        input.addEventListener("change", function () {
+
+            previewIcon.className =
+                "so-preview-icon " + this.value;
+
+        });
+
+    });
+
+    updatePreview();
+
+});
+</script>
+
+{% endblock %}

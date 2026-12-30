@@ -1,122 +1,1097 @@
-
 {% extends "base.html" %}
 
 {% block title %}الرئيسية | MOMKEN BARAMEGY{% endblock %}
 
 {% block content %}
 
-<section class="home-hero">
+<style>
+/* =========================
+   MOMKEN HOME
+========================= */
 
-    <div class="hero-content">
+.mb-home {
+    --home-bg: #0d1423;
+    --home-card: #182438;
+    --home-card-light: #1d2d45;
+    --home-border: rgba(148,163,184,.14);
+    --home-blue: #3b82f6;
+    --home-blue-light: #60a5fa;
+    --home-text: #f8fafc;
+    --home-muted: #94a3b8;
+    display: flex;
+    flex-direction: column;
+    gap: 85px;
+    padding-bottom: 45px;
+    color: var(--home-text);
+}
 
-        <span class="hero-label">
-            <span class="hero-label-dot"></span>
-            MOMKEN BARAMEGY
-        </span>
+.mb-home * {
+    box-sizing: border-box;
+}
 
-        <h1>
-            حوّل فكرتك إلى
-            <span>برنامج احترافي</span>
-            يناسب أعمالك
-        </h1>
+.mb-container {
+    width: min(1180px, 100%);
+    margin: auto;
+}
 
-        <p>
-            صمّم برنامج الإدارة المناسب لنشاطك التجاري،
-            واختر الخصائص التي تحتاجها، وحدد احتياجاتك
-            لتحصل على حل برمجي مصمم خصيصًا لك.
-        </p>
+/* HERO */
 
-        <div class="hero-actions">
-            <a href="{% url 'configurator' %}" class="hero-btn">
-                ابدأ تصميم برنامجك الآن
+.mb-hero {
+    position: relative;
+    min-height: 540px;
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    align-items: center;
+    gap: 45px;
+    padding: 65px 6%;
+    overflow: hidden;
+    border: 1px solid var(--home-border);
+    border-radius: 28px;
+    background:
+        radial-gradient(ellipse at 85% 15%, rgba(37,99,235,.24), transparent 38%),
+        radial-gradient(ellipse at 5% 90%, rgba(14,165,233,.10), transparent 35%),
+        linear-gradient(135deg, #182438, #101a2b 75%);
+}
+
+.mb-hero::before {
+    content: "";
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border: 1px solid rgba(96,165,250,.09);
+    border-radius: 50%;
+    top: -230px;
+    right: 35%;
+}
+
+.mb-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.mb-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 15px;
+    border: 1px solid rgba(59,130,246,.25);
+    border-radius: 30px;
+    background: rgba(37,99,235,.10);
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.mb-label-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3b82f6;
+    box-shadow: 0 0 12px #3b82f6;
+}
+
+.mb-hero h1 {
+    margin: 25px 0 20px;
+    max-width: 650px;
+    color: #f8fafc;
+    font-size: clamp(32px, 4.2vw, 53px);
+    line-height: 1.5;
+    font-weight: 900;
+}
+
+.mb-hero h1 span {
+    display: block;
+    color: #60a5fa;
+}
+
+.mb-hero-description {
+    max-width: 560px;
+    color: #a5b4c8;
+    font-size: 14px;
+    line-height: 2.1;
+    margin-bottom: 27px;
+}
+
+.mb-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.mb-btn {
+    min-height: 49px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 22px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .25s;
+}
+
+.mb-btn-primary {
+    color: white;
+    background: #2563eb;
+    box-shadow: 0 8px 25px rgba(37,99,235,.22);
+}
+
+.mb-btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-3px);
+    color: white;
+}
+
+.mb-btn-secondary {
+    color: #dbeafe;
+    border: 1px solid #3b82f6;
+    background: rgba(37,99,235,.08);
+}
+
+.mb-btn-secondary:hover {
+    background: rgba(37,99,235,.2);
+    color: white;
+    transform: translateY(-3px);
+}
+
+.mb-hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 13px;
+    margin-top: 32px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.mb-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.mb-trust-item span {
+    color: #60a5fa;
+    font-size: 15px;
+}
+
+.mb-trust-divider {
+    width: 4px;
+    height: 4px;
+    background: #475569;
+    border-radius: 50%;
+}
+
+/* HERO VISUAL */
+
+.mb-hero-visual {
+    position: relative;
+    min-height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mb-visual-glow {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: rgba(37,99,235,.13);
+    filter: blur(45px);
+}
+
+.mb-dashboard-preview {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 380px;
+    padding: 21px;
+    border: 1px solid rgba(148,163,184,.2);
+    border-radius: 21px;
+    background: rgba(19,32,51,.94);
+    box-shadow: 0 30px 80px rgba(0,0,0,.3);
+    transform: rotate(-3deg);
+}
+
+.mb-preview-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--home-border);
+}
+
+.mb-preview-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.mb-preview-logo {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: 18px;
+}
+
+.mb-preview-status {
+    color: #4ade80;
+    font-size: 10px;
+}
+
+.mb-preview-title {
+    margin: 22px 0 14px;
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.mb-preview-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 11px;
+}
+
+.mb-preview-stat {
+    padding: 15px;
+    border: 1px solid var(--home-border);
+    border-radius: 12px;
+    background: #1a2b42;
+}
+
+.mb-preview-stat span {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    margin-bottom: 9px;
+}
+
+.mb-preview-stat strong {
+    color: #f8fafc;
+    font-size: 20px;
+}
+
+.mb-preview-stat small {
+    display: block;
+    margin-top: 5px;
+    color: #60a5fa;
+    font-size: 9px;
+}
+
+.mb-preview-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 13px;
+    border-radius: 11px;
+    background: rgba(37,99,235,.12);
+    color: #bfdbfe;
+    font-size: 10px;
+}
+
+/* QUICK ACCESS */
+
+.mb-quick-access {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: -35px;
+    position: relative;
+    z-index: 3;
+    padding: 0 20px;
+}
+
+.mb-quick-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 18px;
+    min-width: 0;
+    border: 1px solid var(--home-border);
+    border-radius: 15px;
+    background: #182438;
+    text-decoration: none;
+    transition: .25s;
+}
+
+.mb-quick-card:hover {
+    border-color: #3b82f6;
+    background: #1d2d45;
+    transform: translateY(-4px);
+}
+
+.mb-quick-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    color: #93c5fd;
+    background: rgba(37,99,235,.14);
+    font-size: 19px;
+}
+
+.mb-quick-card strong {
+    display: block;
+    color: #f1f5f9;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.mb-quick-card small {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* SECTION HEADINGS */
+
+.mb-section-heading {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.mb-section-kicker {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.mb-section-heading h2 {
+    margin: 0 0 12px;
+    color: #f8fafc;
+    font-size: clamp(23px, 3vw, 32px);
+    font-weight: 900;
+}
+
+.mb-section-heading p {
+    max-width: 620px;
+    margin: auto;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+/* SERVICES */
+
+.mb-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.mb-service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 245px;
+    padding: 25px;
+    overflow: hidden;
+    border: 1px solid var(--home-border);
+    border-radius: 18px;
+    background: #182438;
+    text-decoration: none;
+    transition: .25s;
+}
+
+.mb-service-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(59,130,246,.6);
+    background: #1c2c44;
+}
+
+.mb-service-icon {
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 21px;
+    border-radius: 14px;
+    color: #93c5fd;
+    background: rgba(37,99,235,.15);
+    font-size: 21px;
+}
+
+.mb-service-card h3 {
+    margin: 0 0 10px;
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.mb-service-card p {
+    margin: 0 0 20px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.9;
+    flex: 1;
+}
+
+.mb-service-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* PLATFORM */
+
+.mb-platform-section {
+    padding: 35px;
+    border: 1px solid var(--home-border);
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 90% 0%, rgba(37,99,235,.12), transparent 35%),
+        #142136;
+}
+
+.mb-platform-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.mb-platform-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--home-border);
+    border-radius: 15px;
+    background: rgba(24,36,56,.8);
+    text-decoration: none;
+    transition: .2s;
+}
+
+.mb-platform-item:hover {
+    border-color: #3b82f6;
+    transform: translateY(-3px);
+}
+
+.mb-platform-icon {
+    width: 47px;
+    height: 47px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 13px;
+    color: #93c5fd;
+    background: rgba(37,99,235,.15);
+    font-size: 20px;
+}
+
+.mb-platform-item h3 {
+    margin: 0 0 6px;
+    color: #f8fafc;
+    font-size: 13px;
+}
+
+.mb-platform-item p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* STEPS */
+
+.mb-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.mb-step {
+    position: relative;
+    padding: 22px;
+    border: 1px solid var(--home-border);
+    border-radius: 16px;
+    background: #182438;
+}
+
+.mb-step-number {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 17px;
+    border-radius: 10px;
+    color: #bfdbfe;
+    background: rgba(37,99,235,.2);
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.mb-step h3 {
+    margin: 0 0 8px;
+    color: #f8fafc;
+    font-size: 13px;
+}
+
+.mb-step p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+/* FINAL CTA */
+
+.mb-final-cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 38px;
+    overflow: hidden;
+    border: 1px solid rgba(59,130,246,.3);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 90% 50%, rgba(37,99,235,.2), transparent 35%),
+        linear-gradient(120deg, #182b45, #142136);
+}
+
+.mb-final-cta h2 {
+    margin: 0 0 10px;
+    color: #f8fafc;
+    font-size: 24px;
+}
+
+.mb-final-cta p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1050px) {
+    .mb-quick-access {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mb-services-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mb-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 800px) {
+    .mb-home {
+        gap: 60px;
+    }
+
+    .mb-hero {
+        grid-template-columns: 1fr;
+        padding: 42px 28px;
+    }
+
+    .mb-hero-visual {
+        min-height: 270px;
+    }
+
+    .mb-dashboard-preview {
+        max-width: 350px;
+        transform: none;
+    }
+
+    .mb-platform-section {
+        padding: 22px;
+    }
+}
+
+@media(max-width: 560px) {
+    .mb-hero {
+        padding: 32px 20px;
+        border-radius: 19px;
+    }
+
+    .mb-hero h1 {
+        font-size: 31px;
+    }
+
+    .mb-hero-description {
+        font-size: 12px;
+    }
+
+    .mb-hero-actions {
+        flex-direction: column;
+    }
+
+    .mb-btn {
+        width: 100%;
+    }
+
+    .mb-hero-trust {
+        gap: 9px;
+        font-size: 9px;
+    }
+
+    .mb-quick-access {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        padding: 0 8px;
+        margin-top: -25px;
+    }
+
+    .mb-quick-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .mb-quick-card strong {
+        font-size: 11px;
+    }
+
+    .mb-quick-card small {
+        font-size: 9px;
+    }
+
+    .mb-services-grid,
+    .mb-platform-grid,
+    .mb-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .mb-service-card {
+        min-height: 215px;
+    }
+
+    .mb-final-cta {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 26px 20px;
+    }
+
+    .mb-final-cta h2 {
+        font-size: 20px;
+    }
+}
+</style>
+
+<div class="mb-home">
+
+    <div class="mb-container">
+
+        <!-- HERO -->
+        <section class="mb-hero">
+
+            <div class="mb-hero-content">
+
+                <div class="mb-label">
+                    <span class="mb-label-dot"></span>
+                    MOMKEN BARAMEGY
+                </div>
+
+                <h1>
+                    كل أدوات إدارة أعمالك
+                    <span>في مكان واحد</span>
+                </h1>
+
+                <p class="mb-hero-description">
+                    منصة متكاملة تساعدك على تصميم برامج الإدارة المناسبة
+                    لنشاطك، وتنظيم أعمالك، وإدارة طلباتك، والاستفادة من
+                    الأدوات الذكية والتقارير في تجربة واحدة.
+                </p>
+
+                <div class="mb-hero-actions">
+
+                    <a href="{% url 'configurator' %}" class="mb-btn mb-btn-primary">
+                        صمّم برنامجك الآن
+                        <span>←</span>
+                    </a>
+
+                    <a href="{% url 'smartops:dashboard' %}" class="mb-btn mb-btn-secondary">
+                        اكتشف SmartOps Hub
+                    </a>
+
+                </div>
+
+                <div class="mb-hero-trust">
+                    <div class="mb-trust-item">
+                        <span>✓</span>
+                        حلول مرنة
+                    </div>
+
+                    <span class="mb-trust-divider"></span>
+
+                    <div class="mb-trust-item">
+                        <span>✓</span>
+                        أدوات متكاملة
+                    </div>
+
+                    <span class="mb-trust-divider"></span>
+
+                    <div class="mb-trust-item">
+                        <span>✓</span>
+                        إدارة أسهل
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mb-hero-visual">
+
+                <div class="mb-visual-glow"></div>
+
+                <div class="mb-dashboard-preview">
+
+                    <div class="mb-preview-top">
+                        <div class="mb-preview-brand">
+                            <div class="mb-preview-logo">⌘</div>
+                            MOMKEN BARAMEGY
+                        </div>
+
+                        <span class="mb-preview-status">● ONLINE</span>
+                    </div>
+
+                    <div class="mb-preview-title">
+                        مساحة عملك الذكية
+                    </div>
+
+                    <div class="mb-preview-stats">
+
+                        <div class="mb-preview-stat">
+                            <span>إدارة البيانات</span>
+                            <strong>01</strong>
+                            <small>تنظيم متكامل</small>
+                        </div>
+
+                        <div class="mb-preview-stat">
+                            <span>التقارير</span>
+                            <strong>02</strong>
+                            <small>تحليل ومتابعة</small>
+                        </div>
+
+                        <div class="mb-preview-stat">
+                            <span>الأتمتة</span>
+                            <strong>03</strong>
+                            <small>عمليات ذكية</small>
+                        </div>
+
+                        <div class="mb-preview-stat">
+                            <span>الذكاء الاصطناعي</span>
+                            <strong>AI</strong>
+                            <small>مساعد ذكي</small>
+                        </div>
+
+                    </div>
+
+                    <div class="mb-preview-bottom">
+                        <span>مساحة عمل موحدة</span>
+                        <span>Smart Management</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- QUICK ACCESS -->
+        <section class="mb-quick-access">
+
+            <a href="{% url 'configurator' %}" class="mb-quick-card">
+                <div class="mb-quick-icon">⚙</div>
+                <div>
+                    <strong>مصمم البرامج</strong>
+                    <small>أنشئ برنامجك الخاص</small>
+                </div>
+            </a>
+
+            <a href="{% url 'customer_orders' %}" class="mb-quick-card">
+                <div class="mb-quick-icon">▤</div>
+                <div>
+                    <strong>طلباتي</strong>
+                    <small>تابع طلباتك ومدفوعاتك</small>
+                </div>
+            </a>
+
+            <a href="{% url 'business_tools:home' %}" class="mb-quick-card">
+                <div class="mb-quick-icon">▦</div>
+                <div>
+                    <strong>أدوات الأعمال</strong>
+                    <small>أدوات مالية وإدارية</small>
+                </div>
+            </a>
+
+            <a href="{% url 'accounts:account_settings' %}" class="mb-quick-card">
+                <div class="mb-quick-icon">♙</div>
+                <div>
+                    <strong>حسابي</strong>
+                    <small>إدارة حسابك الشخصي</small>
+                </div>
+            </a>
+            <a href="{% url 'core:user_guide' %}" class="mb-quick-card">
+                <div class="mb-quick-icon">📚</div>
+                <div>
+                    <strong>دليل المستخدم</strong>
+                    <small>تعرف على المنصة وخدماتها خطوة بخطوة</small>
+                </div>
+            </a>
+
+        </section>
+
+    </div>
+
+    <!-- MAIN SERVICES -->
+    <section class="mb-container">
+
+        <div class="mb-section-heading">
+            <span class="mb-section-kicker">OUR SERVICES</span>
+            <h2>استكشف خدمات المنصة</h2>
+            <p>
+                مجموعة من الأدوات والخدمات المصممة لمساعدتك
+                في مختلف جوانب إدارة أعمالك.
+            </p>
+        </div>
+
+        <div class="mb-services-grid">
+
+            <a href="{% url 'configurator' %}" class="mb-service-card">
+                <div class="mb-service-icon">⚙</div>
+                <h3>مصمم برامج الإدارة</h3>
+                <p>
+                    اختر نشاطك التجاري، وحدد الخصائص والوظائف التي تحتاجها
+                    لتكوين برنامج إدارة مناسب لطبيعة عملك.
+                </p>
+                <div class="mb-service-link">
+                    ابدأ التصميم <span>←</span>
+                </div>
+            </a>
+
+            <a href="{% url 'business_tools:home' %}" class="mb-service-card">
+                <div class="mb-service-icon">▦</div>
+                <h3>مركز أدوات الأعمال</h3>
+                <p>
+                    استخدم أدوات الفواتير وعروض الأسعار والمخزون
+                    والمصروفات والأرباح وإدارة العملاء.
+                </p>
+                <div class="mb-service-link">
+                    استكشف الأدوات <span>←</span>
+                </div>
+            </a>
+
+            <a href="{% url 'customer_orders' %}" class="mb-service-card">
+                <div class="mb-service-icon">▤</div>
+                <h3>إدارة الطلبات</h3>
+                <p>
+                    تابع طلبات البرامج والخدمات، وراجع حالة التنفيذ
+                    والمدفوعات والملفات الخاصة بطلباتك.
+                </p>
+                <div class="mb-service-link">
+                    متابعة الطلبات <span>←</span>
+                </div>
+            </a>
+
+            <a href="{% url 'community:home' %}" class="mb-service-card">
+                <div class="mb-service-icon">♧</div>
+                <h3>مجتمع MOMKEN</h3>
+                <p>
+                    اكتشف المشروعات والأفكار، وتفاعل مع محتوى
+                    المجتمع وشارك أعمالك وتجاربك.
+                </p>
+                <div class="mb-service-link">
+                    دخول المجتمع <span>←</span>
+                </div>
+            </a>
+
+            <a href="{% url 'ai_assistant:chat_home' %}" class="mb-service-card">
+                <div class="mb-service-icon">✳</div>
+                <h3>المساعد الذكي</h3>
+                <p>
+                    تفاعل مع مساعد ذكي للحصول على المساعدة
+                    والإجابات وتنظيم أفكارك ومهامك.
+                </p>
+                <div class="mb-service-link">
+                    ابدأ المحادثة <span>←</span>
+                </div>
+            </a>
+            <a href="{% url 'core:user_guide' %}" class="mb-service-card">
+                <div class="mb-service-icon">📖</div>
+                <h3>دليل المستخدم والمساعدة</h3>
+                <p>
+                    تعرّف على جميع خدمات MOMKEN BARAMEGY،
+                    وتعلّم كيفية استخدام البرامج والطلبات والمدفوعات
+                    وSmartOps Hub خطوة بخطوة.
+                </p>
+                <div class="mb-service-link">
+                    استكشف دليل المستخدم <span>←</span>
+                </div>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- SMARTOPS -->
+    <section class="mb-container">
+
+        <div class="mb-platform-section">
+
+            <div class="mb-section-heading">
+                <span class="mb-section-kicker">SMARTOPS HUB</span>
+                <h2>مساحة عمل متكاملة لإدارة أعمالك</h2>
+                <p>
+                    نظّم بياناتك وعملياتك، وأنشئ لوحات معلومات
+                    وتقارير مخصصة، وتحكم في المستخدمين والصلاحيات.
+                </p>
+            </div>
+
+            <div class="mb-platform-grid">
+
+                <a href="{% url 'smartops:dashboard' %}" class="mb-platform-item">
+                    <div class="mb-platform-icon">▦</div>
+                    <div>
+                        <h3>لوحة التحكم</h3>
+                        <p>تابع نظرة عامة على مساحة عملك.</p>
+                    </div>
+                </a>
+
+                <a href="/smartops/modules/" class="mb-platform-item">
+                    <div class="mb-platform-icon">▤</div>
+                    <div>
+                        <h3>وحدات الإدارة</h3>
+                        <p>أنشئ وحداتك وجداولك وسجلاتك.</p>
+                    </div>
+                </a>
+
+                <a href="/smartops/dashboards/" class="mb-platform-item">
+                    <div class="mb-platform-icon">▥</div>
+                    <div>
+                        <h3>لوحات المعلومات</h3>
+                        <p>صمم Dashboards تناسب احتياجاتك.</p>
+                    </div>
+                </a>
+
+                <a href="/smartops/reports/" class="mb-platform-item">
+                    <div class="mb-platform-icon">▧</div>
+                    <div>
+                        <h3>التقارير</h3>
+                        <p>أنشئ تقارير تحليلية مخصصة.</p>
+                    </div>
+                </a>
+
+                <a href="/smartops/automation/" class="mb-platform-item">
+                    <div class="mb-platform-icon">⟳</div>
+                    <div>
+                        <h3>العمليات التلقائية</h3>
+                        <p>نظّم المهام وقواعد التشغيل.</p>
+                    </div>
+                </a>
+
+                <a href="/smartops/settings/" class="mb-platform-item">
+                    <div class="mb-platform-icon">⚙</div>
+                    <div>
+                        <h3>إعدادات مساحة العمل</h3>
+                        <p>تحكم في تفضيلات وإعدادات النظام.</p>
+                    </div>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="mb-container">
+
+        <div class="mb-section-heading">
+            <span class="mb-section-kicker">HOW IT WORKS</span>
+            <h2>ابدأ رحلتك في خطوات بسيطة</h2>
+            <p>
+                من تحديد احتياجاتك إلى متابعة برنامجك وإدارة أعمالك.
+            </p>
+        </div>
+
+        <div class="mb-steps">
+
+            <div class="mb-step">
+                <div class="mb-step-number">01</div>
+                <h3>حدد احتياجاتك</h3>
+                <p>
+                    اختر نوع البرنامج أو الخدمة المناسبة لنشاطك.
+                </p>
+            </div>
+
+            <div class="mb-step">
+                <div class="mb-step-number">02</div>
+                <h3>خصص تجربتك</h3>
+                <p>
+                    حدد الوظائف والخصائص التي تحتاجها.
+                </p>
+            </div>
+
+            <div class="mb-step">
+                <div class="mb-step-number">03</div>
+                <h3>تابع طلبك</h3>
+                <p>
+                    راجع تفاصيل الطلب وحالة التنفيذ من حسابك.
+                </p>
+            </div>
+
+            <div class="mb-step">
+                <div class="mb-step-number">04</div>
+                <h3>ابدأ الإدارة</h3>
+                <p>
+                    استفد من أدوات الإدارة والتنظيم والمتابعة.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="mb-container">
+
+        <div class="mb-final-cta">
+
+            <div>
+                <span class="mb-section-kicker">LET'S GET STARTED</span>
+                <h2>أعمالك تستحق إدارة أكثر ذكاءً</h2>
+                <p>
+                    ابدأ الآن واكتشف الأدوات والحلول التي تساعدك
+                    على تنظيم أعمالك وتطويرها.
+                </p>
+            </div>
+
+            <a href="{% url 'configurator' %}" class="mb-btn mb-btn-primary">
+                ابدأ الآن
                 <span>←</span>
             </a>
+
         </div>
 
-        <div class="hero-bottom">
-            <span>حلول برمجية مرنة</span>
-            <span class="hero-dot"></span>
-            <span>تصميم حسب احتياجاتك</span>
-            <span class="hero-dot"></span>
-            <span>إدارة أسهل لأعمالك</span>
-        </div>
+    </section>
 
-    </div>
-
-    <div class="hero-decoration">
-        <div class="decoration-circle circle-one"></div>
-        <div class="decoration-circle circle-two"></div>
-
-        <div class="decoration-card">
-            <span class="decoration-icon">⌘</span>
-            <strong>MOMKEN BARAMEGY</strong>
-            <small>Build your own solution</small>
-
-            <div class="decoration-line"></div>
-
-            <div class="decoration-status">
-                <span></span>
-                حلول تناسب احتياجاتك
-            </div>
-        </div>
-    </div>
-
-</section>
-
-<section class="home-features">
-
-    <div class="home-section-heading">
-        <span>لماذا MOMKEN BARAMEGY؟</span>
-        <h2>كل ما تحتاجه لإدارة أعمالك</h2>
-        <p>
-            ابدأ باختيار نوع البرنامج، ثم حدد الخصائص التي تناسب طريقة عملك.
-        </p>
-    </div>
-
-    <div class="features-grid">
-
-        <article class="feature-card">
-            <div class="feature-icon">⚙</div>
-            <h3>تخصيص البرنامج</h3>
-            <p>
-                اختر نوع البرنامج والخصائص التي تحتاجها بدلًا من استخدام
-                نظام لا يناسب طبيعة عملك.
-            </p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-icon">▦</div>
-            <h3>إدارة أكثر تنظيمًا</h3>
-            <p>
-                اجمع المهام والبيانات والعمليات الإدارية في نظام واحد
-                يساعدك على تنظيم أعمالك.
-            </p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-icon">♧</div>
-            <h3>متابعة طلبك</h3>
-            <p>
-                تابع حالة طلبك ومدفوعاتك واستلام الملفات من خلال حسابك
-                على المنصة.
-            </p>
-        </article>
-
-    </div>
-
-</section>
-
-<section class="home-cta">
-    <div>
-        <span>ابدأ الآن</span>
-        <h2>جاهز تصمم برنامجك؟</h2>
-        <p>حدد احتياجاتك وابدأ في إنشاء طلبك بسهولة.</p>
-    </div>
-
-    <a href="{% url 'configurator' %}" class="hero-btn">
-        صمّم برنامجك
-        <span>←</span>
-    </a>
-</section>
+</div>
 
 {% endblock %}

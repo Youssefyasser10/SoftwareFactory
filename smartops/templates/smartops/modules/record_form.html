@@ -1,0 +1,640 @@
+
+{% extends "smartops/base_smartops.html" %}
+{% load smartops_tags %}
+
+{% block title %}{{ page_title }} | SmartOps Hub{% endblock %}
+{% block page_name %}محرر السجلات{% endblock %}
+
+{% block content %}
+
+<div class="so-record-builder">
+
+    <div class="so-rb-breadcrumb">
+        <a href="{% url 'smartops:dashboard' %}">الرئيسية</a>
+        <span>/</span>
+        <a href="{% url 'smartops:modules' %}">الوحدات</a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_detail' module.id %}">{{ module.name }}</a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_tables' module.id %}">الجداول</a>
+        <span>/</span>
+        <a href="{% url 'smartops:table_detail' module.id table.id %}">{{ table.name }}</a>
+        <span>/</span>
+        <strong>{{ page_title }}</strong>
+    </div>
+
+    <header class="so-rb-header">
+        <div>
+            <span class="so-rb-eyebrow">RECORD MANAGEMENT</span>
+            <h1>{{ page_title }}</h1>
+            <p>أدخل بيانات السجل واحفظها داخل جدول {{ table.name }}.</p>
+        </div>
+
+        <a href="{% url 'smartops:table_detail' module.id table.id %}"
+           class="so-rb-back">
+            <i data-lucide="arrow-right"></i>
+            العودة للجدول
+        </a>
+    </header>
+
+    {% if messages %}
+        <div class="so-rb-messages">
+            {% for message in messages %}
+                <div class="so-rb-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" class="so-rb-layout" id="recordForm">
+        {% csrf_token %}
+
+        <section class="so-rb-main-card">
+
+            <div class="so-rb-card-heading">
+                <div>
+                    <h2>بيانات السجل</h2>
+                    <p>أدخل المعلومات المطلوبة في الحقول التالية.</p>
+                </div>
+
+                <span class="so-rb-step">01</span>
+            </div>
+
+            {% if fields %}
+
+                <div class="so-rb-fields">
+
+                    {% for field in fields %}
+
+                        <div class="so-rb-form-group">
+
+                            <label for="record_{{ field.key }}">
+                                {{ field.name }}
+
+                                {% if field.is_required %}
+                                    <span>*</span>
+                                {% endif %}
+                            </label>
+
+                            {% with value=form_data|get_item:field.key %}
+                            {% with initial=initial_data|get_item:field.key %}
+
+                                {% if field.field_type == "long_text" %}
+
+                                    <textarea
+                                        id="record_{{ field.key }}"
+                                        name="{{ field.key }}"
+                                        rows="4"
+                                        {% if field.is_required %}required{% endif %}
+                                        placeholder="أدخل {{ field.name }}"
+                                    >{% if form_data %}{{ value|default_if_none:"" }}{% else %}{{ initial|default_if_none:"" }}{% endif %}</textarea>
+
+                                {% elif field.field_type == "choice" %}
+
+                                    <select
+                                        id="record_{{ field.key }}"
+                                        name="{{ field.key }}"
+                                        {% if field.is_required %}required{% endif %}
+                                    >
+                                        <option value="">اختر {{ field.name }}</option>
+
+                                        {% for choice in field.choices %}
+
+                                            <option
+                                                value="{{ choice }}"
+                                                {% if form_data %}
+                                                    {% if value == choice %}selected{% endif %}
+                                                {% elif initial == choice %}
+                                                    selected
+                                                {% elif not initial and field.default_value == choice %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                {{ choice }}
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                {% elif field.field_type == "boolean" %}
+
+                                    <label class="so-rb-checkbox">
+
+                                        <input
+                                            type="checkbox"
+                                            id="record_{{ field.key }}"
+                                            name="{{ field.key }}"
+                                            value="true"
+                                            {% if form_data %}
+                                                {% if value %}checked{% endif %}
+                                            {% elif record %}
+                                                {% if initial %}checked{% endif %}
+                                            {% elif field.default_value == "true" %}
+                                                checked
+                                            {% endif %}
+                                        >
+
+                                        <span class="so-rb-checkbox-ui"></span>
+
+                                        <span class="so-rb-checkbox-text">
+                                            نعم
+                                        </span>
+
+                                    </label>
+
+                                {% else %}
+
+                                    <input
+                                        type="{% if field.field_type == 'integer' or field.field_type == 'decimal' %}number{% elif field.field_type == 'date' %}date{% elif field.field_type == 'email' %}email{% else %}text{% endif %}"
+                                        id="record_{{ field.key }}"
+                                        name="{{ field.key }}"
+                                        {% if field.is_required %}required{% endif %}
+                                        {% if field.field_type == "integer" %}step="1"{% endif %}
+                                        {% if field.field_type == "decimal" %}step="any"{% endif %}
+                                        placeholder="أدخل {{ field.name }}"
+                                        value="{% if form_data %}{{ value|default_if_none:'' }}{% elif record %}{{ initial|default_if_none:'' }}{% else %}{{ field.default_value }}{% endif %}"
+                                    >
+
+                                {% endif %}
+
+                            {% endwith %}
+                            {% endwith %}
+
+                            <small>
+                                {% if field.is_required %}
+                                    هذا الحقل مطلوب.
+                                {% else %}
+                                    هذا الحقل اختياري.
+                                {% endif %}
+                            </small>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="so-rb-empty">
+                    <i data-lucide="alert-circle"></i>
+                    <h3>لا توجد حقول في هذا الجدول</h3>
+                    <p>أضف حقولاً أولاً حتى تتمكن من إنشاء السجلات.</p>
+
+                    <a href="{% url 'smartops:table_detail' module.id table.id %}">
+                        العودة إلى الجدول
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <aside class="so-rb-side">
+
+            <div class="so-rb-info-card">
+
+                <div class="so-rb-info-icon">
+                    <i data-lucide="database"></i>
+                </div>
+
+                <h3>معلومات السجل</h3>
+
+                <div class="so-rb-info-row">
+                    <span>الوحدة</span>
+                    <strong>{{ module.name }}</strong>
+                </div>
+
+                <div class="so-rb-info-row">
+                    <span>الجدول</span>
+                    <strong>{{ table.name }}</strong>
+                </div>
+
+                <div class="so-rb-info-row">
+                    <span>عدد الحقول</span>
+                    <strong>{{ fields|length }}</strong>
+                </div>
+
+                {% if record %}
+                    <div class="so-rb-info-row">
+                        <span>رقم السجل</span>
+                        <strong>#{{ record.id }}</strong>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <div class="so-rb-tip-card">
+                <i data-lucide="lightbulb"></i>
+
+                <div>
+                    <strong>نصيحة</strong>
+                    <p>
+                        تأكد من صحة البيانات قبل الحفظ.
+                        يمكنك تعديل السجل لاحقاً من صفحة الجدول.
+                    </p>
+                </div>
+            </div>
+
+            <div class="so-rb-actions">
+
+                {% if fields %}
+
+                    <button type="submit" class="so-rb-save">
+                        <i data-lucide="save"></i>
+                        {% if record %}حفظ التعديلات{% else %}إضافة السجل{% endif %}
+                    </button>
+
+                {% endif %}
+
+                <a href="{% url 'smartops:table_detail' module.id table.id %}"
+                   class="so-rb-cancel">
+                    إلغاء
+                </a>
+
+            </div>
+
+        </aside>
+
+    </form>
+
+</div>
+
+<style>
+
+.so-record-builder {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 35px;
+    color: var(--so-text);
+}
+
+.so-rb-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    color: var(--so-muted);
+    font-size: 11px;
+}
+
+.so-rb-breadcrumb a {
+    color: var(--so-muted);
+    text-decoration: none;
+}
+
+.so-rb-breadcrumb a:hover,
+.so-rb-breadcrumb strong {
+    color: #60a5fa;
+}
+
+.so-rb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.so-rb-eyebrow {
+    color: #60a5fa;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.so-rb-header h1 {
+    margin: 6px 0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.so-rb-header p {
+    margin: 0;
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-rb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 15px;
+    color: #cbd5e1;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.so-rb-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(270px, .8fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.so-rb-main-card,
+.so-rb-info-card,
+.so-rb-tip-card {
+    padding: 23px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 16px;
+}
+
+.so-rb-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.so-rb-card-heading h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.so-rb-card-heading p {
+    margin: 0;
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-rb-step {
+    color: #60a5fa;
+    font-size: 23px;
+    font-weight: 800;
+    opacity: .5;
+}
+
+.so-rb-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+}
+
+.so-rb-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+    min-width: 0;
+}
+
+.so-rb-form-group > label {
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.so-rb-form-group > label > span {
+    color: #f87171;
+}
+
+.so-rb-form-group input:not([type="checkbox"]),
+.so-rb-form-group select,
+.so-rb-form-group textarea {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    color: var(--so-text);
+    background: #0d182a;
+    border: 1px solid rgba(148,163,184,.17);
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.so-rb-form-group textarea {
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.so-rb-form-group input:focus,
+.so-rb-form-group select:focus,
+.so-rb-form-group textarea:focus {
+    border-color: #3b82f6;
+}
+
+.so-rb-form-group select option {
+    color: white;
+    background: #182438;
+}
+
+.so-rb-form-group small {
+    color: var(--so-muted);
+    font-size: 10px;
+}
+
+.so-rb-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 45px;
+    padding: 10px 13px;
+    background: #0d182a;
+    border: 1px solid rgba(148,163,184,.17);
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.so-rb-checkbox input {
+    width: 17px;
+    height: 17px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.so-rb-checkbox-text {
+    color: #e2e8f0;
+    font-size: 12px;
+}
+
+.so-rb-side {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.so-rb-info-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 15px;
+    color: #60a5fa;
+    background: rgba(37,99,235,.12);
+    border-radius: 11px;
+}
+
+.so-rb-info-card h3 {
+    margin: 0 0 18px;
+    font-size: 15px;
+}
+
+.so-rb-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid var(--so-border);
+    font-size: 11px;
+}
+
+.so-rb-info-row span {
+    color: var(--so-muted);
+}
+
+.so-rb-info-row strong {
+    color: #e2e8f0;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.so-rb-tip-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(37,99,235,.08);
+    border-color: rgba(59,130,246,.18);
+}
+
+.so-rb-tip-card > i {
+    color: #60a5fa;
+    flex-shrink: 0;
+}
+
+.so-rb-tip-card strong {
+    font-size: 12px;
+}
+
+.so-rb-tip-card p {
+    margin: 6px 0 0;
+    color: var(--so-muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.so-rb-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.so-rb-save,
+.so-rb-cancel {
+    min-height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.so-rb-save {
+    color: white;
+    background: #2563eb;
+    border: 1px solid #3b82f6;
+}
+
+.so-rb-save:hover {
+    background: #1d4ed8;
+}
+
+.so-rb-cancel {
+    color: #cbd5e1;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+}
+
+.so-rb-empty {
+    padding: 45px 20px;
+    text-align: center;
+    border: 1px dashed var(--so-border);
+    border-radius: 12px;
+}
+
+.so-rb-empty > i {
+    color: #60a5fa;
+    width: 30px;
+    height: 30px;
+}
+
+.so-rb-empty h3 {
+    font-size: 15px;
+}
+
+.so-rb-empty p {
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-rb-empty a {
+    display: inline-block;
+    margin-top: 10px;
+    color: #60a5fa;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.so-rb-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.so-rb-message {
+    padding: 12px 15px;
+    border-radius: 9px;
+    font-size: 12px;
+    color: #fca5a5;
+    background: rgba(239,68,68,.10);
+    border: 1px solid rgba(239,68,68,.2);
+}
+
+.so-rb-message.success {
+    color: #86efac;
+    background: rgba(34,197,94,.10);
+    border-color: rgba(34,197,94,.2);
+}
+
+@media(max-width: 850px) {
+    .so-rb-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .so-rb-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .so-rb-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .so-rb-main-card,
+    .so-rb-info-card,
+    .so-rb-tip-card {
+        padding: 17px;
+    }
+}
+
+</style>
+
+{% endblock %}

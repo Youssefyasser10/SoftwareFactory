@@ -1277,3 +1277,16 @@ td {
         overflow-x: hidden !important;
     }
 }
+.footer-guide-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #60a5fa;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.footer-guide-link:hover {
+    color: #93c5fd;
+}

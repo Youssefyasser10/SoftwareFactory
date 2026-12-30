@@ -1,0 +1,1283 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}دليل المستخدم | MOMKEN BARAMEGY{% endblock %}
+
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+
+.guide-page {
+    direction: rtl;
+    font-family: 'Cairo', sans-serif;
+    color: #e8eefb;
+    padding: 25px 0 70px;
+}
+
+.guide-page * { box-sizing: border-box; }
+
+.guide-page a { text-decoration: none; }
+
+.guide-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 55px 42px;
+    border: 1px solid #263b5d;
+    border-radius: 26px;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(37,99,235,.25), transparent 35%),
+        radial-gradient(circle at 90% 90%, rgba(14,165,233,.13), transparent 35%),
+        linear-gradient(135deg,#101d33,#0b1425);
+    margin-bottom: 25px;
+}
+
+.guide-hero::after {
+    content: "MB";
+    position: absolute;
+    left: 35px;
+    bottom: -65px;
+    font-size: 190px;
+    font-weight: 900;
+    color: rgba(255,255,255,.025);
+    direction: ltr;
+}
+
+.guide-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(37,99,235,.15);
+    color: #80b5ff;
+    border: 1px solid rgba(59,130,246,.3);
+    padding: 7px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 18px;
+}
+
+.guide-hero h1 {
+    font-size: clamp(27px,4vw,43px);
+    font-weight: 900;
+    line-height: 1.5;
+    margin: 0 0 12px;
+}
+
+.guide-hero h1 span { color: #60a5fa; }
+
+.guide-hero p {
+    color: #9eacc3;
+    max-width: 700px;
+    line-height: 2;
+    font-size: 14px;
+    margin: 0;
+}
+
+.guide-hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.guide-stat {
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 13px;
+    padding: 12px 18px;
+    min-width: 115px;
+}
+
+.guide-stat strong {
+    display: block;
+    font-size: 21px;
+    color: #60a5fa;
+}
+
+.guide-stat span {
+    font-size: 11px;
+    color: #9aa9c0;
+}
+
+.guide-layout {
+    display: grid;
+    grid-template-columns: 285px minmax(0,1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.guide-sidebar {
+    position: sticky;
+    top: 20px;
+    background: #101b2e;
+    border: 1px solid #233651;
+    border-radius: 20px;
+    padding: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.guide-sidebar h3 {
+    font-size: 15px;
+    font-weight: 900;
+    margin: 0 0 15px;
+}
+
+.guide-search {
+    width: 100%;
+    background: #0b1424;
+    border: 1px solid #2b405e;
+    border-radius: 11px;
+    padding: 12px;
+    color: #fff;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    margin-bottom: 17px;
+}
+
+.guide-search:focus { border-color: #3b82f6; }
+
+.guide-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.guide-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    color: #a8b6cb;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 9px;
+    transition: .2s;
+}
+
+.guide-nav a:hover,
+.guide-nav a.active {
+    background: rgba(37,99,235,.15);
+    color: #80b5ff;
+}
+
+.guide-nav a span {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #1b2c46;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.guide-content { min-width: 0; }
+
+.guide-section {
+    background: #101b2e;
+    border: 1px solid #233651;
+    border-radius: 20px;
+    padding: 27px;
+    margin-bottom: 20px;
+    scroll-margin-top: 25px;
+}
+
+.guide-section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.guide-section-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg,#1d4ed8,#2563eb);
+    border-radius: 13px;
+    font-size: 20px;
+}
+
+.guide-section h2 {
+    font-size: 20px;
+    font-weight: 900;
+    margin: 0 0 5px;
+}
+
+.guide-section-head p {
+    font-size: 12px;
+    color: #8fa1bb;
+    margin: 0;
+    line-height: 1.8;
+}
+
+.guide-section > p {
+    color: #b5c1d3;
+    font-size: 13px;
+    line-height: 2.1;
+}
+
+.guide-subtitle {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 24px 0 12px;
+    color: #dce8fa;
+}
+
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+}
+
+.guide-card {
+    background: #14233a;
+    border: 1px solid #263d5c;
+    border-radius: 14px;
+    padding: 16px;
+    transition: .2s;
+}
+
+.guide-card:hover {
+    border-color: #397ce5;
+    transform: translateY(-2px);
+}
+
+.guide-card .icon {
+    font-size: 22px;
+    margin-bottom: 9px;
+}
+
+.guide-card h4 {
+    font-size: 13px;
+    margin: 0 0 6px;
+    font-weight: 800;
+}
+
+.guide-card p {
+    color: #91a2bb;
+    font-size: 11px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.guide-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.guide-step {
+    display: flex;
+    gap: 13px;
+    padding: 14px;
+    border-radius: 13px;
+    background: #14233a;
+    border: 1px solid #263d5c;
+}
+
+.guide-step-number {
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #1d4ed8;
+    border-radius: 9px;
+    font-weight: 900;
+    font-size: 12px;
+}
+
+.guide-step h4 {
+    font-size: 13px;
+    margin: 0 0 5px;
+}
+
+.guide-step p {
+    color: #9aabc2;
+    font-size: 11px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.guide-note {
+    background: rgba(37,99,235,.09);
+    border: 1px solid rgba(59,130,246,.25);
+    border-right: 3px solid #3b82f6;
+    border-radius: 11px;
+    padding: 14px;
+    color: #b9d4ff;
+    font-size: 12px;
+    line-height: 2;
+    margin-top: 17px;
+}
+
+.guide-table-wrap { overflow-x: auto; }
+
+.guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 420px;
+}
+
+.guide-table th,
+.guide-table td {
+    padding: 13px;
+    text-align: right;
+    border-bottom: 1px solid #263951;
+}
+
+.guide-table th {
+    background: #172943;
+    color: #80b5ff;
+}
+
+.guide-table td { color: #b6c3d6; }
+
+.guide-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #1c344e;
+    color: #93c5fd;
+    font-size: 10px;
+}
+
+.guide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #1d4ed8;
+    color: white !important;
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 12px;
+    transition: .2s;
+}
+
+.guide-link:hover { background: #2563eb; }
+
+.guide-faq {
+    border: 1px solid #263d5c;
+    background: #14233a;
+    border-radius: 12px;
+    margin-bottom: 9px;
+    overflow: hidden;
+}
+
+.guide-faq summary {
+    cursor: pointer;
+    padding: 15px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #dce8fa;
+    list-style: none;
+}
+
+.guide-faq summary::before {
+    content: "+";
+    color: #60a5fa;
+    margin-left: 10px;
+    font-size: 17px;
+}
+
+.guide-faq[open] summary::before { content: "−"; }
+
+.guide-faq p {
+    padding: 0 15px 15px;
+    margin: 0;
+    color: #9aabc2;
+    font-size: 11px;
+    line-height: 2;
+}
+
+.guide-footer {
+    background: linear-gradient(135deg,#142d55,#10203a);
+    border: 1px solid #31517d;
+    border-radius: 18px;
+    padding: 25px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.guide-footer h3 {
+    font-size: 19px;
+    font-weight: 900;
+    margin: 0 0 8px;
+}
+
+.guide-footer p {
+    color: #a6bad6;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.guide-top {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    z-index: 50;
+    border: 0;
+    background: #2563eb;
+    color: white;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 18px;
+    box-shadow: 0 8px 25px #0005;
+}
+
+.guide-empty {
+    display: none;
+    padding: 25px;
+    text-align: center;
+    color: #91a2bb;
+    font-size: 13px;
+}
+
+@media(max-width:900px) {
+    .guide-layout { grid-template-columns: 1fr; }
+    .guide-sidebar {
+        position: relative;
+        top: auto;
+        max-height: none;
+    }
+    .guide-nav {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:600px) {
+    .guide-page { padding-top: 12px; }
+    .guide-hero { padding: 30px 20px; }
+    .guide-section { padding: 19px; }
+    .guide-grid { grid-template-columns: 1fr; }
+    .guide-nav { grid-template-columns: 1fr; }
+    .guide-hero-stats { gap: 7px; }
+    .guide-stat { min-width: 0; flex: 1; padding: 10px; }
+    .guide-section h2 { font-size: 17px; }
+}
+.guide-progress {
+    margin-top: 20px;
+    padding: 14px;
+    background: #14233a;
+    border: 1px solid #263d5c;
+    border-radius: 12px;
+}
+
+.guide-progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.guide-progress-info strong {
+    color: #60a5fa;
+}
+
+.guide-progress-track {
+    height: 7px;
+    background: #263951;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+#guideProgressBar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg,#2563eb,#38bdf8);
+    border-radius: 20px;
+    transition: width .3s ease;
+}
+
+.guide-progress small {
+    color: #91a2bb;
+    font-size: 10px;
+}
+
+.guide-nav a.visited {
+    color: #60a5fa;
+}
+
+.guide-nav a.visited::after {
+    content: "✓";
+    margin-right: auto;
+    color: #34d399;
+    font-weight: 900;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="guide-page" id="guideTop">
+
+    <section class="guide-hero">
+        <div class="guide-label">✦ مركز المعرفة والتوثيق الرسمي</div>
+
+        <h1>
+            مرحبًا بك في<br>
+            <span>MOMKEN BARAMEGY</span>
+            Documentation Center
+        </h1>
+
+        <p>
+            دليلك الشامل لاستخدام المنصة والاستفادة من جميع خدماتها.
+            ستجد هنا شرحًا للأقسام والخصائص وخطوات الاستخدام،
+            بداية من إنشاء حسابك وحتى إدارة مشروعاتك واستلام خدماتك.
+        </p>
+
+        <div class="guide-hero-stats">
+            <div class="guide-stat">
+                <strong>15</strong>
+                <span>قسم توثيقي</span>
+            </div>
+            <div class="guide-stat">
+                <strong>01</strong>
+                <span>دليل شامل</span>
+            </div>
+            <div class="guide-stat">
+                <strong>24/7</strong>
+                <span>مرجع متاح</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="guide-layout">
+
+        <aside class="guide-sidebar">
+            <h3>📚 فهرس الدليل</h3>
+
+            <input
+                type="search"
+                class="guide-search"
+                id="guideSearch"
+                placeholder="ابحث داخل الدليل..."
+            >
+
+            <nav class="guide-nav" id="guideNav">
+                <a href="#intro"><span>01</span> التعريف بالمنصة</a>
+                <a href="#account"><span>02</span> الحساب الشخصي</a>
+                <a href="#programs"><span>03</span> البرامج والتصنيفات</a>
+                <a href="#configure"><span>04</span> تخصيص البرامج</a>
+                <a href="#orders"><span>05</span> الطلبات والمشروعات</a>
+                <a href="#payments"><span>06</span> المدفوعات</a>
+                <a href="#delivery"><span>07</span> استلام المشروع</a>
+                <a href="#free"><span>08</span> الخدمات المجانية</a>
+                <a href="#tools"><span>09</span> مركز الأدوات</a>
+                <a href="#smartops"><span>10</span> SmartOps Hub</a>
+                <a href="#assistant"><span>11</span> المساعد الذكي</a>
+                <a href="#community"><span>12</span> المجتمع</a>
+                <a href="#management"><span>13</span> إدارة المنصة</a>
+                <a href="#troubleshooting"><span>14</span> حل المشكلات</a>
+                <a href="#faq"><span>15</span> الأسئلة الشائعة</a>
+            </nav>
+            <div class="guide-progress">
+                <div class="guide-progress-info">
+                    <span>تقدمك في الدليل</span>
+                    <strong id="guideProgressText">0%</strong>
+                </div>
+
+                <div class="guide-progress-track">
+                    <div id="guideProgressBar"></div>
+                </div>
+
+                <small id="guideProgressCount">0 من 15 قسم</small>
+            </div>
+        </aside>
+
+        <main class="guide-content">
+
+            <!-- 01 -->
+            <section class="guide-section" id="intro">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🚀</div>
+                    <div>
+                        <h2>01. التعريف بمنصة MOMKEN BARAMEGY</h2>
+                        <p>ما هي المنصة؟ وما الخدمات التي تقدمها؟</p>
+                    </div>
+                </div>
+
+                <p>
+                    MOMKEN BARAMEGY هي منصة تقنية تهدف إلى تسهيل الوصول
+                    إلى الحلول البرمجية والخدمات الرقمية، مع التركيز على
+                    تطبيقات الإدارة التي تساعد المؤسسات والأنشطة التجارية
+                    على تنظيم أعمالها وإدارة عملياتها.
+                </p>
+
+                <h3 class="guide-subtitle">الخدمات الرئيسية</h3>
+
+                <div class="guide-grid">
+                    <div class="guide-card">
+                        <div class="icon">💻</div>
+                        <h4>برامج الإدارة</h4>
+                        <p>استعراض البرامج الإدارية واختيار الحل المناسب لطبيعة نشاطك.</p>
+                    </div>
+                    <div class="guide-card">
+                        <div class="icon">⚙️</div>
+                        <h4>تخصيص البرامج</h4>
+                        <p>اختيار المنصة واللغة والإضافات والمواصفات المطلوبة.</p>
+                    </div>
+                    <div class="guide-card">
+                        <div class="icon">🧰</div>
+                        <h4>مركز الأدوات</h4>
+                        <p>مجموعة أدوات تساعد في تنظيم العمليات والحسابات التجارية.</p>
+                    </div>
+                    <div class="guide-card">
+                        <div class="icon">📊</div>
+                        <h4>SmartOps Hub</h4>
+                        <p>بيئة لإدارة البيانات والجداول والتقارير ولوحات التحكم.</p>
+                    </div>
+                    <div class="guide-card">
+                        <div class="icon">🤖</div>
+                        <h4>المساعد الذكي</h4>
+                        <p>واجهة محادثة ذكية للمساعدة في الأسئلة والمهام المختلفة.</p>
+                    </div>
+                    <div class="guide-card">
+                        <div class="icon">👥</div>
+                        <h4>المجتمع</h4>
+                        <p>مساحة للتفاعل ومشاركة المنشورات والمشروعات.</p>
+                    </div>
+                </div>
+
+                <h3 class="guide-subtitle">أنواع المستخدمين</h3>
+                <div class="guide-table-wrap">
+                    <table class="guide-table">
+                        <tr><th>نوع الحساب</th><th>المسؤوليات الأساسية</th></tr>
+                        <tr><td>العميل</td><td>استعراض البرامج وطلب الخدمات ومتابعة الطلبات.</td></tr>
+                        <tr><td>المبرمج</td><td>المشاركة في أعمال التطوير والتسليم وفق صلاحياته.</td></tr>
+                        <tr><td>المدير</td><td>إدارة الطلبات والمدفوعات ومتابعة عمليات المنصة.</td></tr>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 02 -->
+            <section class="guide-section" id="account">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">👤</div>
+                    <div>
+                        <h2>02. الحساب الشخصي</h2>
+                        <p>التسجيل والدخول وإدارة بيانات حسابك.</p>
+                    </div>
+                </div>
+
+                <h3 class="guide-subtitle">إنشاء حساب جديد</h3>
+                <div class="guide-steps">
+                    <div class="guide-step">
+                        <div class="guide-step-number">1</div>
+                        <div><h4>فتح صفحة التسجيل</h4><p>انتقل إلى صفحة إنشاء الحساب من واجهة المنصة.</p></div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-number">2</div>
+                        <div><h4>إدخال البيانات</h4><p>اكتب البيانات المطلوبة بصورة صحيحة، مثل الاسم والبريد الإلكتروني وكلمة المرور، وفق الحقول المتاحة.</p></div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-number">3</div>
+                        <div><h4>إتمام التسجيل</h4><p>أكمل خطوات التسجيل واتبع أي تعليمات تظهر لك على الشاشة.</p></div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-number">4</div>
+                        <div><h4>تسجيل الدخول</h4><p>استخدم بيانات الحساب للوصول إلى الخدمات المتاحة لك.</p></div>
+                    </div>
+                </div>
+
+                <h3 class="guide-subtitle">إدارة الملف الشخصي</h3>
+                <p>
+                    من صفحة الحساب يمكنك مراجعة بياناتك الشخصية وتحديث
+                    المعلومات التي تسمح المنصة بتعديلها، ومراجعة بيانات
+                    التواصل والصورة الشخصية إذا كانت هذه الخصائص متاحة.
+                </p>
+
+                <div class="guide-note">
+                    نصيحة أمنية: لا تشارك كلمة المرور أو بيانات تسجيل الدخول
+                    مع أي شخص، واستخدم كلمة مرور قوية وفريدة.
+                </div>
+            </section>
+
+            <!-- 03 -->
+            <section class="guide-section" id="programs">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🗂️</div>
+                    <div>
+                        <h2>03. البرامج والتصنيفات</h2>
+                        <p>كيفية الوصول إلى البرنامج الإداري المناسب.</p>
+                    </div>
+                </div>
+
+                <p>
+                    يحتوي كتالوج المنصة على برامج إدارية موجهة لأنشطة
+                    ومجالات مختلفة. يمكنك استعراض التصنيفات للوصول إلى
+                    البرامج المرتبطة بطبيعة عملك.
+                </p>
+
+                <h3 class="guide-subtitle">خطوات اختيار البرنامج</h3>
+                <div class="guide-steps">
+                    <div class="guide-step"><div class="guide-step-number">1</div><div><h4>افتح صفحة البرامج</h4><p>ابدأ من كتالوج البرامج المتاح على المنصة.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">2</div><div><h4>اختر التصنيف</h4><p>حدد مجال نشاطك للوصول إلى البرامج المناسبة.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">3</div><div><h4>استخدم البحث</h4><p>ابحث باسم البرنامج أو المجال لتقليل النتائج.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">4</div><div><h4>راجع التفاصيل</h4><p>اقرأ وصف البرنامج والمميزات المتاحة والسعر الأساسي قبل المتابعة.</p></div></div>
+                </div>
+            </section>
+
+            <!-- 04 -->
+            <section class="guide-section" id="configure">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">⚙️</div>
+                    <div>
+                        <h2>04. تخصيص البرامج</h2>
+                        <p>تكوين البرنامج وفق احتياجات نشاطك.</p>
+                    </div>
+                </div>
+
+                <p>
+                    تتيح صفحة التخصيص اختيار مجموعة من المواصفات
+                    والإضافات التي تحدد شكل البرنامج المطلوب وتؤثر
+                    في التكلفة النهائية.
+                </p>
+
+                <h3 class="guide-subtitle">عناصر التخصيص</h3>
+                <div class="guide-grid">
+                    <div class="guide-card"><div class="icon">🎨</div><h4>نوع التصميم</h4><p>اختيار القالب المتاح أو طلب تصميم مخصص وفق الخيارات الموجودة.</p></div>
+                    <div class="guide-card"><div class="icon">🖥️</div><h4>منصة التشغيل</h4><p>اختيار إصدار سطح المكتب أو الويب أو الهاتف حسب الخيارات المتاحة.</p></div>
+                    <div class="guide-card"><div class="icon">🌐</div><h4>اللغة</h4><p>تحديد اللغة المطلوبة للواجهة من اللغات المدعومة.</p></div>
+                    <div class="guide-card"><div class="icon">🧩</div><h4>الإضافات</h4><p>اختيار خصائص إضافية مثل التقارير والصلاحيات والتنبيهات.</p></div>
+                </div>
+
+                <h3 class="guide-subtitle">مراجعة السعر</h3>
+                <p>
+                    راجع ملخص التخصيص قبل إرسال الطلب. يعرض الملخص
+                    البرنامج الأساسي والخيارات والإضافات والتكلفة
+                    الإجمالية وفق الأسعار المعروضة وقت الطلب.
+                </p>
+
+                <div class="guide-note">
+                    تأكد من مراجعة جميع الاختيارات قبل تأكيد الطلب،
+                    لأن المواصفات التي تحددها تساعد فريق العمل على فهم المطلوب.
+                </div>
+            </section>
+
+            <!-- 05 -->
+            <section class="guide-section" id="orders">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">📦</div>
+                    <div>
+                        <h2>05. الطلبات والمشروعات</h2>
+                        <p>إنشاء الطلب ومتابعة مراحل تنفيذه.</p>
+                    </div>
+                </div>
+
+                <h3 class="guide-subtitle">كيف تتابع طلبك؟</h3>
+                <div class="guide-steps">
+                    <div class="guide-step"><div class="guide-step-number">1</div><div><h4>إنشاء الطلب</h4><p>أكمل تخصيص البرنامج وأرسل الطلب من الصفحة المخصصة.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">2</div><div><h4>مراجعة الطلب</h4><p>تتم مراجعة تفاصيل الطلب ومعلوماته وفق إجراءات المنصة.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">3</div><div><h4>متابعة التنفيذ</h4><p>تابع تحديثات حالة المشروع والتقدم المسجل عليه.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">4</div><div><h4>الاستلام</h4><p>راجع ملفات التسليم والتعليمات المرتبطة بالمشروع عند إتاحتها.</p></div></div>
+                </div>
+
+                <h3 class="guide-subtitle">حالات الطلب</h3>
+                <div class="guide-table-wrap">
+                    <table class="guide-table">
+                        <tr><th>الحالة</th><th>المعنى</th></tr>
+                        <tr><td><span class="guide-status">Pending</span></td><td>الطلب في انتظار المراجعة أو الإجراء التالي.</td></tr>
+                        <tr><td><span class="guide-status">Awaiting Payment</span></td><td>هناك دفعة مطلوبة قبل استكمال الإجراء.</td></tr>
+                        <tr><td><span class="guide-status">Paid</span></td><td>تم تسجيل الدفع وفق حالة الطلب.</td></tr>
+                        <tr><td><span class="guide-status">In Progress</span></td><td>المشروع قيد التنفيذ.</td></tr>
+                        <tr><td><span class="guide-status">Completed</span></td><td>تم تسجيل اكتمال المشروع.</td></tr>
+                        <tr><td><span class="guide-status">Cancelled</span></td><td>تم إلغاء الطلب.</td></tr>
+                    </table>
+                </div>
+                <a href="/orders/" class="guide-link">الانتقال إلى مركز الطلبات ←</a>
+            </section>
+
+            <!-- 06 -->
+            <section class="guide-section" id="payments">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">💳</div>
+                    <div>
+                        <h2>06. المدفوعات</h2>
+                        <p>مراجعة الدفعات وإرسال إثبات الدفع.</p>
+                    </div>
+                </div>
+
+                <p>
+                    تعرض المنصة تفاصيل الدفعات المرتبطة بطلباتك،
+                    وقد تتضمن الطلبات دفعة مقدمة ودفعة نهائية
+                    وفق شروط الطلب والاتفاق المسجل.
+                </p>
+
+                <h3 class="guide-subtitle">نظام الدفعات</h3>
+                <div class="guide-grid">
+                    <div class="guide-card">
+                        <div class="icon">1️⃣</div>
+                        <h4>الدفعة المقدمة</h4>
+                        <p>تُحدد قيمتها وفق تفاصيل الطلب، وتُراجع قبل اعتمادها.</p>
+                    </div>
+                    <div class="guide-card">
+                        <div class="icon">2️⃣</div>
+                        <h4>الدفعة النهائية</h4>
+                        <p>تُطلب وفق شروط استكمال المشروع وحالة الدفعات السابقة.</p>
+                    </div>
+                </div>
+
+                <h3 class="guide-subtitle">إرسال إثبات الدفع</h3>
+                <div class="guide-steps">
+                    <div class="guide-step"><div class="guide-step-number">1</div><div><h4>افتح تفاصيل الدفعة</h4><p>حدد الدفعة المطلوبة من قسم المدفوعات.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">2</div><div><h4>أدخل بيانات الدفع</h4><p>استخدم البيانات والتعليمات المعروضة في صفحة الدفع.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">3</div><div><h4>ارفع الإثبات</h4><p>أرفق صورة أو ملف إثبات الدفع إذا كان مطلوبًا.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">4</div><div><h4>انتظر المراجعة</h4><p>تتم مراجعة الإثبات وتحديث حالة الدفعة.</p></div></div>
+                </div>
+
+                <div class="guide-note">
+                    احتفظ بإثبات الدفع حتى انتهاء المراجعة، ولا تعتبر
+                    الدفعة معتمدة إلا بعد ظهور حالة الاعتماد في المنصة.
+                </div>
+            </section>
+
+            <!-- 07 -->
+            <section class="guide-section" id="delivery">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">📁</div>
+                    <div>
+                        <h2>07. استلام المشروع</h2>
+                        <p>الوصول إلى ملفات المشروع ومراجعة التسليم.</p>
+                    </div>
+                </div>
+
+                <p>
+                    عند إتاحة التسليم، يمكنك الدخول إلى صفحة الطلب
+                    ومراجعة بيانات المشروع والملفات التي وفرها فريق العمل.
+                </p>
+
+                <div class="guide-grid">
+                    <div class="guide-card"><div class="icon">📂</div><h4>ملفات المشروع</h4><p>مراجعة الملفات التي تمت إضافتها إلى التسليم.</p></div>
+                    <div class="guide-card"><div class="icon">🔍</div><h4>المراجعة</h4><p>التأكد من أن الملفات تخص المشروع المطلوب.</p></div>
+                    <div class="guide-card"><div class="icon">⬇️</div><h4>التحميل</h4><p>استخدام روابط التحميل المتاحة داخل صفحة التسليم.</p></div>
+                    <div class="guide-card"><div class="icon">📌</div><h4>المتابعة</h4><p>الرجوع إلى تفاصيل الطلب عند الحاجة لمراجعة التسليم.</p></div>
+                </div>
+
+                <div class="guide-note">
+                    إذا لم يظهر ملف التسليم، تحقق من حالة الطلب أولًا،
+                    ثم تواصل مع إدارة المنصة من خلال وسائل التواصل المتاحة.
+                </div>
+            </section>
+
+            <!-- 08 -->
+            <section class="guide-section" id="free">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🎁</div>
+                    <div>
+                        <h2>08. الخدمات المجانية</h2>
+                        <p>طلب الخدمات المجانية ومتابعة تنفيذها.</p>
+                    </div>
+                </div>
+
+                <p>
+                    يوفر قسم الخدمات المجانية طريقة لإرسال طلبات
+                    الخدمات المتاحة دون المرور بمسار شراء برنامج مدفوع.
+                    تختلف طبيعة الخدمة وشروط تنفيذها وفق وصفها.
+                </p>
+
+                <div class="guide-steps">
+                    <div class="guide-step"><div class="guide-step-number">1</div><div><h4>استعراض الخدمات</h4><p>افتح قائمة الخدمات المجانية واقرأ وصف كل خدمة.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">2</div><div><h4>إرسال الطلب</h4><p>أدخل المعلومات المطلوبة وأرسل الطلب.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">3</div><div><h4>متابعة الحالة</h4><p>راجع حالة الخدمة من صفحة طلباتك أو التسليمات.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">4</div><div><h4>استلام الخدمة</h4><p>راجع النتيجة أو الملفات المتاحة عند اكتمال التنفيذ.</p></div></div>
+                </div>
+
+                <a href="/orders/free-services/" class="guide-link">استعراض الخدمات المجانية ←</a>
+            </section>
+
+            <!-- 09 -->
+            <section class="guide-section" id="tools">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🧰</div>
+                    <div>
+                        <h2>09. مركز الأدوات</h2>
+                        <p>أدوات مساعدة لتنظيم الأعمال والعمليات التجارية.</p>
+                    </div>
+                </div>
+
+                <div class="guide-grid">
+                    <div class="guide-card"><div class="icon">🧾</div><h4>الفواتير</h4><p>إعداد بيانات الفواتير وتنظيم تفاصيل المعاملات.</p></div>
+                    <div class="guide-card"><div class="icon">📄</div><h4>عروض الأسعار</h4><p>إعداد عروض أسعار منظمة للخدمات أو المنتجات.</p></div>
+                    <div class="guide-card"><div class="icon">📦</div><h4>إدارة المخزون</h4><p>متابعة بيانات الأصناف والكميات المتاحة.</p></div>
+                    <div class="guide-card"><div class="icon">📈</div><h4>الأرباح ونقطة التعادل</h4><p>أدوات مساعدة لتحليل الأرقام المالية والتجارية.</p></div>
+                    <div class="guide-card"><div class="icon">👥</div><h4>إدارة العملاء CRM</h4><p>تنظيم معلومات العملاء ومتابعة التعاملات.</p></div>
+                    <div class="guide-card"><div class="icon">📊</div><h4>التقارير</h4><p>عرض المعلومات والنتائج في صورة منظمة.</p></div>
+                </div>
+
+                <a href="/tools/" class="guide-link">الدخول إلى مركز الأدوات ←</a>
+            </section>
+
+            <!-- 10 -->
+            <section class="guide-section" id="smartops">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🏢</div>
+                    <div>
+                        <h2>10. SmartOps Hub</h2>
+                        <p>بيئة إنشاء وإدارة أنظمة البيانات والعمليات.</p>
+                    </div>
+                </div>
+
+                <p>
+                    SmartOps Hub يتيح إنشاء مساحات ووحدات عمل إدارية،
+                    وتنظيم البيانات داخل جداول وحقول وسجلات، مع أدوات
+                    لبناء التقارير ولوحات التحكم وإعداد الأتمتة.
+                </p>
+
+                <h3 class="guide-subtitle">مكونات SmartOps</h3>
+
+                <div class="guide-grid">
+                    <div class="guide-card"><div class="icon">🧩</div><h4>الوحدات Modules</h4><p>إنشاء وحدات مستقلة لتنظيم أجزاء النظام والبيانات.</p></div>
+                    <div class="guide-card"><div class="icon">📋</div><h4>الجداول Tables</h4><p>إنشاء جداول داخل الوحدة لتجميع البيانات المرتبطة.</p></div>
+                    <div class="guide-card"><div class="icon">🏷️</div><h4>الحقول Fields</h4><p>تحديد نوع البيانات التي سيحتوي عليها كل جدول.</p></div>
+                    <div class="guide-card"><div class="icon">📝</div><h4>السجلات Records</h4><p>إضافة البيانات وتعديلها وعرضها داخل الجداول.</p></div>
+                    <div class="guide-card"><div class="icon">📊</div><h4>لوحات التحكم</h4><p>إنشاء لوحات تعرض مؤشرات وبيانات مختارة.</p></div>
+                    <div class="guide-card"><div class="icon">📑</div><h4>التقارير</h4><p>إنشاء تقارير باستخدام الحقول والتصفية والتجميع.</p></div>
+                    <div class="guide-card"><div class="icon">⚡</div><h4>الأتمتة</h4><p>إعداد قواعد لتنفيذ إجراءات عند حدوث أحداث محددة.</p></div>
+                    <div class="guide-card"><div class="icon">🔐</div><h4>المستخدمون والصلاحيات</h4><p>إضافة أعضاء وتحديد مستوى وصولهم للوحدات.</p></div>
+                </div>
+
+                <h3 class="guide-subtitle">البدء في إنشاء نظام</h3>
+                <div class="guide-steps">
+                    <div class="guide-step"><div class="guide-step-number">1</div><div><h4>إنشاء وحدة</h4><p>ابدأ بإنشاء وحدة تمثل جزءًا من النظام الإداري الذي تريد تنظيمه.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">2</div><div><h4>إنشاء جدول</h4><p>أنشئ جدولًا للبيانات التي تريد تسجيلها، مثل العملاء أو المنتجات.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">3</div><div><h4>إضافة الحقول</h4><p>حدد الحقول وأنواعها بما يتناسب مع البيانات المطلوبة.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">4</div><div><h4>إضافة السجلات</h4><p>ابدأ في تسجيل البيانات وإدارتها داخل الجدول.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">5</div><div><h4>إنشاء التقارير واللوحات</h4><p>استخدم البيانات الموجودة لإنشاء تقارير ولوحات تعرض المعلومات المهمة.</p></div></div>
+                    <div class="guide-step"><div class="guide-step-number">6</div><div><h4>إعداد الصلاحيات والأتمتة</h4><p>أضف أعضاء وحدد صلاحياتهم، وأنشئ قواعد الأتمتة حسب احتياجات العمل.</p></div></div>
+                </div>
+
+                <div class="guide-note">
+                    مهم: صلاحيات أعضاء SmartOps مرتبطة بالوحدات التي تتم مشاركتها معهم،
+                    وليست بالضرورة هي نفسها صلاحيات حساب المستخدم على مستوى المنصة.
+                </div>
+
+                <a href="/smartops/" class="guide-link">فتح SmartOps Hub ←</a>
+            </section>
+
+            <!-- 11 -->
+            <section class="guide-section" id="assistant">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🤖</div>
+                    <div>
+                        <h2>11. المساعد الذكي</h2>
+                        <p>واجهة المحادثة الذكية وسجل الرسائل.</p>
+                    </div>
+                </div>
+
+                <p>
+                    يتيح المساعد الذكي واجهة محادثة يمكن من خلالها
+                    إرسال الأسئلة والطلبات النصية واستقبال الردود.
+                    كما تحتوي صفحة المحادثة على سجل للمحادثات
+                    لتسهيل الرجوع إلى المحادثات السابقة.
+                </p>
+
+                <div class="guide-grid">
+                    <div class="guide-card"><div class="icon">💬</div><h4>بدء محادثة</h4><p>ابدأ محادثة جديدة واكتب سؤالك في صندوق الرسائل.</p></div>
+                    <div class="guide-card"><div class="icon">📚</div><h4>سجل المحادثات</h4><p>راجع المحادثات السابقة من قائمة السجل إذا كانت محفوظة.</p></div>
+                    <div class="guide-card"><div class="icon">✍️</div><h4>كتابة الطلبات</h4><p>اكتب المطلوب بوضوح واذكر التفاصيل الضرورية.</p></div>
+                    <div class="guide-card"><div class="icon">🔄</div><h4>متابعة الحوار</h4><p>يمكنك استكمال النقاش داخل المحادثة نفسها.</p></div>
+                </div>
+
+                <a href="/ai-assistant/" class="guide-link">فتح المساعد الذكي ←</a>
+            </section>
+
+            <!-- 12 -->
+            <section class="guide-section" id="community">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🌐</div>
+                    <div>
+                        <h2>12. المجتمع</h2>
+                        <p>التفاعل ومشاركة المحتوى والمشروعات.</p>
+                    </div>
+                </div>
+
+                <p>
+                    يوفر قسم المجتمع مساحة للتواصل ومشاركة المنشورات
+                    والمشروعات والتفاعل مع المحتوى وفق الخصائص
+                    والصلاحيات المتاحة للمستخدم.
+                </p>
+
+                <div class="guide-grid">
+                    <div class="guide-card"><div class="icon">📰</div><h4>المنشورات</h4><p>استعراض المنشورات المتاحة ومشاركة المحتوى.</p></div>
+                    <div class="guide-card"><div class="icon">💭</div><h4>التعليقات</h4><p>المشاركة في النقاشات والتفاعل مع المنشورات.</p></div>
+                    <div class="guide-card"><div class="icon">🛠️</div><h4>المشروعات</h4><p>عرض ومشاركة المشروعات وفق النظام المتاح.</p></div>
+                    <div class="guide-card"><div class="icon">🤝</div><h4>التفاعل</h4><p>التواصل مع أعضاء المجتمع بطريقة مناسبة ومحترمة.</p></div>
+                </div>
+
+                <a href="/community/" class="guide-link">زيارة المجتمع ←</a>
+            </section>
+
+            <!-- 13 -->
+            <section class="guide-section" id="management">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🛡️</div>
+                    <div>
+                        <h2>13. إدارة المنصة</h2>
+                        <p>نظرة عامة على المهام الإدارية.</p>
+                    </div>
+                </div>
+
+                <p>
+                    تتضمن الإدارة مجموعة من الوظائف التي تساعد على
+                    متابعة عمليات المنصة وتنظيم العمل بين العملاء
+                    وفريق التنفيذ.
+                </p>
+
+                <div class="guide-grid">
+                    <div class="guide-card"><div class="icon">📦</div><h4>إدارة الطلبات</h4><p>مراجعة الطلبات وتحديث حالاتها ومتابعة مراحل التنفيذ.</p></div>
+                    <div class="guide-card"><div class="icon">💳</div><h4>مراجعة المدفوعات</h4><p>مراجعة إثباتات الدفع وتحديث حالة الدفعات.</p></div>
+                    <div class="guide-card"><div class="icon">👨‍💻</div><h4>متابعة التنفيذ</h4><p>تنظيم أعمال المشروعات والتسليمات.</p></div>
+                    <div class="guide-card"><div class="icon">📊</div><h4>متابعة النشاط</h4><p>مراجعة المعلومات والعمليات الإدارية المتاحة.</p></div>
+                </div>
+
+                <div class="guide-note">
+                    تظهر وظائف الإدارة وفق صلاحيات الحساب. لا يستطيع كل مستخدم
+                    الوصول إلى صفحات الإدارة أو تنفيذ الإجراءات الإدارية.
+                </div>
+            </section>
+
+            <!-- 14 -->
+            <section class="guide-section" id="troubleshooting">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">🔧</div>
+                    <div>
+                        <h2>14. استكشاف الأخطاء وحل المشكلات</h2>
+                        <p>خطوات أولية للتعامل مع المشكلات الشائعة.</p>
+                    </div>
+                </div>
+
+                <div class="guide-table-wrap">
+                    <table class="guide-table">
+                        <tr><th>المشكلة</th><th>ما الذي يمكنك فعله؟</th></tr>
+                        <tr><td>تعذر تسجيل الدخول</td><td>راجع البريد وكلمة المرور وتأكد من استخدام الحساب الصحيح.</td></tr>
+                        <tr><td>الطلب غير ظاهر</td><td>تأكد من تسجيل الدخول بالحساب الذي أنشأ الطلب.</td></tr>
+                        <tr><td>الدفعة لم تعتمد</td><td>راجع حالة إثبات الدفع وانتظر انتهاء المراجعة.</td></tr>
+                        <tr><td>ملف التسليم غير ظاهر</td><td>راجع حالة المشروع وتأكد من إتاحة التسليم.</td></tr>
+                        <tr><td>صفحة غير متاحة</td><td>تأكد من الرابط وصلاحية حسابك للوصول إلى الصفحة.</td></tr>
+                        <tr><td>صلاحية مرفوضة</td><td>اطلب من مالك الوحدة مراجعة صلاحيات عضويتك.</td></tr>
+                    </table>
+                </div>
+
+                <div class="guide-note">
+                    عند الإبلاغ عن مشكلة، اذكر اسم الصفحة والخطوة التي كنت تنفذها
+                    ورسالة الخطأ الظاهرة إن وجدت. لا ترسل كلمة المرور أو بياناتك السرية.
+                </div>
+            </section>
+
+            <!-- 15 -->
+            <section class="guide-section" id="faq">
+                <div class="guide-section-head">
+                    <div class="guide-section-icon">❓</div>
+                    <div>
+                        <h2>15. الأسئلة الشائعة</h2>
+                        <p>إجابات عن مجموعة من الأسئلة المتكررة.</p>
+                    </div>
+                </div>
+
+                <details class="guide-faq">
+                    <summary>هل يمكنني استعراض البرامج قبل تقديم طلب؟</summary>
+                    <p>نعم، يمكنك استعراض البرامج والتصنيفات وقراءة تفاصيل البرنامج قبل الانتقال إلى التخصيص والطلب.</p>
+                </details>
+
+                <details class="guide-faq">
+                    <summary>هل السعر النهائي هو السعر الأساسي للبرنامج؟</summary>
+                    <p>ليس بالضرورة. قد يتغير السعر وفق خيارات التخصيص والإضافات المحددة. راجع ملخص السعر قبل تأكيد الطلب.</p>
+                </details>
+
+                <details class="guide-faq">
+                    <summary>كيف أعرف حالة طلبي؟</summary>
+                    <p>افتح مركز الطلبات وسجل الدخول بالحساب الذي أنشأ الطلب، ثم راجع تفاصيله وحالته الحالية.</p>
+                </details>
+
+                <details class="guide-faq">
+                    <summary>هل يمكنني متابعة أكثر من طلب؟</summary>
+                    <p>يمكنك مراجعة الطلبات المسجلة على حسابك من صفحة طلباتي.</p>
+                </details>
+
+                <details class="guide-faq">
+                    <summary>هل أستطيع استخدام SmartOps لإدارة نشاطي؟</summary>
+                    <p>نعم، يمكنك إنشاء وحدات وجداول وحقول وسجلات، ثم استخدام أدوات التقارير ولوحات التحكم والأتمتة المتاحة.</p>
+                </details>
+
+                <details class="guide-faq">
+                    <summary>هل يمكنني مشاركة وحدة SmartOps مع مستخدم آخر؟</summary>
+                    <p>يمكن لمالك الوحدة إضافة أعضاء وتحديد دورهم وصلاحياتهم وفق الإمكانيات المتاحة.</p>
+                </details>
+
+                <details class="guide-faq">
+                    <summary>هل يستطيع جميع المستخدمين الوصول إلى صفحات الإدارة؟</summary>
+                    <p>لا. صفحات الإدارة والإجراءات الخاصة بها تتطلب صلاحيات مناسبة.</p>
+                </details>
+
+                <details class="guide-faq">
+                    <summary>ماذا أفعل إذا واجهت مشكلة تقنية؟</summary>
+                    <p>راجع قسم استكشاف الأخطاء، وإذا استمرت المشكلة تواصل مع إدارة المنصة مع توضيح تفاصيلها.</p>
+                </details>
+
+                <details class="guide-faq">
+                    <summary>هل يمكنني الرجوع إلى المحادثات السابقة مع المساعد الذكي؟</summary>
+                    <p>يمكنك مراجعة المحادثات المحفوظة من سجل المحادثات داخل صفحة المساعد الذكي.</p>
+                </details>
+
+            </section>
+
+            <section class="guide-footer">
+                <h3>ابدأ رحلتك مع MOMKEN BARAMEGY</h3>
+                <p>
+                    استكشف الخدمات، أنشئ طلبك، ونظّم أعمالك باستخدام
+                    الأدوات والحلول المتاحة على المنصة.
+                </p>
+                <a href="/" class="guide-link">العودة إلى الصفحة الرئيسية ←</a>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<button class="guide-top" id="guideTopButton" title="العودة للأعلى">↑</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search = document.getElementById("guideSearch");
+    const sections = Array.from(
+        document.querySelectorAll(".guide-content .guide-section")
+    );
+    const navLinks = Array.from(
+        document.querySelectorAll("#guideNav a")
+    );
+
+    // البحث داخل الدليل
+    search.addEventListener("input", function () {
+        const query = this.value.trim().toLowerCase();
+        let found = 0;
+
+        sections.forEach(section => {
+            const matches = section.innerText.toLowerCase().includes(query);
+            section.style.display = matches ? "" : "none";
+            if (matches) found++;
+        });
+
+        navLinks.forEach(link => {
+            const target = document.querySelector(link.getAttribute("href"));
+            link.style.display = target && target.style.display !== "none" ? "" : "none";
+        });
+    });
+    // نظام تتبع تقدم قراءة الدليل
+const progressBar = document.getElementById("guideProgressBar");
+const progressText = document.getElementById("guideProgressText");
+const progressCount = document.getElementById("guideProgressCount");
+
+const storageKey = "momken_guide_visited_sections";
+
+let visitedSections = new Set();
+
+try {
+    const savedSections = JSON.parse(
+        localStorage.getItem(storageKey) || "[]"
+    );
+
+    if (Array.isArray(savedSections)) {
+        visitedSections = new Set(
+            savedSections.filter(id =>
+                sections.some(section => section.id === id)
+            )
+        );
+    }
+} catch (error) {
+    visitedSections = new Set();
+}
+
+function updateGuideProgress() {
+    const total = sections.length;
+    const visited = visitedSections.size;
+    const percentage = total
+        ? Math.round((visited / total) * 100)
+        : 0;
+
+    progressBar.style.width = percentage + "%";
+    progressText.textContent = percentage + "%";
+    progressCount.textContent = visited + " من " + total + " قسم";
+
+    navLinks.forEach(link => {
+        const sectionId = link.getAttribute("href").substring(1);
+
+        link.classList.toggle(
+            "visited",
+            visitedSections.has(sectionId)
+        );
+    });
+}
+
+// تسجيل القسم عند الوصول إليه
+const progressObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            visitedSections.add(entry.target.id);
+
+            localStorage.setItem(
+                storageKey,
+                JSON.stringify([...visitedSections])
+            );
+
+            updateGuideProgress();
+        }
+    });
+}, {
+    threshold: 0.25
+});
+
+sections.forEach(section => {
+    progressObserver.observe(section);
+});
+
+// عرض التقدم المحفوظ عند فتح الصفحة
+updateGuideProgress();
+    // تمييز القسم الحالي في الفهرس
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => {
+                    link.classList.toggle(
+                        "active",
+                        link.getAttribute("href") === "#" + entry.target.id
+                    );
+                });
+            }
+        });
+    }, { rootMargin: "-15% 0px -70% 0px" });
+
+    sections.forEach(section => observer.observe(section));
+
+    // زر العودة للأعلى
+    document.getElementById("guideTopButton").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // روابط الفهرس
+    navLinks.forEach(link => {
+        link.addEventListener("click", function (event) {
+            const target = document.querySelector(this.getAttribute("href"));
+            if (target) {
+                event.preventDefault();
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        });
+    });
+
+});
+</script>
+{% endblock %}

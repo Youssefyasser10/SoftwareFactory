@@ -1,0 +1,252 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}سجل التنفيذ | SmartOps Hub{% endblock %}
+{% block page_name %}سجل تنفيذ الأتمتة{% endblock %}
+{% block nav_automation %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.so-logs-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.so-logs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.so-logs-header h2 {
+    color: var(--so-text);
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.so-logs-header p {
+    color: var(--so-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.so-logs-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid var(--so-border);
+    border-radius: 10px;
+    color: var(--so-text);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.so-logs-card {
+    overflow: hidden;
+    border: 1px solid var(--so-border);
+    border-radius: 16px;
+    background: var(--so-surface);
+}
+
+.so-logs-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.so-logs-info-item {
+    padding: 18px;
+    border: 1px solid var(--so-border);
+    border-radius: 13px;
+    background: var(--so-surface);
+}
+
+.so-logs-info-item span {
+    display: block;
+    color: var(--so-muted);
+    font-size: 11px;
+    margin-bottom: 9px;
+}
+
+.so-logs-info-item strong {
+    color: var(--so-text);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.so-logs-table-wrap {
+    overflow-x: auto;
+}
+
+.so-logs-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.so-logs-table th {
+    padding: 15px 18px;
+    text-align: right;
+    color: var(--so-muted);
+    font-size: 11px;
+    background: rgba(148,163,184,.035);
+}
+
+.so-logs-table td {
+    padding: 17px 18px;
+    border-top: 1px solid var(--so-border);
+    color: var(--so-text);
+    font-size: 12px;
+}
+
+.so-log-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.so-log-status.success {
+    color: #4ade80;
+    background: rgba(34,197,94,.1);
+}
+
+.so-log-status.failed {
+    color: #f87171;
+    background: rgba(239,68,68,.1);
+}
+
+.so-logs-empty {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.so-logs-empty i {
+    color: #60a5fa;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 15px;
+}
+
+.so-logs-empty h3 {
+    color: var(--so-text);
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.so-logs-empty p {
+    color: var(--so-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+@media(max-width: 650px) {
+    .so-logs-info {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="so-logs-page">
+
+    <header class="so-logs-header">
+        <div>
+            <h2>{{ automation.name }}</h2>
+            <p>متابعة سجل محاولات تنفيذ هذه العملية.</p>
+        </div>
+
+        <a href="{% url 'smartops:automation' %}" class="so-logs-back">
+            <i data-lucide="arrow-right"></i>
+            العودة للعمليات
+        </a>
+    </header>
+
+    <section class="so-logs-info">
+
+        <div class="so-logs-info-item">
+            <span>القاعدة المرتبطة</span>
+            <strong>{{ automation.name }}</strong>
+        </div>
+
+        <div class="so-logs-info-item">
+            <span>حدث التشغيل</span>
+            <strong>{{ automation.get_trigger_display }}</strong>
+        </div>
+
+        <div class="so-logs-info-item">
+            <span>عدد محاولات التنفيذ</span>
+            <strong>{{ logs_count }}</strong>
+        </div>
+
+    </section>
+
+    <section class="so-logs-card">
+
+        {% if logs %}
+        <div class="so-logs-table-wrap">
+            <table class="so-logs-table">
+                <thead>
+                    <tr>
+                        <th>النتيجة</th>
+                        <th>رقم السجل</th>
+                        <th>التفاصيل</th>
+                        <th>وقت التنفيذ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>
+                            {% if log.status == "success" %}
+                            <span class="so-log-status success">
+                                <i data-lucide="check-circle" size="13"></i>
+                                ناجح
+                            </span>
+                            {% else %}
+                            <span class="so-log-status failed">
+                                <i data-lucide="alert-circle" size="13"></i>
+                                فشل
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if log.record_id %}
+                                #{{ log.record_id }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>{{ log.message|default:"لا توجد تفاصيل" }}</td>
+
+                        <td>{{ log.executed_at|date:"Y/m/d - h:i A" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="so-logs-empty">
+            <i data-lucide="history"></i>
+            <h3>لا توجد عمليات تنفيذ حتى الآن</h3>
+            <p>ستظهر هنا نتائج تنفيذ القاعدة عندما يتم ربطها بمحرك الأتمتة.</p>
+        </div>
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

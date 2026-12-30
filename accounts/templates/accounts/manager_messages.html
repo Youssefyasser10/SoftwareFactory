@@ -63,7 +63,7 @@
             {% endif %}
 
             <form method="POST"
-                  action="{% url 'reply_to_message' item.id %}"
+                  action="{% url 'accounts:reply_to_message' item.id %}"
                   class="reply-form">
 
                 {% csrf_token %}

@@ -1,0 +1,474 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}{{ page_title }} | SmartOps Hub{% endblock %}
+{% block page_name %}{{ page_title }}{% endblock %}
+{% block nav_automation %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.so-af-page {
+    max-width: 950px;
+    margin: auto;
+}
+
+.so-af-header {
+    margin-bottom: 24px;
+}
+
+.so-af-header h2 {
+    color: var(--so-text);
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.so-af-header p {
+    color: var(--so-muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.so-af-card {
+    padding: 25px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 17px;
+}
+
+.so-af-section-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 22px;
+}
+
+.so-af-section-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: #60a5fa;
+    background: rgba(59,130,246,.12);
+}
+
+.so-af-section-title h3 {
+    color: var(--so-text);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+
+.so-af-section-title p {
+    color: var(--so-muted);
+    font-size: 11px;
+    margin: 0;
+}
+
+.so-af-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.so-af-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.so-af-field.full {
+    grid-column: 1 / -1;
+}
+
+.so-af-field label {
+    color: var(--so-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.so-af-field input,
+.so-af-field textarea,
+.so-af-field select {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    color: var(--so-text);
+    background: var(--so-bg);
+    border: 1px solid var(--so-border);
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.so-af-field textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.so-af-field input:focus,
+.so-af-field textarea:focus,
+.so-af-field select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+}
+
+.so-af-field select option {
+    background: #172338;
+    color: #f8fafc;
+}
+
+.so-af-help {
+    color: var(--so-muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.so-af-divider {
+    height: 1px;
+    background: var(--so-border);
+    margin: 25px 0;
+}
+
+.so-af-preview {
+    padding: 18px;
+    margin-top: 22px;
+    border: 1px solid rgba(59,130,246,.2);
+    border-radius: 13px;
+    background: rgba(37,99,235,.055);
+}
+
+.so-af-preview-title {
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.so-af-preview-flow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.so-af-preview-item {
+    padding: 10px 13px;
+    border: 1px solid var(--so-border);
+    border-radius: 9px;
+    color: var(--so-text);
+    background: var(--so-surface);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.so-af-preview-arrow {
+    color: #60a5fa;
+}
+
+.so-af-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.so-af-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 0 18px;
+    border: 1px solid var(--so-border);
+    border-radius: 10px;
+    color: var(--so-text);
+    background: transparent;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.so-af-btn.primary {
+    color: white;
+    border-color: #2563eb;
+    background: #2563eb;
+}
+
+.so-af-btn.primary:hover {
+    background: #3b82f6;
+}
+
+.so-af-btn:hover:not(.primary) {
+    border-color: #3b82f6;
+}
+
+.so-af-warning {
+    margin-top: 18px;
+    padding: 13px;
+    border: 1px solid rgba(245,158,11,.2);
+    border-radius: 10px;
+    color: #fbbf24;
+    background: rgba(245,158,11,.06);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+@media(max-width: 650px) {
+    .so-af-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-af-card {
+        padding: 17px;
+    }
+
+    .so-af-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .so-af-btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="so-af-page">
+
+    <div class="so-af-header">
+        <h2>{{ page_title }}</h2>
+        <p>
+            حدد الحدث الذي تريد مراقبته والإجراء الذي سينفذه
+            SmartOps تلقائياً عند حدوثه.
+        </p>
+    </div>
+
+    <form method="post" class="so-af-card">
+        {% csrf_token %}
+
+        <div class="so-af-section-title">
+            <div class="so-af-section-icon">
+                <i data-lucide="workflow"></i>
+            </div>
+            <div>
+                <h3>معلومات العملية</h3>
+                <p>الاسم والوصف الأساسي للقاعدة.</p>
+            </div>
+        </div>
+
+        <div class="so-af-grid">
+
+            <div class="so-af-field full">
+                <label for="automation-name">اسم العملية *</label>
+                <input
+                    type="text"
+                    id="automation-name"
+                    name="name"
+                    maxlength="150"
+                    required
+                    value="{% if form_data %}{{ form_data.name }}{% elif automation %}{{ automation.name }}{% endif %}"
+                    placeholder="مثال: متابعة العملاء الجدد"
+                >
+            </div>
+
+            <div class="so-af-field full">
+                <label for="automation-description">الوصف</label>
+                <textarea
+                    id="automation-description"
+                    name="description"
+                    placeholder="اشرح وظيفة هذه العملية..."
+                >{% if form_data %}{{ form_data.description }}{% elif automation %}{{ automation.description }}{% endif %}</textarea>
+            </div>
+
+        </div>
+
+        <div class="so-af-divider"></div>
+
+        <div class="so-af-section-title">
+            <div class="so-af-section-icon">
+                <i data-lucide="database"></i>
+            </div>
+            <div>
+                <h3>مصدر الحدث</h3>
+                <p>حدد الوحدة والجدول الذي ستراقبه القاعدة.</p>
+            </div>
+        </div>
+
+        <div class="so-af-grid">
+
+            <div class="so-af-field">
+                <label for="automation-module">الوحدة *</label>
+                <select id="automation-module" name="module" required>
+                    <option value="">اختر الوحدة</option>
+
+                    {% for module in modules %}
+                    <option
+                        value="{{ module.id }}"
+                        {% if selected_module|stringformat:"s" == module.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ module.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="so-af-field">
+                <label for="automation-table">الجدول *</label>
+                <select id="automation-table" name="table" required>
+                    <option value="">اختر الجدول</option>
+
+                    {% for module in modules %}
+                        {% for table in module.tables.all %}
+                        <option
+                            value="{{ table.id }}"
+                            data-module="{{ module.id }}"
+                            {% if selected_table|stringformat:"s" == table.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ module.name }} — {{ table.name }}
+                        </option>
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+                <span class="so-af-help">ستظهر الجداول التابعة للوحدة المختارة فقط.</span>
+            </div>
+
+        </div>
+
+        <div class="so-af-divider"></div>
+
+        <div class="so-af-section-title">
+            <div class="so-af-section-icon">
+                <i data-lucide="zap"></i>
+            </div>
+            <div>
+                <h3>حدث التشغيل والإجراء</h3>
+                <p>متى تعمل القاعدة وماذا ستفعل؟</p>
+            </div>
+        </div>
+
+        <div class="so-af-grid">
+
+            <div class="so-af-field">
+                <label for="automation-trigger">تشغيل عند حدوث *</label>
+                <select id="automation-trigger" name="trigger" required>
+                    {% for value, label in trigger_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if form_data.trigger == value %}selected{% elif automation.trigger == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="so-af-field">
+                <label for="automation-action">الإجراء المطلوب *</label>
+                <select id="automation-action" name="action" required>
+                    {% for value, label in action_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if form_data.action == value %}selected{% elif automation.action == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <div class="so-af-preview">
+            <div class="so-af-preview-title">معاينة منطق العملية</div>
+            <div class="so-af-preview-flow">
+                <div class="so-af-preview-item" id="preview-trigger">
+                    عند إضافة سجل
+                </div>
+                <div class="so-af-preview-arrow">
+                    <i data-lucide="arrow-left"></i>
+                </div>
+                <div class="so-af-preview-item" id="preview-action">
+                    تسجيل حدث
+                </div>
+            </div>
+        </div>
+
+        <div class="so-af-warning">
+            <i data-lucide="info" style="width:14px;vertical-align:middle"></i>
+            القاعدة تُحفظ هنا أولاً. لن يبدأ تنفيذها إلا بعد ربط محرك الأتمتة بأحداث السجلات.
+        </div>
+
+        <div class="so-af-actions">
+            <a href="{% url 'smartops:automation' %}" class="so-af-btn">
+                إلغاء
+            </a>
+
+            <button type="submit" class="so-af-btn primary">
+                <i data-lucide="save"></i>
+                {% if automation %}حفظ التعديلات{% else %}إنشاء العملية{% endif %}
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const moduleSelect = document.getElementById("automation-module");
+    const tableSelect = document.getElementById("automation-table");
+    const triggerSelect = document.getElementById("automation-trigger");
+    const actionSelect = document.getElementById("automation-action");
+
+    const previewTrigger = document.getElementById("preview-trigger");
+    const previewAction = document.getElementById("preview-action");
+
+    const originalTableOptions = Array.from(tableSelect.options).slice(1);
+
+    function filterTables() {
+        const moduleId = moduleSelect.value;
+        const currentTable = tableSelect.value;
+
+        tableSelect.innerHTML = '<option value="">اختر الجدول</option>';
+
+        originalTableOptions.forEach(function (option) {
+            if (option.dataset.module === moduleId) {
+                tableSelect.add(option.cloneNode(true));
+            }
+        });
+
+        const exists = Array.from(tableSelect.options).some(
+            option => option.value === currentTable
+        );
+
+        if (exists) {
+            tableSelect.value = currentTable;
+        }
+    }
+
+    function updatePreview() {
+        previewTrigger.textContent =
+            triggerSelect.options[triggerSelect.selectedIndex]?.text || "";
+
+        previewAction.textContent =
+            actionSelect.options[actionSelect.selectedIndex]?.text || "";
+    }
+
+    moduleSelect.addEventListener("change", filterTables);
+    triggerSelect.addEventListener("change", updatePreview);
+    actionSelect.addEventListener("change", updatePreview);
+
+    filterTables();
+    updatePreview();
+});
+</script>
+{% endblock %}

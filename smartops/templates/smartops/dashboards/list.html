@@ -1,0 +1,398 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}لوحات التحكم | SmartOps Hub{% endblock %}
+{% block page_name %}لوحات التحكم{% endblock %}
+
+{% block content %}
+
+<style>
+.so-dashboards {
+    direction: rtl;
+    color: #f8fafc;
+}
+
+.so-db-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.so-db-header h2 {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.so-db-header p {
+    color: #94a3b8;
+    margin: 0;
+    font-size: 13px;
+}
+
+.so-db-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 19px;
+    border-radius: 11px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border: 0;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.so-db-btn:hover {
+    background: #1d4ed8;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.so-db-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.so-db-stat {
+    background: #182438;
+    border: 1px solid #293b54;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.so-db-stat span {
+    display: block;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.so-db-stat strong {
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.so-db-section-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 17px;
+}
+
+.so-db-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.so-db-card {
+    background: #182438;
+    border: 1px solid #293b54;
+    border-radius: 16px;
+    padding: 20px;
+    transition: .2s;
+    min-width: 0;
+}
+
+.so-db-card:hover {
+    border-color: #3b82f6;
+    transform: translateY(-3px);
+}
+
+.so-db-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.so-db-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: rgba(37, 99, 235, .15);
+    color: #60a5fa;
+    font-size: 21px;
+}
+
+.so-db-status {
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: rgba(34, 197, 94, .12);
+    color: #4ade80;
+}
+
+.so-db-status.inactive {
+    background: rgba(148, 163, 184, .12);
+    color: #94a3b8;
+}
+
+.so-db-card h3 {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 9px;
+}
+
+.so-db-card p {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.8;
+    min-height: 42px;
+    margin: 0 0 17px;
+}
+
+.so-db-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #94a3b8;
+    font-size: 11px;
+    border-top: 1px solid #293b54;
+    padding-top: 14px;
+}
+
+.so-db-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 17px;
+}
+
+.so-db-open {
+    flex: 1;
+    text-align: center;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.so-db-open:hover {
+    background: #1d4ed8;
+    color: white;
+}
+
+.so-db-action {
+    width: 39px;
+    min-width: 39px;
+    display: grid;
+    place-items: center;
+    background: #22334b;
+    border: 1px solid #34465e;
+    color: #cbd5e1;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.so-db-action:hover {
+    background: #334155;
+}
+
+.so-db-delete:hover {
+    color: #f87171;
+    border-color: #ef4444;
+}
+
+.so-db-empty {
+    background: #182438;
+    border: 1px dashed #3b4d65;
+    border-radius: 17px;
+    padding: 55px 20px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.so-db-empty-icon {
+    font-size: 40px;
+    color: #60a5fa;
+    margin-bottom: 15px;
+}
+
+.so-db-empty h3 {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.so-db-empty p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+@media(max-width: 1000px) {
+    .so-db-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .so-db-stats,
+    .so-db-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-db-header {
+        align-items: stretch;
+    }
+
+    .so-db-header .so-db-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="so-dashboards">
+
+    <header class="so-db-header">
+        <div>
+            <h2>لوحات التحكم الخاصة بك</h2>
+            <p>أنشئ لوحات متابعة مخصصة واجمع أهم بيانات عملك في مكان واحد.</p>
+        </div>
+
+        <a href="{% url 'smartops:dashboard_create' %}" class="so-db-btn">
+            <i data-lucide="plus"></i>
+            إنشاء لوحة جديدة
+        </a>
+    </header>
+
+    <div class="so-db-stats">
+
+        <div class="so-db-stat">
+            <span>إجمالي اللوحات</span>
+            <strong>{{ dashboards_count }}</strong>
+        </div>
+
+        <div class="so-db-stat">
+            <span>اللوحات النشطة</span>
+            <strong>{{ active_dashboards_count }}</strong>
+        </div>
+
+        <div class="so-db-stat">
+            <span>اللوحات المتوقفة</span>
+            <strong>{{ inactive_dashboards_count }}</strong>
+        </div>
+
+    </div>
+
+    <h3 class="so-db-section-title">جميع لوحات التحكم</h3>
+
+    <div class="so-db-grid">
+
+        {% for dashboard in dashboards %}
+
+            <article class="so-db-card">
+
+                <div class="so-db-card-top">
+
+                    <div class="so-db-icon">
+                        <i data-lucide="{{ dashboard.icon }}"></i>
+                    </div>
+
+                    {% if dashboard.is_active %}
+                        <span class="so-db-status">نشطة</span>
+                    {% else %}
+                        <span class="so-db-status inactive">متوقفة</span>
+                    {% endif %}
+
+                </div>
+
+                <h3>{{ dashboard.name }}</h3>
+
+                <p>
+                    {{ dashboard.description|default:"لا يوجد وصف لهذه اللوحة."|truncatechars:100 }}
+                </p>
+
+                <div class="so-db-meta">
+                    <span>
+                        <i data-lucide="layout-grid"></i>
+                        {{ dashboard.widgets.count }} عنصر
+                    </span>
+
+                    <span>
+                        {% if dashboard.is_default %}
+                            افتراضية
+                        {% else %}
+                            مخصصة
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="so-db-actions">
+
+                    <a href="{% url 'smartops:dashboard_detail' dashboard.id %}"
+                       class="so-db-open">
+                        فتح لوحة التحكم
+                    </a>
+
+                    <form method="post"
+                          action="{% url 'smartops:dashboard_toggle' dashboard.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="so-db-action"
+                                title="تغيير الحالة">
+                            <i data-lucide="power"></i>
+                        </button>
+                    </form>
+
+                    <form method="post"
+                          action="{% url 'smartops:dashboard_delete' dashboard.id %}"
+                          onsubmit="return confirm('هل أنت متأكد من حذف لوحة التحكم؟');">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="so-db-action so-db-delete"
+                                title="حذف">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="so-db-empty">
+
+                <div class="so-db-empty-icon">
+                    <i data-lucide="layout-dashboard"></i>
+                </div>
+
+                <h3>لم تنشئ أي لوحة تحكم حتى الآن</h3>
+
+                <p>
+                    ابدأ بإنشاء لوحة تحكم خاصة بك، ثم أضف إليها الإحصائيات والجداول والرسوم البيانية.
+                </p>
+
+                <a href="{% url 'smartops:dashboard_create' %}"
+                   class="so-db-btn">
+                    <i data-lucide="plus"></i>
+                    إنشاء أول لوحة
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

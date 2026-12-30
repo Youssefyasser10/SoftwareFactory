@@ -1,0 +1,553 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}{{ module.name }} | SmartOps Hub{% endblock %}
+
+{% block page_name %}تفاصيل الوحدة{% endblock %}
+
+{% block content %}
+
+<div class="so-detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="so-detail-breadcrumb">
+        <a href="{% url 'smartops:dashboard' %}">الرئيسية</a>
+        <span>/</span>
+        <a href="{% url 'smartops:modules' %}">الوحدات</a>
+        <span>/</span>
+        <span>{{ module.name }}</span>
+    </div>
+
+    <!-- Hero -->
+    <section class="so-detail-hero">
+
+        <div class="so-detail-hero-main">
+
+            <div class="so-detail-icon {{ module.color }}">
+                <i data-lucide="{{ module.icon|default:'grid' }}"></i>
+            </div>
+
+            <div class="so-detail-heading">
+                <div class="so-detail-status">
+                    {% if module.is_active %}
+                        <span class="so-status-dot active"></span>
+                        الوحدة نشطة
+                    {% else %}
+                        <span class="so-status-dot inactive"></span>
+                        الوحدة متوقفة
+                    {% endif %}
+                </div>
+
+                <h1>{{ module.name }}</h1>
+
+                <p>
+                    {{ module.description|default:"لا يوجد وصف لهذه الوحدة حتى الآن." }}
+                </p>
+            </div>
+
+        </div>
+
+       <div class="so-detail-actions">
+
+            <a href="{% url 'smartops:module_tables' module.id %}"
+            class="so-detail-btn primary">
+                <i data-lucide="database"></i>
+                إدارة الجداول
+            </a>
+
+            <a href="{% url 'smartops:modules' %}"
+            class="so-detail-btn secondary">
+                <i data-lucide="arrow-right"></i>
+                العودة للوحدات
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Statistics -->
+    <section class="so-detail-stats">
+
+        <div class="so-detail-stat">
+            <div class="so-detail-stat-icon blue">
+                <i data-lucide="database"></i>
+            </div>
+            <div>
+                <strong>0</strong>
+                <span>الجداول</span>
+            </div>
+        </div>
+
+        <div class="so-detail-stat">
+            <div class="so-detail-stat-icon purple">
+                <i data-lucide="columns-3"></i>
+            </div>
+            <div>
+                <strong>0</strong>
+                <span>الحقول</span>
+            </div>
+        </div>
+
+        <div class="so-detail-stat">
+            <div class="so-detail-stat-icon green">
+                <i data-lucide="workflow"></i>
+            </div>
+            <div>
+                <strong>0</strong>
+                <span>العمليات التلقائية</span>
+            </div>
+        </div>
+
+        <div class="so-detail-stat">
+            <div class="so-detail-stat-icon orange">
+                <i data-lucide="layout-dashboard"></i>
+            </div>
+            <div>
+                <strong>0</strong>
+                <span>لوحات التحكم</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Builder -->
+    <section class="so-builder-section">
+
+        <div class="so-section-heading">
+            <div>
+                <span class="so-section-eyebrow">WORKSPACE BUILDER</span>
+                <h2>بناء وتخصيص الوحدة</h2>
+                <p>ابدأ بتصميم النظام الذي تحتاجه خطوة بخطوة.</p>
+            </div>
+        </div>
+
+        <div class="so-builder-grid">
+
+            <a href="#" class="so-builder-card">
+                <div class="so-builder-card-icon blue">
+                    <i data-lucide="database"></i>
+                </div>
+                <div class="so-builder-card-content">
+                    <h3>إدارة الجداول</h3>
+                    <p>أنشئ جداول لتنظيم بيانات النظام.</p>
+                    <span>إنشاء وإدارة الجداول</span>
+                </div>
+                <i data-lucide="arrow-up-left" class="so-builder-arrow"></i>
+            </a>
+
+            <a href="#" class="so-builder-card">
+                <div class="so-builder-card-icon purple">
+                    <i data-lucide="list-plus"></i>
+                </div>
+                <div class="so-builder-card-content">
+                    <h3>تصميم الحقول</h3>
+                    <p>أضف حقول النصوص والأرقام والتواريخ والقوائم.</p>
+                    <span>تخصيص البيانات</span>
+                </div>
+                <i data-lucide="arrow-up-left" class="so-builder-arrow"></i>
+            </a>
+
+            <a href="#" class="so-builder-card">
+                <div class="so-builder-card-icon green">
+                    <i data-lucide="workflow"></i>
+                </div>
+                <div class="so-builder-card-content">
+                    <h3>العمليات التلقائية</h3>
+                    <p>صمم إجراءات تنفذ تلقائيًا عند حدوث أحداث معينة.</p>
+                    <span>إنشاء Automation</span>
+                </div>
+                <i data-lucide="arrow-up-left" class="so-builder-arrow"></i>
+            </a>
+
+            <a href="#" class="so-builder-card">
+                <div class="so-builder-card-icon orange">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                </div>
+                <div class="so-builder-card-content">
+                    <h3>لوحات التحكم</h3>
+                    <p>اعرض بياناتك وإحصائياتك في مكان واحد.</p>
+                    <span>تصميم Dashboard</span>
+                </div>
+                <i data-lucide="arrow-up-left" class="so-builder-arrow"></i>
+            </a>
+
+            <a href="#" class="so-builder-card">
+                <div class="so-builder-card-icon cyan">
+                    <i data-lucide="git-branch"></i>
+                </div>
+                <div class="so-builder-card-content">
+                    <h3>العلاقات بين الجداول</h3>
+                    <p>اربط بيانات الجداول ببعضها بطريقة منظمة.</p>
+                    <span>إدارة العلاقات</span>
+                </div>
+                <i data-lucide="arrow-up-left" class="so-builder-arrow"></i>
+            </a>
+
+            <a href="#" class="so-builder-card">
+                <div class="so-builder-card-icon red">
+                    <i data-lucide="settings-2"></i>
+                </div>
+                <div class="so-builder-card-content">
+                    <h3>إعدادات الوحدة</h3>
+                    <p>تحكم في المعلومات الأساسية وحالة الوحدة.</p>
+                    <span>فتح الإعدادات</span>
+                </div>
+                <i data-lucide="arrow-up-left" class="so-builder-arrow"></i>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Empty State -->
+    <section class="so-detail-empty">
+
+        <div class="so-detail-empty-icon">
+            <i data-lucide="layers-3"></i>
+        </div>
+
+        <h3>مساحة العمل جاهزة للانطلاق</h3>
+
+        <p>
+            لم تتم إضافة جداول أو بيانات إلى هذه الوحدة بعد.
+            ابدأ بإنشاء أول جدول لبناء نظامك الخاص.
+        </p>
+
+    </section>
+
+</div>
+
+<style>
+
+.so-detail-page {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    padding-bottom: 35px;
+}
+
+.so-detail-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--so-muted);
+    font-size: 13px;
+}
+
+.so-detail-breadcrumb a {
+    color: var(--so-muted);
+    text-decoration: none;
+}
+
+.so-detail-breadcrumb a:hover {
+    color: var(--so-primary);
+}
+
+.so-detail-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 28px;
+    border: 1px solid var(--so-border);
+    border-radius: 18px;
+    background: linear-gradient(120deg, #172943, #111d31);
+}
+
+.so-detail-hero-main {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.so-detail-icon {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: rgba(59,130,246,.15);
+    color: #60a5fa;
+}
+
+.so-detail-icon i {
+    width: 30px;
+    height: 30px;
+}
+
+.so-detail-icon.purple { color: #c084fc; background: rgba(168,85,247,.15); }
+.so-detail-icon.green { color: #4ade80; background: rgba(34,197,94,.15); }
+.so-detail-icon.orange { color: #fb923c; background: rgba(249,115,22,.15); }
+.so-detail-icon.cyan { color: #22d3ee; background: rgba(6,182,212,.15); }
+.so-detail-icon.red { color: #f87171; background: rgba(239,68,68,.15); }
+
+.so-detail-heading h1 {
+    margin: 7px 0;
+    font-size: 25px;
+    color: var(--so-text);
+}
+
+.so-detail-heading p {
+    margin: 0;
+    color: var(--so-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.so-detail-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--so-muted);
+}
+
+.so-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.so-status-dot.active { background: #22c55e; }
+.so-status-dot.inactive { background: #f59e0b; }
+
+.so-detail-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.so-detail-btn.secondary {
+    color: var(--so-text);
+    background: rgba(148,163,184,.10);
+    border: 1px solid var(--so-border);
+}
+
+.so-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 15px;
+}
+
+.so-detail-stat {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 15px;
+}
+
+.so-detail-stat-icon,
+.so-builder-card-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+}
+
+.so-detail-stat-icon {
+    width: 43px;
+    height: 43px;
+}
+
+.so-detail-stat-icon.blue,
+.so-builder-card-icon.blue { color: #60a5fa; background: rgba(59,130,246,.14); }
+.so-detail-stat-icon.purple,
+.so-builder-card-icon.purple { color: #c084fc; background: rgba(168,85,247,.14); }
+.so-detail-stat-icon.green,
+.so-builder-card-icon.green { color: #4ade80; background: rgba(34,197,94,.14); }
+.so-detail-stat-icon.orange,
+.so-builder-card-icon.orange { color: #fb923c; background: rgba(249,115,22,.14); }
+.so-builder-card-icon.cyan { color: #22d3ee; background: rgba(6,182,212,.14); }
+.so-builder-card-icon.red { color: #f87171; background: rgba(239,68,68,.14); }
+
+.so-detail-stat strong {
+    display: block;
+    color: var(--so-text);
+    font-size: 23px;
+}
+
+.so-detail-stat span {
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-builder-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.so-section-eyebrow {
+    color: var(--so-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.so-section-heading h2 {
+    margin: 7px 0;
+    color: var(--so-text);
+    font-size: 21px;
+}
+
+.so-section-heading p {
+    margin: 0;
+    color: var(--so-muted);
+    font-size: 13px;
+}
+
+.so-builder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 15px;
+}
+
+.so-builder-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    min-height: 150px;
+    padding: 20px;
+    border: 1px solid var(--so-border);
+    border-radius: 15px;
+    background: var(--so-surface);
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.so-builder-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(59,130,246,.5);
+    background: var(--so-surface-2);
+}
+
+.so-builder-card-icon {
+    width: 45px;
+    height: 45px;
+}
+
+.so-builder-card-content {
+    min-width: 0;
+}
+
+.so-builder-card-content h3 {
+    margin: 2px 0 8px;
+    color: var(--so-text);
+    font-size: 14px;
+}
+
+.so-builder-card-content p {
+    margin: 0 0 12px;
+    color: var(--so-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.so-builder-card-content span {
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.so-builder-arrow {
+    position: absolute;
+    left: 15px;
+    top: 15px;
+    width: 16px;
+    color: var(--so-muted);
+}
+
+.so-detail-empty {
+    padding: 30px 20px;
+    text-align: center;
+    border: 1px dashed rgba(148,163,184,.25);
+    border-radius: 16px;
+    background: rgba(19,31,52,.5);
+}
+
+.so-detail-empty-icon {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 15px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    color: #60a5fa;
+    background: rgba(59,130,246,.12);
+}
+
+.so-detail-empty h3 {
+    color: var(--so-text);
+    font-size: 15px;
+}
+
+.so-detail-empty p {
+    max-width: 470px;
+    margin: auto;
+    color: var(--so-muted);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+@media (max-width: 1000px) {
+    .so-detail-stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .so-builder-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .so-detail-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .so-detail-hero-main {
+        align-items: flex-start;
+        gap: 13px;
+    }
+
+    .so-detail-heading h1 {
+        font-size: 20px;
+    }
+
+    .so-detail-stats,
+    .so-builder-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-detail-stat {
+        padding: 15px;
+    }
+
+    .so-builder-card {
+        min-height: 125px;
+    }
+}
+.so-detail-btn.primary {
+    color: #fff;
+    background: #2563eb;
+    border: 1px solid #3b82f6;
+}
+
+.so-detail-btn.primary:hover {
+    background: #1d4ed8;
+}
+</style>
+
+{% endblock %}

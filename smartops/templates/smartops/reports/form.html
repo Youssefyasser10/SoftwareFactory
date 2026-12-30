@@ -1,0 +1,902 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}إنشاء تقرير جديد | SmartOps Hub{% endblock %}
+{% block page_name %}منشئ التقارير{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-builder {
+    color: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.rb-hero {
+    padding: 26px;
+    border: 1px solid #29466B;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #182438, #1D3557);
+}
+
+.rb-hero h1 {
+    font-size: 25px;
+    margin: 0 0 9px;
+}
+
+.rb-hero p {
+    color: #94A3B8;
+    margin: 0;
+    line-height: 1.8;
+}
+
+.rb-panel {
+    background: #182438;
+    border: 1px solid #26364D;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.rb-panel-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #26364D;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rb-panel-header h2 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.rb-panel-body {
+    padding: 22px;
+}
+
+.rb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.rb-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.rb-field.full {
+    grid-column: 1 / -1;
+}
+
+.rb-field label {
+    color: #CBD5E1;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.rb-input,
+.rb-select,
+.rb-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #101C2E;
+    color: #F8FAFC;
+    border: 1px solid #334861;
+    border-radius: 10px;
+    padding: 12px 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.rb-input:focus,
+.rb-select:focus,
+.rb-textarea:focus {
+    border-color: #3B82F6;
+}
+
+.rb-textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.rb-select option {
+    background: #182438;
+}
+
+.rb-hint {
+    color: #94A3B8;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.rb-type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.rb-type-option {
+    position: relative;
+}
+
+.rb-type-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.rb-type-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 17px;
+    min-height: 130px;
+    border-radius: 13px;
+    border: 1px solid #334861;
+    background: #111D30;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.rb-type-card i {
+    color: #60A5FA;
+    width: 25px;
+    height: 25px;
+}
+
+.rb-type-card strong {
+    font-size: 13px;
+}
+
+.rb-type-card small {
+    color: #94A3B8;
+    line-height: 1.7;
+    font-size: 11px;
+}
+
+.rb-type-option input:checked + .rb-type-card {
+    border-color: #3B82F6;
+    background: #1B3557;
+    box-shadow: 0 0 0 2px #2563EB22;
+}
+
+.rb-fields-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.rb-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    background: #111D30;
+    border: 1px solid #2B405A;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.rb-checkbox input {
+    accent-color: #3B82F6;
+    width: 16px;
+    height: 16px;
+}
+
+.rb-section {
+    display: none;
+}
+
+.rb-section.visible {
+    display: block;
+}
+
+.rb-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.rb-btn {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rb-primary {
+    background: #2563EB;
+    color: white;
+}
+
+.rb-secondary {
+    background: #26364D;
+    color: #E2E8F0;
+}
+
+.rb-empty {
+    color: #94A3B8;
+    padding: 18px;
+    background: #111D30;
+    border: 1px dashed #334861;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.rb-divider {
+    height: 1px;
+    background: #26364D;
+    margin: 20px 0;
+}
+
+@media(max-width: 850px) {
+    .rb-type-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .rb-fields-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    .rb-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rb-field.full {
+        grid-column: auto;
+    }
+
+    .rb-type-grid,
+    .rb-fields-list {
+        grid-template-columns: 1fr;
+    }
+
+    .rb-panel-body {
+        padding: 15px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="report-builder">
+
+    <section class="rb-hero">
+        <h1>إنشاء تقرير مخصص</h1>
+        <p>
+            أنشئ تقارير تفاعلية من بيانات وحداتك، وحدد طريقة العرض
+            والتصفية والتجميع والإحصائيات التي تحتاجها.
+        </p>
+    </section>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding:13px 16px;border-radius:10px;background:#422006;color:#FDE68A;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" id="reportForm">
+        {% csrf_token %}
+
+        <!-- BASIC INFORMATION -->
+        <section class="rb-panel">
+            <div class="rb-panel-header">
+                <i data-lucide="file-text"></i>
+                <h2>المعلومات الأساسية</h2>
+            </div>
+
+            <div class="rb-panel-body">
+                <div class="rb-grid">
+
+                    <div class="rb-field">
+                        <label>اسم التقرير</label>
+                        <input
+                            type="text"
+                            name="name"
+                            class="rb-input"
+                            placeholder="مثال: تقرير المبيعات الشهرية"
+                            required
+                        >
+                    </div>
+
+                    <div class="rb-field">
+                        <label>الوحدة</label>
+                        <select name="module" id="moduleSelect"
+                                class="rb-select" required>
+                            <option value="">اختر الوحدة</option>
+                            {% for module in modules %}
+                                <option value="{{ module.id }}">
+                                    {{ module.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>جدول البيانات</label>
+                        <select name="table" id="tableSelect"
+                                class="rb-select" required>
+                            <option value="">اختر الوحدة أولاً</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>نوع التقرير</label>
+                        <select name="report_type" id="reportType"
+                                class="rb-select">
+                            <option value="table">تقرير جدولي</option>
+                            <option value="summary">تقرير ملخص</option>
+                            <option value="grouped">تقرير مجمع</option>
+                            <option value="chart">تقرير بياني</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field full">
+                        <label>وصف التقرير</label>
+                        <textarea
+                            name="description"
+                            class="rb-textarea"
+                            placeholder="اكتب وصفاً مختصراً للتقرير..."
+                        ></textarea>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORT TYPE -->
+        <section class="rb-panel" style="margin-top:22px;">
+            <div class="rb-panel-header">
+                <i data-lucide="layout-grid"></i>
+                <h2>اختيار شكل التقرير</h2>
+            </div>
+
+            <div class="rb-panel-body">
+                <div class="rb-type-grid">
+
+                    <label class="rb-type-option">
+                        <input type="radio" name="visual_type"
+                               value="table" checked>
+                        <span class="rb-type-card">
+                            <i data-lucide="table"></i>
+                            <strong>تقرير جدولي</strong>
+                            <small>عرض البيانات في صفوف وأعمدة.</small>
+                        </span>
+                    </label>
+
+                    <label class="rb-type-option">
+                        <input type="radio" name="visual_type"
+                               value="summary">
+                        <span class="rb-type-card">
+                            <i data-lucide="calculator"></i>
+                            <strong>تقرير ملخص</strong>
+                            <small>إحصائيات ومؤشرات رقمية.</small>
+                        </span>
+                    </label>
+
+                    <label class="rb-type-option">
+                        <input type="radio" name="visual_type"
+                               value="grouped">
+                        <span class="rb-type-card">
+                            <i data-lucide="layers"></i>
+                            <strong>تقرير مجمع</strong>
+                            <small>تجميع البيانات ومقارنة المجموعات.</small>
+                        </span>
+                    </label>
+
+                    <label class="rb-type-option">
+                        <input type="radio" name="visual_type"
+                               value="chart">
+                        <span class="rb-type-card">
+                            <i data-lucide="chart-no-axes-combined"></i>
+                            <strong>تقرير بياني</strong>
+                            <small>رسوم بيانية لتوضيح البيانات.</small>
+                        </span>
+                    </label>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SELECTED FIELDS -->
+        <section class="rb-panel" style="margin-top:22px;">
+            <div class="rb-panel-header">
+                <i data-lucide="list-checks"></i>
+                <h2>الحقول المستخدمة</h2>
+            </div>
+
+            <div class="rb-panel-body">
+                <div id="fieldsContainer" class="rb-fields-list">
+                    <div class="rb-empty">
+                        اختر جدول البيانات لعرض حقوله.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GROUPING -->
+        <section class="rb-panel rb-section" id="groupSection"
+                 style="margin-top:22px;">
+            <div class="rb-panel-header">
+                <i data-lucide="layers"></i>
+                <h2>إعدادات التجميع</h2>
+            </div>
+
+            <div class="rb-panel-body">
+                <div class="rb-grid">
+
+                    <div class="rb-field">
+                        <label>التجميع حسب</label>
+                        <select name="group_by" id="groupBy"
+                                class="rb-select">
+                            <option value="">اختر حقل التجميع</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>عملية الحساب</label>
+                        <select name="aggregation" class="rb-select">
+                            <option value="count">عدد السجلات</option>
+                            <option value="sum">المجموع</option>
+                            <option value="avg">المتوسط</option>
+                            <option value="min">أقل قيمة</option>
+                            <option value="max">أكبر قيمة</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>حقل القيمة الرقمية</label>
+                        <select name="value_field" id="groupValueField"
+                                class="rb-select">
+                            <option value="">اختر الحقل</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SUMMARY -->
+        <section class="rb-panel rb-section" id="summarySection"
+                 style="margin-top:22px;">
+            <div class="rb-panel-header">
+                <i data-lucide="calculator"></i>
+                <h2>إعدادات الملخص</h2>
+            </div>
+
+            <div class="rb-panel-body">
+                <div class="rb-grid">
+
+                    <div class="rb-field">
+                        <label>عملية الحساب</label>
+                        <select name="summary_aggregation"
+                                id="summaryAggregation"
+                                class="rb-select">
+                            <option value="count">عدد السجلات</option>
+                            <option value="sum">المجموع</option>
+                            <option value="avg">المتوسط</option>
+                            <option value="min">أقل قيمة</option>
+                            <option value="max">أكبر قيمة</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>الحقل الرقمي</label>
+                        <select name="summary_value_field"
+                                id="summaryValueField"
+                                class="rb-select">
+                            <option value="">اختر الحقل</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CHART -->
+        <section class="rb-panel rb-section" id="chartSection"
+                 style="margin-top:22px;">
+            <div class="rb-panel-header">
+                <i data-lucide="chart-column"></i>
+                <h2>إعدادات الرسم البياني</h2>
+            </div>
+
+            <div class="rb-panel-body">
+                <div class="rb-grid">
+
+                    <div class="rb-field">
+                        <label>نوع الرسم</label>
+                        <select name="chart_type" class="rb-select">
+                            <option value="bar">أعمدة</option>
+                            <option value="line">خطي</option>
+                            <option value="pie">دائري</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>تجميع البيانات حسب</label>
+                        <select name="chart_group_by"
+                                id="chartGroupBy"
+                                class="rb-select">
+                            <option value="">اختر الحقل</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>عملية الحساب</label>
+                        <select name="chart_aggregation"
+                                id="chartAggregation"
+                                class="rb-select">
+                            <option value="count">عدد السجلات</option>
+                            <option value="sum">المجموع</option>
+                            <option value="avg">المتوسط</option>
+                            <option value="min">أقل قيمة</option>
+                            <option value="max">أكبر قيمة</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>الحقل الرقمي</label>
+                        <select name="chart_value_field"
+                                id="chartValueField"
+                                class="rb-select">
+                            <option value="">اختر الحقل</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- FILTERS -->
+        <section class="rb-panel" style="margin-top:22px;">
+            <div class="rb-panel-header">
+                <i data-lucide="filter"></i>
+                <h2>تصفية البيانات</h2>
+            </div>
+
+            <div class="rb-panel-body">
+                <div class="rb-grid">
+
+                    <div class="rb-field">
+                        <label>حقل التصفية</label>
+                        <select name="filter_field" id="filterField"
+                                class="rb-select">
+                            <option value="">بدون تصفية</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>شرط التصفية</label>
+                        <select name="filter_operator" class="rb-select">
+                            <option value="equals">يساوي</option>
+                            <option value="not_equals">لا يساوي</option>
+                            <option value="contains">يحتوي على</option>
+                            <option value="gt">أكبر من</option>
+                            <option value="lt">أقل من</option>
+                            <option value="gte">أكبر من أو يساوي</option>
+                            <option value="lte">أقل من أو يساوي</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field full">
+                        <label>القيمة المطلوبة</label>
+                        <input type="text" name="filter_value"
+                               class="rb-input"
+                               placeholder="اكتب القيمة التي تريد التصفية بها">
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SORTING -->
+        <section class="rb-panel" style="margin-top:22px;">
+            <div class="rb-panel-header">
+                <i data-lucide="arrow-down-up"></i>
+                <h2>ترتيب البيانات</h2>
+            </div>
+
+            <div class="rb-panel-body">
+                <div class="rb-grid">
+
+                    <div class="rb-field">
+                        <label>الترتيب حسب</label>
+                        <select name="sort_field" id="sortField"
+                                class="rb-select">
+                            <option value="">بدون ترتيب مخصص</option>
+                        </select>
+                    </div>
+
+                    <div class="rb-field">
+                        <label>اتجاه الترتيب</label>
+                        <select name="sort_direction" class="rb-select">
+                            <option value="desc">تنازلي</option>
+                            <option value="asc">تصاعدي</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <div class="rb-actions" style="margin-top:22px;">
+            <a href="{% url 'smartops:reports' %}"
+               class="rb-btn rb-secondary">
+                إلغاء
+            </a>
+
+            <button type="submit" class="rb-btn rb-primary">
+                <i data-lucide="check"></i>
+                إنشاء التقرير
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{{ modules_data|json_script:"report-modules-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modules = JSON.parse(
+        document.getElementById("report-modules-data").textContent
+    );
+
+    const moduleSelect = document.getElementById("moduleSelect");
+    const tableSelect = document.getElementById("tableSelect");
+    const reportType = document.getElementById("reportType");
+
+    const fieldsContainer = document.getElementById("fieldsContainer");
+
+    const groupSection = document.getElementById("groupSection");
+    const summarySection = document.getElementById("summarySection");
+    const chartSection = document.getElementById("chartSection");
+
+    const groupBy = document.getElementById("groupBy");
+    const chartGroupBy = document.getElementById("chartGroupBy");
+
+    const sortField = document.getElementById("sortField");
+    const filterField = document.getElementById("filterField");
+
+    const groupValueField = document.getElementById("groupValueField");
+    const summaryValueField = document.getElementById("summaryValueField");
+    const chartValueField = document.getElementById("chartValueField");
+
+    let currentFields = [];
+
+    function fillSelect(select, fields, defaultText) {
+
+        select.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = defaultText;
+        select.appendChild(defaultOption);
+
+        fields.forEach(function (field) {
+
+            const option = document.createElement("option");
+
+            option.value = field.id;
+            option.textContent = field.name;
+
+            select.appendChild(option);
+        });
+    }
+
+    function updateTypeSections() {
+
+        const type = reportType.value;
+
+        groupSection.classList.toggle(
+            "visible",
+            type === "grouped"
+        );
+
+        summarySection.classList.toggle(
+            "visible",
+            type === "summary"
+        );
+
+        chartSection.classList.toggle(
+            "visible",
+            type === "chart"
+        );
+
+        document.querySelectorAll(
+            'input[name="visual_type"]'
+        ).forEach(function (radio) {
+
+            radio.checked = radio.value === type;
+
+        });
+    }
+
+    function loadFields() {
+
+        const tableId = tableSelect.value;
+
+        let selectedTable = null;
+
+        modules.forEach(function (module) {
+
+            module.tables.forEach(function (table) {
+
+                if (String(table.id) === String(tableId)) {
+                    selectedTable = table;
+                }
+
+            });
+
+        });
+
+        currentFields = selectedTable ? selectedTable.fields : [];
+
+        fieldsContainer.innerHTML = "";
+
+        if (!currentFields.length) {
+
+            fieldsContainer.innerHTML =
+                '<div class="rb-empty">هذا الجدول لا يحتوي على حقول.</div>';
+
+            [
+                groupBy,
+                chartGroupBy,
+                sortField,
+                filterField,
+                groupValueField,
+                summaryValueField,
+                chartValueField
+            ].forEach(function (select) {
+
+                select.innerHTML = '<option value="">لا توجد حقول</option>';
+
+            });
+
+            return;
+        }
+
+        currentFields.forEach(function (field) {
+
+            const label = document.createElement("label");
+            label.className = "rb-checkbox";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.name = "selected_fields";
+            checkbox.value = field.key;
+            checkbox.checked = true;
+
+            const span = document.createElement("span");
+            span.textContent = field.name;
+
+            label.appendChild(checkbox);
+            label.appendChild(span);
+
+            fieldsContainer.appendChild(label);
+        });
+
+        const allFields = currentFields.map(function (field) {
+            return {
+                id: field.id,
+                name: field.name
+            };
+        });
+
+        fillSelect(groupBy, allFields, "اختر حقل التجميع");
+        fillSelect(chartGroupBy, allFields, "اختر حقل التجميع");
+        fillSelect(sortField, allFields, "بدون ترتيب مخصص");
+        fillSelect(filterField, allFields, "بدون تصفية");
+
+        const numericFields = currentFields
+            .filter(function (field) {
+                return [
+                    "number",
+                    "decimal",
+                    "integer",
+                    "float",
+                    "currency"
+                ].includes(String(field.type).toLowerCase());
+            })
+            .map(function (field) {
+                return {
+                    id: field.id,
+                    name: field.name
+                };
+            });
+
+        fillSelect(
+            groupValueField,
+            numericFields,
+            "اختر الحقل الرقمي"
+        );
+
+        fillSelect(
+            summaryValueField,
+            numericFields,
+            "اختر الحقل الرقمي"
+        );
+
+        fillSelect(
+            chartValueField,
+            numericFields,
+            "اختر الحقل الرقمي"
+        );
+    }
+
+    moduleSelect.addEventListener("change", function () {
+
+        tableSelect.innerHTML =
+            '<option value="">اختر جدول البيانات</option>';
+
+        const selectedModule = modules.find(function (module) {
+            return String(module.id) === String(moduleSelect.value);
+        });
+
+        if (selectedModule) {
+
+            selectedModule.tables.forEach(function (table) {
+
+                const option = document.createElement("option");
+
+                option.value = table.id;
+                option.textContent = table.name;
+
+                tableSelect.appendChild(option);
+
+            });
+        }
+
+        fieldsContainer.innerHTML =
+            '<div class="rb-empty">اختر جدول البيانات لعرض حقوله.</div>';
+
+    });
+
+    tableSelect.addEventListener("change", loadFields);
+
+    reportType.addEventListener(
+        "change",
+        updateTypeSections
+    );
+
+    document.querySelectorAll(
+        'input[name="visual_type"]'
+    ).forEach(function (radio) {
+
+        radio.addEventListener("change", function () {
+
+            reportType.value = radio.value;
+            updateTypeSections();
+
+        });
+
+    });
+
+    updateTypeSections();
+
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+
+});
+</script>
+{% endblock %}

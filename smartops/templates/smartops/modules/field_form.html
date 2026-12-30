@@ -1,0 +1,764 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}{{ page_title }} | SmartOps Hub{% endblock %}
+{% block page_name %}محرر الحقول{% endblock %}
+
+{% block content %}
+
+<div class="so-field-builder">
+
+    <div class="so-fb-breadcrumb">
+        <a href="{% url 'smartops:dashboard' %}">الرئيسية</a>
+        <span>/</span>
+        <a href="{% url 'smartops:modules' %}">الوحدات</a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_detail' module.id %}">{{ module.name }}</a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_tables' module.id %}">الجداول</a>
+        <span>/</span>
+        <a href="{% url 'smartops:table_detail' module.id table.id %}">{{ table.name }}</a>
+        <span>/</span>
+        <strong>{{ page_title }}</strong>
+    </div>
+
+    <header class="so-fb-header">
+        <div>
+            <span class="so-fb-eyebrow">FIELD BUILDER</span>
+            <h1>{{ page_title }}</h1>
+            <p>خصص الحقل وحدد نوع البيانات التي سيستقبلها.</p>
+        </div>
+
+        <a href="{% url 'smartops:table_detail' module.id table.id %}"
+           class="so-fb-back">
+            <i data-lucide="arrow-right"></i>
+            العودة للجدول
+        </a>
+    </header>
+
+    {% if messages %}
+        <div class="so-fb-messages">
+            {% for message in messages %}
+                <div class="so-fb-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" id="fieldForm" class="so-fb-layout">
+        {% csrf_token %}
+
+        <section class="so-fb-main-card">
+
+            <div class="so-fb-card-heading">
+                <div>
+                    <h2>إعدادات الحقل</h2>
+                    <p>المعلومات الأساسية والتكوين البرمجي.</p>
+                </div>
+                <span class="so-fb-step">01</span>
+            </div>
+
+            <div class="so-fb-form-group">
+                <label for="fieldName">اسم الحقل <span>*</span></label>
+
+                <input
+                    type="text"
+                    id="fieldName"
+                    name="name"
+                    maxlength="100"
+                    required
+                    placeholder="مثال: اسم العميل"
+                    value="{% if form_data.name != None %}{{ form_data.name }}{% elif field %}{{ field.name }}{% endif %}"
+                >
+
+                <small>الاسم الذي سيظهر للمستخدم داخل النظام.</small>
+            </div>
+
+            <div class="so-fb-form-group">
+                <label for="fieldKey">المعرّف البرمجي <span>*</span></label>
+
+                <input
+                    type="text"
+                    id="fieldKey"
+                    name="key"
+                    maxlength="100"
+                    required
+                    dir="ltr"
+                    placeholder="customer_name"
+                    pattern="[a-z][a-z0-9_]*"
+                    value="{% if form_data.key != None %}{{ form_data.key }}{% elif field %}{{ field.key }}{% endif %}"
+                >
+
+                <small>
+                    إنجليزي صغير، بدون مسافات، مثال: customer_name
+                </small>
+            </div>
+
+            <div class="so-fb-form-group">
+                <label for="fieldType">نوع البيانات <span>*</span></label>
+
+                <select name="field_type" id="fieldType" required>
+
+                    {% for value, label in field_types %}
+
+                        <option
+                            value="{{ value }}"
+                            {% if form_data.field_type %}
+                                {% if form_data.field_type == value %}selected{% endif %}
+                            {% elif field %}
+                                {% if field.field_type == value %}selected{% endif %}
+                            {% elif value == "text" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="so-fb-form-group" id="choicesGroup">
+
+                <label for="fieldChoices">الاختيارات</label>
+
+                <textarea
+                    id="fieldChoices"
+                    name="choices"
+                    rows="5"
+                    placeholder="جديد&#10;قيد التنفيذ&#10;مكتمل"
+                    dir="auto"
+                >{% if form_data.choices != None %}{{ form_data.choices }}{% elif field %}{{ field.choices|join:"&#10;" }}{% endif %}</textarea>
+
+                <small>اكتب كل اختيار في سطر منفصل.</small>
+
+            </div>
+
+            <div class="so-fb-form-group">
+
+                <label for="defaultValue">القيمة الافتراضية</label>
+
+                <input
+                    type="text"
+                    id="defaultValue"
+                    name="default_value"
+                    maxlength="500"
+                    placeholder="قيمة اختيارية"
+                    value="{% if form_data.default_value != None %}{{ form_data.default_value }}{% elif field %}{{ field.default_value }}{% endif %}"
+                >
+
+            </div>
+
+            <div class="so-fb-required-option">
+
+                <div>
+                    <strong>حقل مطلوب</strong>
+                    <p>يجب على المستخدم إدخال قيمة قبل حفظ السجل.</p>
+                </div>
+
+                <label class="so-fb-switch">
+
+                    <input
+                        type="checkbox"
+                        name="is_required"
+                        id="isRequired"
+                        {% if form_data %}
+                            {% if form_data.is_required %}checked{% endif %}
+                        {% elif field %}
+                            {% if field.is_required %}checked{% endif %}
+                        {% endif %}
+                    >
+
+                    <span></span>
+
+                </label>
+
+            </div>
+
+        </section>
+
+        <aside class="so-fb-side">
+
+            <div class="so-fb-preview-card">
+
+                <div class="so-fb-card-heading">
+
+                    <div>
+                        <h2>معاينة الحقل</h2>
+                        <p>شكل الحقل للمستخدم.</p>
+                    </div>
+
+                    <i data-lucide="eye"></i>
+
+                </div>
+
+                <div class="so-fb-preview">
+
+                    <label id="previewLabel">اسم الحقل</label>
+
+                    <div id="previewControl"></div>
+
+                    <small id="previewRequired"></small>
+
+                </div>
+
+            </div>
+
+            <div class="so-fb-info-card">
+
+                <i data-lucide="lightbulb"></i>
+
+                <div>
+                    <strong>نصيحة</strong>
+
+                    <p>
+                        اختر نوع البيانات بعناية؛ لأنه سيحدد طريقة
+                        إدخال البيانات والتحقق منها لاحقاً.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="so-fb-actions">
+
+                <button type="submit" class="so-fb-save">
+                    <i data-lucide="save"></i>
+                    حفظ الحقل
+                </button>
+
+                <a href="{% url 'smartops:table_detail' module.id table.id %}"
+                   class="so-fb-cancel">
+                    إلغاء
+                </a>
+
+            </div>
+
+        </aside>
+
+    </form>
+
+</div>
+
+<style>
+
+.so-field-builder {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 35px;
+    color: var(--so-text);
+}
+
+.so-fb-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    color: var(--so-muted);
+    font-size: 11px;
+}
+
+.so-fb-breadcrumb a {
+    color: var(--so-muted);
+    text-decoration: none;
+}
+
+.so-fb-breadcrumb a:hover,
+.so-fb-breadcrumb strong {
+    color: #60a5fa;
+}
+
+.so-fb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.so-fb-eyebrow {
+    color: #60a5fa;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.so-fb-header h1 {
+    margin: 6px 0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.so-fb-header p,
+.so-fb-card-heading p {
+    margin: 0;
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-fb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 15px;
+    color: #cbd5e1;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.so-fb-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(270px, .8fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.so-fb-main-card,
+.so-fb-preview-card,
+.so-fb-info-card {
+    padding: 23px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 16px;
+}
+
+.so-fb-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.so-fb-card-heading h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.so-fb-card-heading > i {
+    color: #60a5fa;
+}
+
+.so-fb-step {
+    color: #60a5fa;
+    font-size: 23px;
+    font-weight: 800;
+    opacity: .5;
+}
+
+.so-fb-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.so-fb-form-group label {
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.so-fb-form-group label span {
+    color: #f87171;
+}
+
+.so-fb-form-group input,
+.so-fb-form-group select,
+.so-fb-form-group textarea {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    color: var(--so-text);
+    background: #0d182a;
+    border: 1px solid rgba(148,163,184,.17);
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.so-fb-form-group textarea {
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.so-fb-form-group input:focus,
+.so-fb-form-group select:focus,
+.so-fb-form-group textarea:focus {
+    border-color: #3b82f6;
+}
+
+.so-fb-form-group small {
+    color: var(--so-muted);
+    font-size: 10px;
+}
+
+.so-fb-form-group select option {
+    background: #182438;
+    color: white;
+}
+
+.so-fb-required-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 16px;
+    border: 1px solid var(--so-border);
+    border-radius: 11px;
+    background: rgba(15,23,42,.3);
+}
+
+.so-fb-required-option strong {
+    font-size: 12px;
+}
+
+.so-fb-required-option p {
+    margin: 5px 0 0;
+    color: var(--so-muted);
+    font-size: 10px;
+}
+
+.so-fb-switch {
+    position: relative;
+    width: 42px;
+    height: 23px;
+    flex-shrink: 0;
+}
+
+.so-fb-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.so-fb-switch span {
+    position: absolute;
+    inset: 0;
+    background: #334155;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.so-fb-switch span:before {
+    content: "";
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    top: 3px;
+    right: 3px;
+    border-radius: 50%;
+    background: white;
+    transition: .2s;
+}
+
+.so-fb-switch input:checked + span {
+    background: #2563eb;
+}
+
+.so-fb-switch input:checked + span:before {
+    transform: translateX(-19px);
+}
+
+.so-fb-side {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.so-fb-preview-card .so-fb-card-heading {
+    margin-bottom: 20px;
+}
+
+.so-fb-preview {
+    padding: 17px;
+    background: #0d182a;
+    border: 1px solid var(--so-border);
+    border-radius: 11px;
+}
+
+.so-fb-preview > label {
+    display: block;
+    margin-bottom: 10px;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.so-fb-preview input,
+.so-fb-preview textarea,
+.so-fb-preview select {
+    width: 100%;
+    min-height: 41px;
+    padding: 10px;
+    color: #cbd5e1;
+    background: #182438;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.so-fb-preview textarea {
+    min-height: 75px;
+    resize: none;
+}
+
+.so-fb-preview small {
+    display: block;
+    margin-top: 9px;
+    color: #f87171;
+    font-size: 10px;
+}
+
+.so-fb-info-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(37,99,235,.08);
+    border-color: rgba(59,130,246,.18);
+}
+
+.so-fb-info-card > i {
+    color: #60a5fa;
+    flex-shrink: 0;
+}
+
+.so-fb-info-card strong {
+    font-size: 12px;
+}
+
+.so-fb-info-card p {
+    margin: 6px 0 0;
+    color: var(--so-muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.so-fb-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.so-fb-save,
+.so-fb-cancel {
+    min-height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.so-fb-save {
+    color: white;
+    background: #2563eb;
+    border: 1px solid #3b82f6;
+}
+
+.so-fb-save:hover {
+    background: #1d4ed8;
+}
+
+.so-fb-cancel {
+    color: #cbd5e1;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+}
+
+.so-fb-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.so-fb-message {
+    padding: 12px 15px;
+    border-radius: 9px;
+    font-size: 12px;
+    color: #fca5a5;
+    background: rgba(239,68,68,.10);
+    border: 1px solid rgba(239,68,68,.2);
+}
+
+.so-fb-message.success {
+    color: #86efac;
+    background: rgba(34,197,94,.10);
+    border-color: rgba(34,197,94,.2);
+}
+
+#choicesGroup {
+    display: none;
+}
+
+@media(max-width: 850px) {
+    .so-fb-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .so-fb-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .so-fb-main-card,
+    .so-fb-preview-card,
+    .so-fb-info-card {
+        padding: 17px;
+    }
+}
+
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const nameInput = document.getElementById("fieldName");
+    const keyInput = document.getElementById("fieldKey");
+    const typeInput = document.getElementById("fieldType");
+
+    const choicesGroup = document.getElementById("choicesGroup");
+    const choicesInput = document.getElementById("fieldChoices");
+
+    const requiredInput = document.getElementById("isRequired");
+
+    const previewLabel = document.getElementById("previewLabel");
+    const previewControl = document.getElementById("previewControl");
+    const previewRequired = document.getElementById("previewRequired");
+
+    if (!nameInput || !keyInput || !typeInput) {
+        return;
+    }
+
+    let manuallyEditedKey = Boolean(keyInput.value);
+
+    keyInput.addEventListener("input", function () {
+        manuallyEditedKey = true;
+    });
+
+    function generateKey(value) {
+        return value
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_+|_+$/g, "");
+    }
+
+    nameInput.addEventListener("input", function () {
+
+        if (!manuallyEditedKey) {
+            keyInput.value = generateKey(nameInput.value);
+        }
+
+        updatePreview();
+
+    });
+
+    function updatePreview() {
+
+        const type = typeInput.value;
+
+        previewLabel.textContent =
+            nameInput.value || "اسم الحقل";
+
+        choicesGroup.style.display =
+            type === "choice" ? "flex" : "none";
+
+        previewControl.innerHTML = "";
+
+        let element;
+
+        if (type === "long_text") {
+
+            element = document.createElement("textarea");
+            element.placeholder = "أدخل النص هنا...";
+
+        } else if (type === "choice") {
+
+            element = document.createElement("select");
+
+            const placeholder = document.createElement("option");
+            placeholder.textContent = "اختر قيمة...";
+            placeholder.value = "";
+
+            element.appendChild(placeholder);
+
+            choicesInput.value.split("\n").forEach(function (choice) {
+
+                choice = choice.trim();
+
+                if (choice) {
+                    const option = document.createElement("option");
+                    option.textContent = choice;
+                    option.value = choice;
+                    element.appendChild(option);
+                }
+
+            });
+
+        } else {
+
+            element = document.createElement("input");
+
+            const inputTypes = {
+                text: "text",
+                integer: "number",
+                decimal: "number",
+                date: "date",
+                boolean: "checkbox",
+                email: "email"
+            };
+
+            element.type = inputTypes[type] || "text";
+
+            if (type === "decimal") {
+                element.step = "any";
+            }
+
+            if (type === "integer") {
+                element.step = "1";
+            }
+
+        }
+
+        if (type !== "boolean") {
+            element.disabled = true;
+        }
+
+        previewControl.appendChild(element);
+
+        previewRequired.textContent = requiredInput.checked
+            ? "هذا الحقل مطلوب"
+            : "هذا الحقل اختياري";
+
+    }
+
+    typeInput.addEventListener("change", updatePreview);
+    choicesInput.addEventListener("input", updatePreview);
+    requiredInput.addEventListener("change", updatePreview);
+
+    updatePreview();
+
+});
+</script>
+
+{% endblock %}

@@ -99,6 +99,7 @@ INSTALLED_APPS = [
     "business_tools",
     "ai_factory",
     "ai_assistant",
+    "smartops",
 ]
 
 MIDDLEWARE = [

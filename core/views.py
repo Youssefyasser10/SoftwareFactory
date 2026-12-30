@@ -53,3 +53,8 @@ def my_messages(request):
         "core/my_messages.html",
         {"messages_list": messages_list}
     )
+def user_guide(request):
+    return render(
+        request,
+        "core/user_guide.html"
+    )

@@ -1,0 +1,495 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}العمليات التلقائية | SmartOps Hub{% endblock %}
+{% block page_name %}العمليات التلقائية{% endblock %}
+{% block nav_automation %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.so-automation-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.so-auto-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    border: 1px solid var(--so-border);
+    border-radius: 20px;
+    background: linear-gradient(120deg, #172c4b, #14213a 65%, #182943);
+}
+
+.so-auto-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    left: -65px;
+    top: -100px;
+    border-radius: 50%;
+    background: rgba(59,130,246,.12);
+    filter: blur(4px);
+}
+
+.so-auto-hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.so-auto-eyebrow {
+    color: #60a5fa;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.so-auto-hero h2 {
+    color: #f8fafc;
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.so-auto-hero p {
+    color: #a8b8cc;
+    font-size: 14px;
+    margin: 0;
+    max-width: 550px;
+    line-height: 1.9;
+}
+
+.so-auto-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 19px;
+    border-radius: 11px;
+    color: white !important;
+    background: #2563eb;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.so-auto-primary:hover {
+    background: #3b82f6;
+    transform: translateY(-2px);
+}
+
+.so-auto-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.so-auto-stat {
+    padding: 19px;
+    border: 1px solid var(--so-border);
+    border-radius: 15px;
+    background: var(--so-surface);
+}
+
+.so-auto-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 13px;
+}
+
+.so-auto-stat-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(59,130,246,.12);
+    color: #60a5fa;
+}
+
+.so-auto-stat span {
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-auto-stat strong {
+    display: block;
+    color: var(--so-text);
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.so-auto-section {
+    border: 1px solid var(--so-border);
+    border-radius: 17px;
+    background: var(--so-surface);
+    overflow: hidden;
+}
+
+.so-auto-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border-bottom: 1px solid var(--so-border);
+    flex-wrap: wrap;
+}
+
+.so-auto-section-head h3 {
+    color: var(--so-text);
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.so-auto-section-head p {
+    color: var(--so-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.so-auto-table-wrap {
+    overflow-x: auto;
+}
+
+.so-auto-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.so-auto-table th {
+    padding: 15px 18px;
+    text-align: right;
+    color: var(--so-muted);
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(148,163,184,.035);
+    white-space: nowrap;
+}
+
+.so-auto-table td {
+    padding: 17px 18px;
+    border-top: 1px solid var(--so-border);
+    color: var(--so-text);
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.so-auto-name {
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.so-auto-description {
+    color: var(--so-muted);
+    font-size: 11px;
+    max-width: 230px;
+    line-height: 1.7;
+}
+
+.so-auto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.so-auto-badge.active {
+    color: #4ade80;
+    background: rgba(34,197,94,.10);
+}
+
+.so-auto-badge.inactive {
+    color: #fbbf24;
+    background: rgba(245,158,11,.10);
+}
+
+.so-auto-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.so-auto-action {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--so-border);
+    border-radius: 9px;
+    color: var(--so-muted);
+    background: transparent;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.so-auto-action:hover {
+    color: #60a5fa;
+    border-color: #3b82f6;
+}
+
+.so-auto-action.danger:hover {
+    color: #f87171;
+    border-color: #ef4444;
+}
+
+.so-auto-empty {
+    padding: 65px 20px;
+    text-align: center;
+}
+
+.so-auto-empty-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 17px;
+    border-radius: 20px;
+    color: #60a5fa;
+    background: rgba(59,130,246,.12);
+    font-size: 25px;
+}
+
+.so-auto-empty h3 {
+    color: var(--so-text);
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 9px;
+}
+
+.so-auto-empty p {
+    color: var(--so-muted);
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0 auto 20px;
+    max-width: 400px;
+}
+
+@media(max-width: 700px) {
+    .so-auto-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .so-auto-hero {
+        padding: 22px;
+    }
+
+    .so-auto-hero h2 {
+        font-size: 21px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="so-automation-page">
+
+    <section class="so-auto-hero">
+        <div class="so-auto-hero-content">
+            <div>
+                <div class="so-auto-eyebrow">SMART WORKFLOW AUTOMATION</div>
+                <h2>اجعل نظامك يعمل تلقائياً</h2>
+                <p>
+                    أنشئ قواعد ذكية تستجيب للأحداث داخل جداولك،
+                    ونفّذ الإجراءات تلقائياً دون الحاجة إلى التدخل اليدوي.
+                </p>
+            </div>
+
+            <a href="{% url 'smartops:automation_create' %}"
+               class="so-auto-primary">
+                <i data-lucide="plus"></i>
+                إنشاء عملية جديدة
+            </a>
+        </div>
+    </section>
+
+    <section class="so-auto-stats">
+
+        <div class="so-auto-stat">
+            <div class="so-auto-stat-top">
+                <span>إجمالي العمليات</span>
+                <div class="so-auto-stat-icon">
+                    <i data-lucide="workflow"></i>
+                </div>
+            </div>
+            <strong>{{ automations_count }}</strong>
+        </div>
+
+        <div class="so-auto-stat">
+            <div class="so-auto-stat-top">
+                <span>العمليات المفعلة</span>
+                <div class="so-auto-stat-icon">
+                    <i data-lucide="check-circle"></i>
+                </div>
+            </div>
+            <strong>{{ active_count }}</strong>
+        </div>
+
+        <div class="so-auto-stat">
+            <div class="so-auto-stat-top">
+                <span>العمليات المتوقفة</span>
+                <div class="so-auto-stat-icon">
+                    <i data-lucide="pause-circle"></i>
+                </div>
+            </div>
+            <strong>{{ inactive_count }}</strong>
+        </div>
+
+    </section>
+
+    <section class="so-auto-section">
+
+        <div class="so-auto-section-head">
+            <div>
+                <h3>قواعد الأتمتة الخاصة بك</h3>
+                <p>إدارة ومتابعة جميع العمليات التلقائية.</p>
+            </div>
+        </div>
+
+        {% if automations %}
+
+        <div class="so-auto-table-wrap">
+            <table class="so-auto-table">
+                <thead>
+                    <tr>
+                        <th>اسم العملية</th>
+                        <th>الوحدة والجدول</th>
+                        <th>حدث التشغيل</th>
+                        <th>الإجراء</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for automation in automations %}
+                    <tr>
+                        <td>
+                            <div class="so-auto-name">
+                                {{ automation.name }}
+                            </div>
+                            <div class="so-auto-description">
+                                {{ automation.description|default:"لا يوجد وصف"|truncatechars:65 }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <div>{{ automation.module.name }}</div>
+                            <div class="so-auto-description">
+                                {{ automation.table.name }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ automation.get_trigger_display }}
+                        </td>
+
+                        <td>
+                            {{ automation.get_action_display }}
+                        </td>
+
+                        <td>
+                            {% if automation.is_active %}
+                            <span class="so-auto-badge active">
+                                <i data-lucide="check-circle" size="13"></i>
+                                مفعلة
+                            </span>
+                            {% else %}
+                            <span class="so-auto-badge inactive">
+                                <i data-lucide="pause-circle" size="13"></i>
+                                متوقفة
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="so-auto-actions">
+
+                                <a href="{% url 'smartops:automation_logs' automation.id %}"
+                                   class="so-auto-action"
+                                   title="سجل التنفيذ">
+                                    <i data-lucide="history"></i>
+                                </a>
+
+                                <a href="{% url 'smartops:automation_edit' automation.id %}"
+                                   class="so-auto-action"
+                                   title="تعديل">
+                                    <i data-lucide="pencil"></i>
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'smartops:automation_toggle' automation.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="so-auto-action"
+                                            title="تفعيل أو إيقاف">
+                                        {% if automation.is_active %}
+                                        <i data-lucide="pause"></i>
+                                        {% else %}
+                                        <i data-lucide="play"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+                                <form method="post"
+                                      action="{% url 'smartops:automation_delete' automation.id %}"
+                                      onsubmit="return confirm('هل تريد حذف قاعدة الأتمتة هذه؟');">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="so-auto-action danger"
+                                            title="حذف">
+                                        <i data-lucide="trash-2"></i>
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="so-auto-empty">
+            <div class="so-auto-empty-icon">
+                <i data-lucide="workflow"></i>
+            </div>
+
+            <h3>لم تنشئ أي عملية تلقائية بعد</h3>
+
+            <p>
+                ابدأ بإنشاء أول قاعدة أتمتة، وحدد الحدث الذي تريد
+                مراقبته والإجراء الذي يجب تنفيذه.
+            </p>
+
+            <a href="{% url 'smartops:automation_create' %}"
+               class="so-auto-primary">
+                <i data-lucide="plus"></i>
+                إنشاء أول عملية
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

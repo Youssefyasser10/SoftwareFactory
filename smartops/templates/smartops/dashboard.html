@@ -1,0 +1,386 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}لوحة التحكم | SmartOps Hub{% endblock %}
+{% block page_name %}لوحة التحكم{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+
+<section class="so-welcome">
+    <div>
+        <span class="so-eyebrow">BUSINESS WORKSPACE</span>
+        <h1>مرحباً بك في SmartOps Hub 👋</h1>
+        <p>مساحة واحدة لبناء وإدارة نظام أعمالك بالطريقة التي تناسبك.</p>
+    </div>
+
+    <a href="{% url 'smartops:module_create' %}" class="so-primary-button">
+        + إنشاء وحدة جديدة
+    </a>
+</section>
+
+<section class="so-overview-grid">
+
+    <article class="so-overview-card">
+        <div class="so-overview-icon blue">▦</div>
+        <span>وحدات النظام</span>
+        <strong>{{ modules_count|default:"0" }}</strong>
+        <small>الوحدات التي أنشأتها</small>
+    </article>
+
+    <article class="so-overview-card">
+        <div class="so-overview-icon purple">♙</div>
+        <span>المستخدمون</span>
+        <strong>1</strong>
+        <small>مساحة العمل الحالية</small>
+    </article>
+
+    <article class="so-overview-card">
+        <div class="so-overview-icon green">⇄</div>
+        <span>العمليات التلقائية</span>
+        <strong>{{ automations_count|default:"0" }}</strong>
+        <small>عمليات مفعّلة</small>
+    </article>
+
+    <article class="so-overview-card">
+        <div class="so-overview-icon orange">▤</div>
+        <span>سجلات البيانات</span>
+        <strong>{{ records_count|default:"0" }}</strong>
+        <small>إجمالي السجلات</small>
+    </article>
+
+</section>
+
+<section class="so-dashboard-grid">
+
+    <div class="so-panel so-quick-panel">
+        <div class="so-panel-heading">
+            <div>
+                <h2>ابدأ بناء نظامك</h2>
+                <p>اختر الخطوة التي تريد البدء بها.</p>
+            </div>
+            <span class="so-panel-symbol">✦</span>
+        </div>
+
+        <div class="so-quick-actions">
+
+            <a href="{% url 'smartops:module_create' %}" class="so-quick-action">
+                <span class="so-action-icon blue">＋</span>
+                <span>
+                    <strong>إنشاء وحدة جديدة</strong>
+                    <small>أنشئ قسمًا مخصصًا لنشاطك.</small>
+                </span>
+                <b>←</b>
+            </a>
+
+            <a href="{% url 'smartops:modules' %}" class="so-quick-action">
+                <span class="so-action-icon purple">▤</span>
+                <span>
+                    <strong>إدارة الوحدات والبيانات</strong>
+                    <small>أنشئ الجداول والحقول وأدر سجلاتك.</small>
+                </span>
+                <b>←</b>
+            </a>
+
+            <a href="{% url 'smartops:automation' %}" class="so-quick-action">
+                <span class="so-action-icon green">⇄</span>
+                <span>
+                    <strong>العمليات التلقائية</strong>
+                    <small>أنشئ قواعد تنفذ المهام تلقائيًا.</small>
+                </span>
+                <b>←</b>
+            </a>
+
+            <a href="{% url 'smartops:dashboard_builder' %}" class="so-quick-action">
+                <span class="so-action-icon orange">◫</span>
+                <span>
+                    <strong>تصميم لوحة تحكم</strong>
+                    <small>أنشئ لوحة مخصصة لمتابعة بياناتك.</small>
+                </span>
+                <b>←</b>
+            </a>
+
+        </div>
+    </div>
+
+    <div class="so-panel so-activity-panel">
+        <div class="so-panel-heading">
+            <div>
+                <h2>نشاط مساحة العمل</h2>
+                <p>متابعة آخر التغييرات.</p>
+            </div>
+            <span class="so-live-label">LIVE</span>
+        </div>
+
+        <div class="so-empty-state">
+            <div class="so-empty-icon">◷</div>
+            <strong>لا يوجد نشاط حتى الآن</strong>
+            <p>سيظهر هنا نشاطك بمجرد البدء في بناء نظامك.</p>
+        </div>
+    </div>
+
+</section>
+
+<section class="so-builder-banner">
+    <div>
+        <span>YOUR BUSINESS. YOUR RULES.</span>
+        <h2>نظامك الإداري يبدأ من هنا.</h2>
+        <p>أنشئ الوحدات والحقول والعمليات التي يحتاجها نشاطك دون الحاجة إلى البرمجة.</p>
+    </div>
+    <div class="so-builder-decoration">✦</div>
+</section>
+
+<section class="so-extra-links">
+
+    <h2>إدارة مساحة العمل</h2>
+
+    <div class="so-extra-grid">
+
+        <a href="{% url 'smartops:guide' %}" class="so-extra-card">
+            <span>📖</span>
+            <strong>دليل الاستخدام</strong>
+            <small>تعرف على طريقة استخدام SmartOps.</small>
+        </a>
+
+        <a href="{% url 'smartops:reports' %}" class="so-extra-card">
+            <span>📊</span>
+            <strong>التقارير</strong>
+            <small>إدارة وتحليل تقارير الأعمال.</small>
+        </a>
+
+        <a href="{% url 'smartops:users' %}" class="so-extra-card">
+            <span>👥</span>
+            <strong>المستخدمون والصلاحيات</strong>
+            <small>إدارة مستخدمي مساحة العمل.</small>
+        </a>
+
+        <a href="{% url 'smartops:settings' %}" class="so-extra-card">
+            <span>⚙️</span>
+            <strong>الإعدادات</strong>
+            <small>إعدادات النظام ومساحة العمل.</small>
+        </a>
+
+        <a href="{% url 'smartops:plans' %}" class="so-extra-card">
+            <span>💎</span>
+            <strong>الباقات والاشتراكات</strong>
+            <small>إدارة باقتك واشتراكك.</small>
+        </a>
+
+        <a href="{% url 'smartops:automation' %}" class="so-extra-card">
+            <span>📋</span>
+            <strong>سجل الأتمتة</strong>
+            <small>متابعة قواعد التنفيذ ونتائجها.</small>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.so-welcome {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    margin-bottom:30px;
+}
+.so-eyebrow {
+    color:#60a5fa;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.5px;
+}
+.so-welcome h1 {
+    margin:8px 0;
+    font-size:clamp(22px,3vw,30px);
+}
+.so-welcome p,.so-panel-heading p {
+    color:#94a3b8;
+    font-size:12px;
+}
+.so-primary-button {
+    padding:11px 17px;
+    border-radius:9px;
+    background:#2563eb;
+    color:white;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+}
+.so-primary-button:hover {background:#1d4ed8;color:white;}
+
+.so-overview-grid {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:22px;
+}
+.so-overview-card,.so-panel {
+    padding:19px;
+    border:1px solid rgba(148,163,184,.12);
+    border-radius:13px;
+    background:#131f34;
+}
+.so-overview-card {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+.so-overview-icon,.so-action-icon {
+    display:grid;
+    place-items:center;
+    border-radius:10px;
+    font-size:19px;
+}
+.so-overview-icon {
+    width:39px;
+    height:39px;
+    margin-bottom:7px;
+}
+.blue {background:rgba(59,130,246,.14);color:#60a5fa;}
+.purple {background:rgba(168,85,247,.14);color:#c084fc;}
+.green {background:rgba(34,197,94,.14);color:#4ade80;}
+.orange {background:rgba(249,115,22,.14);color:#fb923c;}
+
+.so-overview-card > span {color:#a7b5c8;font-size:11px;}
+.so-overview-card > strong {font-size:27px;}
+.so-overview-card > small {color:#718198;font-size:10px;}
+
+.so-dashboard-grid {
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:18px;
+}
+.so-panel-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:20px;
+}
+.so-panel-heading h2 {margin-bottom:4px;font-size:15px;}
+.so-panel-symbol {color:#60a5fa;font-size:22px;}
+.so-quick-actions {display:grid;gap:8px;}
+.so-quick-action {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    border:1px solid rgba(148,163,184,.09);
+    border-radius:10px;
+    transition:.2s;
+}
+.so-quick-action:hover {
+    background:rgba(59,130,246,.07);
+    border-color:rgba(59,130,246,.3);
+}
+.so-action-icon {
+    width:39px;
+    height:39px;
+    flex-shrink:0;
+}
+.so-quick-action > span:nth-child(2) {
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    gap:3px;
+}
+.so-quick-action strong {font-size:11px;}
+.so-quick-action small {color:#8191a7;font-size:10px;}
+.so-quick-action > b {color:#718198;}
+
+.so-live-label {color:#4ade80;font-size:9px;letter-spacing:1px;}
+.so-empty-state {
+    min-height:230px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+.so-empty-icon {
+    width:52px;
+    height:52px;
+    display:grid;
+    place-items:center;
+    margin-bottom:12px;
+    border-radius:15px;
+    background:rgba(148,163,184,.08);
+    color:#94a3b8;
+    font-size:25px;
+}
+.so-empty-state strong {font-size:12px;}
+.so-empty-state p {
+    max-width:220px;
+    margin-top:7px;
+    color:#8191a7;
+    font-size:10px;
+    line-height:1.8;
+}
+.so-builder-banner {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    overflow:hidden;
+    margin-top:20px;
+    padding:25px;
+    border:1px solid rgba(59,130,246,.2);
+    border-radius:13px;
+    background:linear-gradient(110deg,#142b4b,#17233b);
+}
+.so-builder-banner > div:first-child {position:relative;z-index:1;}
+.so-builder-banner span {color:#93c5fd;font-size:9px;letter-spacing:1.5px;}
+.so-builder-banner h2 {margin:8px 0;font-size:20px;}
+.so-builder-banner p {
+    max-width:540px;
+    color:#a5b4c8;
+    font-size:11px;
+    line-height:1.9;
+}
+.so-builder-decoration {color:rgba(96,165,250,.16);font-size:100px;}
+
+.so-extra-links {margin-top:25px;}
+.so-extra-links > h2 {font-size:16px;margin-bottom:15px;}
+.so-extra-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:13px;
+}
+.so-extra-card {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:17px;
+    background:#131f34;
+    border:1px solid rgba(148,163,184,.12);
+    border-radius:12px;
+    transition:.2s;
+}
+.so-extra-card:hover {
+    border-color:#3b82f6;
+    transform:translateY(-2px);
+}
+.so-extra-card > span {font-size:21px;}
+.so-extra-card strong {font-size:12px;color:#f8fafc;}
+.so-extra-card small {font-size:10px;color:#8191a7;}
+
+@media(max-width:1050px) {
+    .so-overview-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .so-extra-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:760px) {
+    .so-welcome {align-items:flex-start;flex-direction:column;}
+    .so-dashboard-grid {grid-template-columns:1fr;}
+    .so-builder-banner {padding:20px;}
+    .so-builder-decoration {display:none;}
+}
+@media(max-width:420px) {
+    .so-overview-grid {gap:9px;}
+    .so-overview-card {padding:13px;}
+    .so-extra-grid {grid-template-columns:1fr;}
+}
+</style>
+{% endblock %}

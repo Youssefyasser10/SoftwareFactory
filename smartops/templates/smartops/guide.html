@@ -1,0 +1,1553 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}دليل SmartOps Hub{% endblock %}
+{% block page_name %}دليل الاستخدام{% endblock %}
+
+{% block content %}
+
+<div class="so-guide">
+
+    <!-- HERO -->
+    <section class="guide-hero">
+        <div class="guide-hero-content">
+            <span class="guide-eyebrow">
+                <i data-lucide="book-open"></i>
+                SMARTOPS HUB GUIDE
+            </span>
+
+            <h1>
+                ابنِ نظام الإدارة الخاص بك،
+                <span>بالطريقة التي تناسبك.</span>
+            </h1>
+
+            <p>
+                SmartOps Hub يمنحك مساحة عمل مرنة لبناء نظام إدارة متكامل.
+                أنشئ الأقسام والجداول والحقول، وأضف بياناتك، ثم طوّر نظامك
+                تدريجياً دون الحاجة إلى كتابة أكواد برمجية.
+            </p>
+
+            <div class="guide-hero-actions">
+                <a href="{% url 'smartops:modules' %}" class="guide-primary-btn">
+                    ابدأ بناء نظامك
+                    <i data-lucide="arrow-left"></i>
+                </a>
+
+                <a href="#how-it-works" class="guide-secondary-btn">
+                    تعرّف على طريقة العمل
+                </a>
+            </div>
+        </div>
+
+        <div class="guide-hero-visual">
+            <div class="guide-visual-glow"></div>
+
+            <div class="guide-visual-window">
+                <div class="guide-window-top">
+                    <div class="guide-window-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span>MY MANAGEMENT SYSTEM</span>
+                </div>
+
+                <div class="guide-window-body">
+                    <div class="guide-window-sidebar">
+                        <div class="guide-mini-logo">
+                            <i data-lucide="layers"></i>
+                        </div>
+
+                        <div class="guide-mini-active">
+                            <i data-lucide="users"></i>
+                        </div>
+
+                        <i data-lucide="package"></i>
+                        <i data-lucide="shopping-cart"></i>
+                        <i data-lucide="bar-chart-3"></i>
+                    </div>
+
+                    <div class="guide-window-main">
+                        <div class="guide-window-heading">
+                            <div>
+                                <small>WORKSPACE</small>
+                                <strong>إدارة العملاء</strong>
+                            </div>
+                            <i data-lucide="plus-circle"></i>
+                        </div>
+
+                        <div class="guide-mini-stats">
+                            <div>
+                                <small>إجمالي العملاء</small>
+                                <strong>248</strong>
+                            </div>
+                            <div>
+                                <small>عملاء جدد</small>
+                                <strong>36</strong>
+                            </div>
+                        </div>
+
+                        <div class="guide-mini-table">
+                            <div class="guide-mini-table-head">
+                                <span>العميل</span>
+                                <span>الحالة</span>
+                            </div>
+
+                            <div class="guide-mini-row">
+                                <span>أحمد محمد</span>
+                                <span class="mini-status">نشط</span>
+                            </div>
+
+                            <div class="guide-mini-row">
+                                <span>محمد علي</span>
+                                <span class="mini-status">نشط</span>
+                            </div>
+
+                            <div class="guide-mini-row">
+                                <span>محمود حسن</span>
+                                <span class="mini-status">نشط</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-floating-card">
+                <i data-lucide="check-circle"></i>
+                <span>مساحة عملك جاهزة للتخصيص</span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- INTRO -->
+    <section class="guide-intro" id="how-it-works">
+
+        <div class="guide-section-heading">
+            <span class="guide-section-label">GETTING STARTED</span>
+            <h2>كيف يعمل SmartOps Hub؟</h2>
+            <p>
+                قبل أن تبدأ، من المهم أن تفهم المكونات الأساسية
+                التي ستستخدمها لبناء نظامك.
+            </p>
+        </div>
+
+        <div class="guide-concept-grid">
+
+            <article class="guide-concept-card">
+                <div class="concept-icon blue">
+                    <i data-lucide="blocks"></i>
+                </div>
+                <span class="concept-number">01</span>
+                <h3>الوحدات Modules</h3>
+                <p>
+                    هي الأقسام الرئيسية لنظامك، وكل وحدة مسؤولة
+                    عن جزء معين من عملك.
+                </p>
+                <div class="concept-example">
+                    <span>مثال</span>
+                    <strong>العملاء - المنتجات - المبيعات</strong>
+                </div>
+            </article>
+
+            <article class="guide-concept-card">
+                <div class="concept-icon purple">
+                    <i data-lucide="table"></i>
+                </div>
+                <span class="concept-number">02</span>
+                <h3>الجداول Tables</h3>
+                <p>
+                    تحتوي الوحدة على جداول لتنظيم أنواع البيانات
+                    التي تريد إدارتها.
+                </p>
+                <div class="concept-example">
+                    <span>مثال</span>
+                    <strong>جدول بيانات العملاء</strong>
+                </div>
+            </article>
+
+            <article class="guide-concept-card">
+                <div class="concept-icon green">
+                    <i data-lucide="list-plus"></i>
+                </div>
+                <span class="concept-number">03</span>
+                <h3>الحقول Fields</h3>
+                <p>
+                    هي المعلومات التي تريد تسجيلها داخل كل جدول،
+                    مثل الاسم والهاتف والسعر.
+                </p>
+                <div class="concept-example">
+                    <span>مثال</span>
+                    <strong>اسم العميل - رقم الهاتف</strong>
+                </div>
+            </article>
+
+            <article class="guide-concept-card">
+                <div class="concept-icon orange">
+                    <i data-lucide="database"></i>
+                </div>
+                <span class="concept-number">04</span>
+                <h3>السجلات Records</h3>
+                <p>
+                    هي البيانات الفعلية التي تضيفها إلى الجدول
+                    بعد إنشاء الحقول.
+                </p>
+                <div class="concept-example">
+                    <span>مثال</span>
+                    <strong>أحمد محمد - 01012345678</strong>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- STRUCTURE -->
+    <section class="guide-structure">
+
+        <div class="guide-section-heading">
+            <span class="guide-section-label">UNDERSTAND THE STRUCTURE</span>
+            <h2>العلاقة بين المكونات</h2>
+            <p>
+                كل مكون له دور محدد، والمكونات تعمل معاً
+                لبناء نظام الإدارة.
+            </p>
+        </div>
+
+        <div class="structure-flow">
+
+            <div class="structure-node main-node">
+                <i data-lucide="monitor"></i>
+                <div>
+                    <strong>نظام إدارة محل الملابس</strong>
+                    <small>Management System</small>
+                </div>
+            </div>
+
+            <div class="structure-connector"></div>
+
+            <div class="structure-node module-node">
+                <i data-lucide="blocks"></i>
+                <div>
+                    <strong>وحدة العملاء</strong>
+                    <small>Module</small>
+                </div>
+            </div>
+
+            <div class="structure-connector"></div>
+
+            <div class="structure-node table-node">
+                <i data-lucide="table"></i>
+                <div>
+                    <strong>جدول بيانات العملاء</strong>
+                    <small>Table</small>
+                </div>
+            </div>
+
+            <div class="structure-connector"></div>
+
+            <div class="structure-node fields-node">
+                <i data-lucide="list"></i>
+                <div>
+                    <strong>الحقول</strong>
+                    <small>الاسم - الهاتف - البريد الإلكتروني</small>
+                </div>
+            </div>
+
+            <div class="structure-connector"></div>
+
+            <div class="structure-node records-node">
+                <i data-lucide="database"></i>
+                <div>
+                    <strong>السجلات</strong>
+                    <small>أحمد - محمد - محمود</small>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="structure-note">
+            <i data-lucide="info"></i>
+            <p>
+                تذكّر: الوحدة تحتوي على جداول، والجدول يحتوي على حقول،
+                والسجلات تحتوي على القيم الفعلية لهذه الحقول.
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- EXAMPLE -->
+    <section class="guide-example">
+
+        <div class="guide-section-heading">
+            <span class="guide-section-label">PRACTICAL EXAMPLE</span>
+            <h2>مثال عملي: بناء نظام إدارة محل ملابس</h2>
+            <p>
+                لنفترض أنك تمتلك محل ملابس وتريد إنشاء برنامج
+                لإدارة العملاء والمنتجات والمبيعات.
+            </p>
+        </div>
+
+        <div class="example-workspace">
+
+            <div class="example-sidebar">
+                <div class="example-brand">
+                    <i data-lucide="store"></i>
+                    <span>متجري</span>
+                </div>
+
+                <div class="example-nav active">
+                    <i data-lucide="users"></i>
+                    العملاء
+                </div>
+
+                <div class="example-nav">
+                    <i data-lucide="package"></i>
+                    المنتجات
+                </div>
+
+                <div class="example-nav">
+                    <i data-lucide="shopping-cart"></i>
+                    المبيعات
+                </div>
+            </div>
+
+            <div class="example-content">
+
+                <div class="example-content-heading">
+                    <div>
+                        <small>وحدة العملاء</small>
+                        <h3>بيانات العملاء</h3>
+                    </div>
+
+                    <span class="example-count">3 سجلات</span>
+                </div>
+
+                <div class="example-data-table">
+
+                    <div class="example-data-head">
+                        <span>اسم العميل</span>
+                        <span>رقم الهاتف</span>
+                        <span>المدينة</span>
+                    </div>
+
+                    <div class="example-data-row">
+                        <span>أحمد محمد</span>
+                        <span>01012345678</span>
+                        <span>المنيا</span>
+                    </div>
+
+                    <div class="example-data-row">
+                        <span>محمد علي</span>
+                        <span>01112345678</span>
+                        <span>القاهرة</span>
+                    </div>
+
+                    <div class="example-data-row">
+                        <span>محمود حسن</span>
+                        <span>01212345678</span>
+                        <span>أسيوط</span>
+                    </div>
+
+                </div>
+
+                <div class="example-explanation">
+                    <i data-lucide="lightbulb"></i>
+                    <p>
+                        هنا أنشأنا وحدة للعملاء، وجدولاً لبياناتهم،
+                        وثلاثة حقول، ثم أضفنا ثلاثة سجلات فعلية.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="example-steps">
+
+            <div class="example-step">
+                <span>1</span>
+                <div>
+                    <strong>أنشئ وحدة العملاء</strong>
+                    <p>هذه الوحدة ستكون مسؤولة عن إدارة العملاء.</p>
+                </div>
+            </div>
+
+            <div class="example-step">
+                <span>2</span>
+                <div>
+                    <strong>أنشئ جدول بيانات العملاء</strong>
+                    <p>هذا الجدول سيحتوي على بيانات كل عميل.</p>
+                </div>
+            </div>
+
+            <div class="example-step">
+                <span>3</span>
+                <div>
+                    <strong>أضف الحقول المطلوبة</strong>
+                    <p>مثل الاسم ورقم الهاتف والمدينة.</p>
+                </div>
+            </div>
+
+            <div class="example-step">
+                <span>4</span>
+                <div>
+                    <strong>أضف سجلات العملاء</strong>
+                    <p>ابدأ بإدخال بيانات العملاء الفعلية.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ROADMAP -->
+    <section class="guide-roadmap">
+
+        <div class="guide-section-heading">
+            <span class="guide-section-label">BUILD YOUR SYSTEM</span>
+            <h2>ماذا يمكنك بناءه بعد ذلك؟</h2>
+            <p>
+                إنشاء الجداول والبيانات هو البداية فقط.
+                يمكن تطوير النظام ليصبح أكثر قوة وتنظيماً.
+            </p>
+        </div>
+
+        <div class="roadmap-grid">
+
+            <div class="roadmap-card">
+                <i data-lucide="workflow"></i>
+                <h3>العلاقات بين الجداول</h3>
+                <p>
+                    ربط البيانات ببعضها، مثل ربط كل عملية بيع
+                    بالعميل الذي قام بها.
+                </p>
+                <span>Relationships</span>
+            </div>
+
+            <div class="roadmap-card">
+                <i data-lucide="layout-dashboard"></i>
+                <h3>لوحات التحكم</h3>
+                <p>
+                    عرض ملخصات وإحصائيات تساعدك على متابعة
+                    أداء عملك.
+                </p>
+                <span>Dashboards</span>
+            </div>
+
+            <div class="roadmap-card">
+                <i data-lucide="file-chart-column"></i>
+                <h3>التقارير</h3>
+                <p>
+                    استخراج تقارير مخصصة عن البيانات
+                    والعمليات المختلفة.
+                </p>
+                <span>Reports</span>
+            </div>
+
+            <div class="roadmap-card">
+                <i data-lucide="shield-check"></i>
+                <h3>الصلاحيات</h3>
+                <p>
+                    تحديد ما يمكن لكل مستخدم رؤيته
+                    أو تعديله داخل النظام.
+                </p>
+                <span>Permissions</span>
+            </div>
+
+            <div class="roadmap-card">
+                <i data-lucide="zap"></i>
+                <h3>العمليات التلقائية</h3>
+                <p>
+                    تنفيذ إجراءات تلقائية عند حدوث
+                    أحداث معينة داخل النظام.
+                </p>
+                <span>Automation</span>
+            </div>
+
+            <div class="roadmap-card">
+                <i data-lucide="palette"></i>
+                <h3>تخصيص الواجهة</h3>
+                <p>
+                    التحكم في شكل النظام والقوائم
+                    وطريقة عرض المعلومات.
+                </p>
+                <span>Customization</span>
+            </div>
+
+        </div>
+
+        <div class="roadmap-disclaimer">
+            <i data-lucide="info"></i>
+            <span>
+                هذه إمكانيات ضمن خطة تطوير SmartOps Hub،
+                وليست جميعها متاحة حالياً.
+            </span>
+        </div>
+
+    </section>
+
+
+    <!-- FAQ -->
+    <section class="guide-faq">
+
+        <div class="guide-section-heading">
+            <span class="guide-section-label">COMMON QUESTIONS</span>
+            <h2>أسئلة قد تخطر ببالك</h2>
+        </div>
+
+        <div class="faq-list">
+
+            <details class="faq-item">
+                <summary>
+                    هل أحتاج إلى معرفة البرمجة؟
+                    <i data-lucide="chevron-down"></i>
+                </summary>
+                <p>
+                    لا. الفكرة هي أن تنشئ مكونات نظامك من خلال
+                    الواجهة، دون الحاجة إلى كتابة أكواد برمجية.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    هل يمكنني إنشاء أكثر من وحدة؟
+                    <i data-lucide="chevron-down"></i>
+                </summary>
+                <p>
+                    نعم. يمكنك إنشاء وحدات متعددة، بحيث يكون
+                    لكل وحدة وظيفة محددة داخل نظامك.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    هل يمكنني إضافة حقول مختلفة؟
+                    <i data-lucide="chevron-down"></i>
+                </summary>
+                <p>
+                    نعم. يمكنك استخدام أنواع مختلفة مثل النصوص،
+                    والأرقام، والتواريخ، والقوائم، ونعم أو لا.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    ما الفرق بين الحقل والسجل؟
+                    <i data-lucide="chevron-down"></i>
+                </summary>
+                <p>
+                    الحقل يحدد نوع المعلومة التي تريد تخزينها،
+                    أما السجل فهو البيانات الفعلية التي تضعها
+                    داخل هذا الحقل.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    هل أستطيع تعديل بياناتي لاحقاً؟
+                    <i data-lucide="chevron-down"></i>
+                </summary>
+                <p>
+                    نعم. يمكنك إضافة السجلات وتعديلها وحذفها
+                    من الجداول الخاصة بك.
+                </p>
+            </details>
+
+        </div>
+
+    </section>
+
+
+    <!-- FINAL CTA -->
+    <section class="guide-final-cta">
+
+        <div class="final-cta-icon">
+            <i data-lucide="rocket"></i>
+        </div>
+
+        <span>YOUR WORKSPACE IS READY</span>
+
+        <h2>حان الوقت لبناء نظامك الخاص.</h2>
+
+        <p>
+            ابدأ بوحدة واحدة، ثم أضف الجداول والحقول،
+            وطوّر نظامك خطوة بخطوة.
+        </p>
+
+        <a href="{% url 'smartops:modules' %}" class="guide-primary-btn">
+            ابدأ الآن
+            <i data-lucide="arrow-left"></i>
+        </a>
+
+    </section>
+
+</div>
+
+
+<style>
+
+.so-guide {
+    display: flex;
+    flex-direction: column;
+    gap: 65px;
+    padding-bottom: 40px;
+    color: var(--so-text);
+}
+
+/* HERO */
+
+.guide-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 35px;
+    min-height: 370px;
+    padding: 40px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(37,99,235,.17), transparent 35%),
+        linear-gradient(135deg, #14243d, #101a2d);
+    border: 1px solid rgba(96,165,250,.16);
+    border-radius: 22px;
+}
+
+.guide-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.guide-eyebrow,
+.guide-section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #60a5fa;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.guide-eyebrow i {
+    width: 15px;
+}
+
+.guide-hero h1 {
+    max-width: 570px;
+    margin: 18px 0;
+    color: #f8fafc;
+    font-size: clamp(25px, 3.2vw, 39px);
+    line-height: 1.55;
+    font-weight: 900;
+}
+
+.guide-hero h1 span {
+    display: block;
+    color: #60a5fa;
+}
+
+.guide-hero-content > p {
+    max-width: 530px;
+    color: #a9bad0;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.guide-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.guide-primary-btn,
+.guide-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 45px;
+    padding: 0 19px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.guide-primary-btn {
+    color: white;
+    background: #2563eb;
+    border: 1px solid #3b82f6;
+}
+
+.guide-primary-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.guide-primary-btn i {
+    width: 16px;
+}
+
+.guide-secondary-btn {
+    color: #d1dbea;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(148,163,184,.2);
+}
+
+.guide-secondary-btn:hover {
+    background: rgba(255,255,255,.08);
+}
+
+.guide-hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 290px;
+}
+
+.guide-visual-glow {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    background: #2563eb;
+    opacity: .14;
+    filter: blur(90px);
+    border-radius: 50%;
+}
+
+.guide-visual-window {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 370px;
+    overflow: hidden;
+    background: #101a2b;
+    border: 1px solid rgba(148,163,184,.22);
+    border-radius: 14px;
+    box-shadow: 0 25px 70px rgba(0,0,0,.35);
+    transform: rotate(-2deg);
+}
+
+.guide-window-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px;
+    color: #8193ad;
+    font-size: 8px;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(148,163,184,.1);
+}
+
+.guide-window-dots {
+    display: flex;
+    gap: 5px;
+}
+
+.guide-window-dots span {
+    width: 7px;
+    height: 7px;
+    background: #475569;
+    border-radius: 50%;
+}
+
+.guide-window-body {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    min-height: 220px;
+}
+
+.guide-window-sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 17px;
+    padding: 12px 5px;
+    color: #64748b;
+    border-left: 1px solid rgba(148,163,184,.1);
+}
+
+.guide-window-sidebar i {
+    width: 15px;
+}
+
+.guide-mini-logo,
+.guide-mini-active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    color: #60a5fa;
+    background: rgba(37,99,235,.15);
+    border-radius: 8px;
+}
+
+.guide-window-main {
+    padding: 17px;
+}
+
+.guide-window-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.guide-window-heading div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.guide-window-heading small {
+    color: #64748b;
+    font-size: 8px;
+}
+
+.guide-window-heading strong {
+    color: #e2e8f0;
+    font-size: 13px;
+}
+
+.guide-window-heading > i {
+    color: #60a5fa;
+    width: 18px;
+}
+
+.guide-mini-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin: 15px 0;
+}
+
+.guide-mini-stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px;
+    background: #192943;
+    border: 1px solid rgba(148,163,184,.1);
+    border-radius: 8px;
+}
+
+.guide-mini-stats small {
+    color: #94a3b8;
+    font-size: 8px;
+}
+
+.guide-mini-stats strong {
+    color: #f8fafc;
+    font-size: 19px;
+}
+
+.guide-mini-table {
+    padding: 10px;
+    background: #192943;
+    border-radius: 8px;
+}
+
+.guide-mini-table-head,
+.guide-mini-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    color: #94a3b8;
+    font-size: 9px;
+    border-bottom: 1px solid rgba(148,163,184,.08);
+}
+
+.guide-mini-row {
+    color: #dbeafe;
+}
+
+.mini-status {
+    color: #4ade80;
+}
+
+.guide-floating-card {
+    position: absolute;
+    z-index: 2;
+    bottom: 5px;
+    left: -10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    color: #d1fae5;
+    background: #172d35;
+    border: 1px solid rgba(74,222,128,.2);
+    border-radius: 10px;
+    font-size: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+
+.guide-floating-card i {
+    width: 16px;
+    color: #4ade80;
+}
+
+/* SECTION HEADINGS */
+
+.guide-section-heading {
+    margin-bottom: 25px;
+}
+
+.guide-section-heading h2 {
+    margin: 10px 0;
+    color: #f1f5f9;
+    font-size: 22px;
+    font-weight: 850;
+}
+
+.guide-section-heading > p {
+    margin: 0;
+    max-width: 650px;
+    color: var(--so-muted);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+/* CONCEPTS */
+
+.guide-concept-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.guide-concept-card {
+    position: relative;
+    min-width: 0;
+    padding: 20px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 14px;
+    transition: .2s;
+}
+
+.guide-concept-card:hover,
+.roadmap-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(96,165,250,.35);
+}
+
+.concept-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 17px;
+    border-radius: 11px;
+}
+
+.concept-icon i {
+    width: 21px;
+}
+
+.concept-icon.blue {
+    color: #60a5fa;
+    background: rgba(37,99,235,.15);
+}
+
+.concept-icon.purple {
+    color: #c084fc;
+    background: rgba(168,85,247,.14);
+}
+
+.concept-icon.green {
+    color: #4ade80;
+    background: rgba(34,197,94,.13);
+}
+
+.concept-icon.orange {
+    color: #fb923c;
+    background: rgba(249,115,22,.13);
+}
+
+.concept-number {
+    position: absolute;
+    top: 19px;
+    left: 18px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.guide-concept-card h3 {
+    margin: 0 0 10px;
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+.guide-concept-card > p {
+    min-height: 65px;
+    margin: 0;
+    color: var(--so-muted);
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+.concept-example {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid var(--so-border);
+}
+
+.concept-example span {
+    color: #60a5fa;
+    font-size: 9px;
+}
+
+.concept-example strong {
+    color: #cbd5e1;
+    font-size: 10px;
+}
+
+/* STRUCTURE */
+
+.guide-structure {
+    padding: 30px;
+    background: rgba(19,31,52,.55);
+    border: 1px solid var(--so-border);
+    border-radius: 18px;
+}
+
+.structure-flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 30px;
+}
+
+.structure-node {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(100%, 390px);
+    padding: 14px 18px;
+    background: #17263d;
+    border: 1px solid rgba(148,163,184,.16);
+    border-radius: 12px;
+}
+
+.structure-node > i {
+    width: 23px;
+    height: 23px;
+}
+
+.structure-node > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.structure-node strong {
+    color: #f1f5f9;
+    font-size: 12px;
+}
+
+.structure-node small {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.main-node {
+    border-color: rgba(96,165,250,.4);
+}
+
+.main-node > i {
+    color: #60a5fa;
+}
+
+.module-node > i {
+    color: #a78bfa;
+}
+
+.table-node > i {
+    color: #4ade80;
+}
+
+.fields-node > i {
+    color: #fbbf24;
+}
+
+.records-node > i {
+    color: #38bdf8;
+}
+
+.structure-connector {
+    width: 2px;
+    height: 25px;
+    background: linear-gradient(#3b82f6, #334155);
+}
+
+.structure-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 25px;
+    padding: 14px;
+    color: #bfdbfe;
+    background: rgba(37,99,235,.09);
+    border: 1px solid rgba(59,130,246,.17);
+    border-radius: 10px;
+}
+
+.structure-note i {
+    width: 17px;
+    flex-shrink: 0;
+    color: #60a5fa;
+}
+
+.structure-note p {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+/* EXAMPLE */
+
+.example-workspace {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    overflow: hidden;
+    background: #111e32;
+    border: 1px solid var(--so-border);
+    border-radius: 15px;
+}
+
+.example-sidebar {
+    padding: 18px 12px;
+    background: #101a2b;
+    border-left: 1px solid var(--so-border);
+}
+
+.example-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+    margin-bottom: 25px;
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.example-brand i {
+    color: #60a5fa;
+}
+
+.example-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px;
+    margin-bottom: 7px;
+    color: #94a3b8;
+    font-size: 11px;
+    border-radius: 8px;
+}
+
+.example-nav i {
+    width: 16px;
+}
+
+.example-nav.active {
+    color: #93c5fd;
+    background: rgba(37,99,235,.15);
+}
+
+.example-content {
+    min-width: 0;
+    padding: 22px;
+}
+
+.example-content-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.example-content-heading small {
+    color: #60a5fa;
+    font-size: 10px;
+}
+
+.example-content-heading h3 {
+    margin: 6px 0 0;
+    color: #f8fafc;
+    font-size: 16px;
+}
+
+.example-count {
+    padding: 7px 11px;
+    color: #93c5fd;
+    background: rgba(37,99,235,.12);
+    border-radius: 7px;
+    font-size: 10px;
+}
+
+.example-data-table {
+    overflow-x: auto;
+    border: 1px solid var(--so-border);
+    border-radius: 9px;
+}
+
+.example-data-head,
+.example-data-row {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr .7fr;
+    min-width: 420px;
+    gap: 10px;
+    padding: 13px;
+    color: #cbd5e1;
+    font-size: 10px;
+    border-bottom: 1px solid var(--so-border);
+}
+
+.example-data-head {
+    color: #94a3b8;
+    background: #192943;
+    font-weight: 700;
+}
+
+.example-data-row:last-child {
+    border-bottom: 0;
+}
+
+.example-explanation {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 18px;
+    padding: 13px;
+    color: #bfdbfe;
+    background: rgba(37,99,235,.08);
+    border-radius: 9px;
+}
+
+.example-explanation i {
+    width: 17px;
+    flex-shrink: 0;
+    color: #60a5fa;
+}
+
+.example-explanation p {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.example-steps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+    margin-top: 18px;
+}
+
+.example-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 11px;
+}
+
+.example-step > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    color: #93c5fd;
+    background: rgba(37,99,235,.15);
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.example-step strong {
+    color: #e2e8f0;
+    font-size: 11px;
+}
+
+.example-step p {
+    margin: 6px 0 0;
+    color: var(--so-muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+/* ROADMAP */
+
+.roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.roadmap-card {
+    padding: 20px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 13px;
+    transition: .2s;
+}
+
+.roadmap-card > i {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 13px;
+    color: #60a5fa;
+}
+
+.roadmap-card h3 {
+    margin: 0 0 9px;
+    color: #e2e8f0;
+    font-size: 13px;
+}
+
+.roadmap-card p {
+    min-height: 54px;
+    margin: 0 0 14px;
+    color: var(--so-muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+.roadmap-card span {
+    color: #60a5fa;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.roadmap-disclaimer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 17px;
+    padding: 13px;
+    color: #cbd5e1;
+    background: rgba(148,163,184,.06);
+    border: 1px solid var(--so-border);
+    border-radius: 9px;
+    font-size: 10px;
+}
+
+.roadmap-disclaimer i {
+    width: 16px;
+    color: #94a3b8;
+}
+
+/* FAQ */
+
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.faq-item {
+    padding: 17px 19px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 11px;
+}
+
+.faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary i {
+    width: 17px;
+    color: #60a5fa;
+    transition: .2s;
+}
+
+.faq-item[open] summary i {
+    transform: rotate(180deg);
+}
+
+.faq-item p {
+    margin: 14px 0 0;
+    padding-top: 13px;
+    color: var(--so-muted);
+    font-size: 11px;
+    line-height: 1.9;
+    border-top: 1px solid var(--so-border);
+}
+
+/* FINAL CTA */
+
+.guide-final-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 38px 20px;
+    text-align: center;
+    background:
+        radial-gradient(circle at center, rgba(37,99,235,.16), transparent 65%),
+        #142238;
+    border: 1px solid rgba(96,165,250,.2);
+    border-radius: 18px;
+}
+
+.final-cta-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin-bottom: 16px;
+    color: #60a5fa;
+    background: rgba(37,99,235,.16);
+    border-radius: 15px;
+}
+
+.final-cta-icon i {
+    width: 27px;
+    height: 27px;
+}
+
+.guide-final-cta > span {
+    color: #60a5fa;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.guide-final-cta h2 {
+    margin: 12px 0;
+    color: #f8fafc;
+    font-size: 23px;
+}
+
+.guide-final-cta p {
+    max-width: 500px;
+    margin: 0 0 20px;
+    color: #a9bad0;
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1050px) {
+    .guide-concept-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guide-hero {
+        grid-template-columns: 1fr 1fr;
+        padding: 28px;
+    }
+}
+
+@media(max-width: 750px) {
+    .so-guide {
+        gap: 45px;
+    }
+
+    .guide-hero {
+        grid-template-columns: 1fr;
+        padding: 25px;
+    }
+
+    .guide-hero-visual {
+        min-height: 260px;
+    }
+
+    .guide-concept-grid,
+    .roadmap-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .example-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .example-sidebar {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        overflow-x: auto;
+        border-left: 0;
+        border-bottom: 1px solid var(--so-border);
+    }
+
+    .example-brand {
+        margin: 0 0 0 10px;
+        flex-shrink: 0;
+    }
+
+    .example-nav {
+        margin: 0;
+        flex-shrink: 0;
+    }
+}
+
+@media(max-width: 520px) {
+    .guide-concept-grid,
+    .roadmap-grid,
+    .example-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .guide-hero {
+        padding: 20px;
+    }
+
+    .guide-hero h1 {
+        font-size: 25px;
+    }
+
+    .guide-section-heading h2 {
+        font-size: 19px;
+    }
+
+    .guide-structure {
+        padding: 18px;
+    }
+
+    .guide-final-cta h2 {
+        font-size: 19px;
+    }
+
+    .guide-floating-card {
+        left: 0;
+        font-size: 9px;
+    }
+}
+
+</style>
+
+{% endblock %}

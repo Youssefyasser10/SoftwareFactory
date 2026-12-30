@@ -1,0 +1,1384 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}المستخدمون والصلاحيات | SmartOps Hub{% endblock %}
+{% block page_name %}المستخدمون والصلاحيات{% endblock %}
+{% block nav_users %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =====================================================
+   USERS MANAGEMENT
+===================================================== */
+
+.so-users {
+    --users-bg: #0d1728;
+    --users-card: #131f34;
+    --users-card-light: #192943;
+    --users-border: rgba(148,163,184,.13);
+    --users-text: #f8fafc;
+    --users-muted: #94a3b8;
+    --users-blue: #3b82f6;
+
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    color: var(--users-text);
+}
+
+/* Hero */
+
+.so-users-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(59,130,246,.25), transparent 35%),
+        linear-gradient(120deg, #172b4a, #1e40af);
+    border: 1px solid rgba(96,165,250,.2);
+}
+
+.so-users-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.so-users-hero h2 {
+    margin: 0 0 9px;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.so-users-hero p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.so-users-hero-icon {
+    position: absolute;
+    left: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.09);
+    color: #bfdbfe;
+}
+
+.so-users-hero-icon i {
+    width: 36px;
+    height: 36px;
+}
+
+/* Statistics */
+
+.so-users-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.so-user-stat {
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--users-card);
+    border: 1px solid var(--users-border);
+    transition: .2s ease;
+}
+
+.so-user-stat:hover {
+    transform: translateY(-3px);
+    border-color: rgba(59,130,246,.35);
+}
+
+.so-user-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.so-user-stat-label {
+    color: var(--users-muted);
+    font-size: 12px;
+}
+
+.so-user-stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(59,130,246,.12);
+    color: #60a5fa;
+}
+
+.so-user-stat-icon i {
+    width: 19px;
+    height: 19px;
+}
+
+.so-user-stat strong {
+    display: block;
+    margin-top: 13px;
+    color: #f8fafc;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+/* Panels */
+
+.so-users-panel {
+    background: var(--users-card);
+    border: 1px solid var(--users-border);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.so-users-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--users-border);
+}
+
+.so-users-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.so-users-panel-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(59,130,246,.12);
+    color: #60a5fa;
+    flex-shrink: 0;
+}
+
+.so-users-panel-icon i {
+    width: 20px;
+    height: 20px;
+}
+
+.so-users-panel-head h3 {
+    color: #f8fafc;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.so-users-panel-head p {
+    color: var(--users-muted);
+    margin: 5px 0 0;
+    font-size: 11px;
+}
+
+.so-users-content {
+    padding: 22px;
+}
+
+/* Form */
+
+.so-users-form {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr auto;
+    gap: 13px;
+    align-items: end;
+}
+
+.so-users-field {
+    min-width: 0;
+}
+
+.so-users label {
+    display: block;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.so-users input:not([type="checkbox"]),
+.so-users select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 45px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #0d1728;
+    color: #f8fafc;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .2s ease;
+}
+
+.so-users input:focus,
+.so-users select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+}
+
+.so-users input::placeholder {
+    color: #64748b;
+}
+
+.so-users select option {
+    background: #182438;
+    color: #fff;
+}
+
+.so-users-form-hint {
+    margin-top: 13px;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* Buttons */
+
+.so-btn {
+    min-height: 41px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 11px;
+    white-space: nowrap;
+    transition: .2s ease;
+}
+
+.so-btn i {
+    width: 15px;
+    height: 15px;
+}
+
+.so-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.12);
+}
+
+.so-btn-primary {
+    background: #2563eb;
+    color: #fff;
+}
+
+.so-btn-secondary {
+    background: #263750;
+    border-color: rgba(148,163,184,.12);
+    color: #cbd5e1;
+}
+
+.so-btn-danger {
+    background: rgba(239,68,68,.12);
+    border-color: rgba(239,68,68,.15);
+    color: #fca5a5;
+}
+
+.so-btn-success {
+    background: rgba(34,197,94,.12);
+    border-color: rgba(34,197,94,.15);
+    color: #86efac;
+}
+
+/* Members Table */
+
+.so-members-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.so-members-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.so-members-table th {
+    text-align: right;
+    padding: 15px 18px;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+    background: #101b2d;
+    white-space: nowrap;
+}
+
+.so-members-table td {
+    padding: 16px 18px;
+    color: #e2e8f0;
+    border-top: 1px solid rgba(148,163,184,.08);
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.so-members-table tbody tr {
+    transition: .2s ease;
+}
+
+.so-members-table tbody tr:hover {
+    background: rgba(59,130,246,.035);
+}
+
+.so-member-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.so-member-avatar {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.so-member-name {
+    display: block;
+    font-weight: 800;
+    color: #f8fafc;
+}
+
+.so-member-sub {
+    display: block;
+    color: #64748b;
+    margin-top: 5px;
+    font-size: 10px;
+    direction: ltr;
+    text-align: right;
+}
+
+.so-users-module {
+    color: #93c5fd;
+    font-weight: 700;
+}
+
+.so-role {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #263750;
+    color: #bfdbfe;
+}
+
+.so-role.admin {
+    background: rgba(139,92,246,.13);
+    color: #c4b5fd;
+}
+
+.so-role.editor {
+    background: rgba(59,130,246,.13);
+    color: #93c5fd;
+}
+
+.so-role.viewer {
+    background: rgba(148,163,184,.12);
+    color: #cbd5e1;
+}
+
+.so-role.custom {
+    background: rgba(245,158,11,.12);
+    color: #fcd34d;
+}
+
+.so-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.so-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.so-status.active {
+    color: #86efac;
+    background: rgba(34,197,94,.1);
+}
+
+.so-status.inactive {
+    color: #fca5a5;
+    background: rgba(239,68,68,.1);
+}
+
+.so-member-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.so-member-actions form {
+    margin: 0;
+}
+
+/* Empty */
+
+.so-empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: #94a3b8;
+}
+
+.so-empty-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(59,130,246,.1);
+    color: #60a5fa;
+}
+
+.so-empty-icon i {
+    width: 29px;
+    height: 29px;
+}
+
+.so-empty h3 {
+    color: #e2e8f0;
+    font-size: 15px;
+    margin: 0 0 7px;
+}
+
+.so-empty p {
+    margin: 0;
+    font-size: 12px;
+}
+
+/* Modals */
+
+.so-member-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(2,6,23,.78);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.so-member-modal.open {
+    display: flex;
+}
+
+.so-member-modal-card {
+    width: 100%;
+    max-width: 470px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #182438;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    padding: 23px;
+    box-shadow: 0 25px 80px rgba(0,0,0,.4);
+    animation: soModalIn .2s ease;
+}
+
+@keyframes soModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.so-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.so-modal-head h3 {
+    margin: 0;
+    font-size: 17px;
+    color: #fff;
+}
+
+.so-modal-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #263750;
+    color: #cbd5e1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.so-modal-close i {
+    width: 17px;
+    height: 17px;
+}
+
+.so-modal-user {
+    padding: 12px;
+    border-radius: 11px;
+    background: #101b2d;
+    color: #cbd5e1;
+    font-size: 12px;
+    margin-bottom: 17px;
+}
+
+.so-modal-permissions {
+    display: grid;
+    gap: 10px;
+    margin: 17px 0;
+}
+
+.so-permission-item {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    margin: 0 !important;
+    border-radius: 9px;
+    background: #101b2d;
+    border: 1px solid rgba(148,163,184,.08);
+    cursor: pointer;
+}
+
+.so-permission-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: #3b82f6;
+    flex-shrink: 0;
+}
+
+.so-permission-item span {
+    color: #cbd5e1;
+    font-size: 11px;
+}
+
+.so-modal-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 20px;
+}
+
+.so-modal-actions button {
+    flex: 1;
+}
+
+/* Custom permission visibility */
+
+.so-custom-permissions {
+    display: none;
+}
+
+.so-custom-permissions.visible {
+    display: block;
+}
+
+/* Responsive */
+
+@media(max-width: 1050px) {
+    .so-users-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .so-users-form .so-add-button {
+        grid-column: 1 / -1;
+    }
+}
+
+@media(max-width: 850px) {
+    .so-users-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .so-users {
+        gap: 15px;
+    }
+
+    .so-users-hero {
+        padding: 23px 20px;
+    }
+
+    .so-users-hero h2 {
+        font-size: 20px;
+        max-width: 75%;
+    }
+
+    .so-users-hero-icon {
+        width: 48px;
+        height: 48px;
+        left: 17px;
+        border-radius: 13px;
+    }
+
+    .so-users-hero-icon i {
+        width: 24px;
+        height: 24px;
+    }
+
+    .so-users-stats {
+        gap: 9px;
+    }
+
+    .so-user-stat {
+        padding: 14px;
+    }
+
+    .so-user-stat strong {
+        font-size: 22px;
+    }
+
+    .so-user-stat-label {
+        font-size: 10px;
+    }
+
+    .so-user-stat-icon {
+        width: 31px;
+        height: 31px;
+    }
+
+    .so-users-panel-head,
+    .so-users-content {
+        padding: 15px;
+    }
+
+    .so-users-form {
+        grid-template-columns: 1fr;
+    }
+
+    .so-users-form .so-add-button {
+        grid-column: auto;
+    }
+
+    .so-member-modal-card {
+        padding: 18px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="so-users">
+
+    <!-- Hero -->
+    <section class="so-users-hero">
+        <div class="so-users-hero-content">
+            <h2>إدارة المستخدمين والصلاحيات</h2>
+            <p>
+                إدارة أعضاء وحداتك، وتوزيع الأدوار، والتحكم في صلاحيات الوصول
+                وإدارة البيانات.
+            </p>
+        </div>
+
+        <div class="so-users-hero-icon">
+            <i data-lucide="users-round"></i>
+        </div>
+    </section>
+
+
+    <!-- Statistics -->
+    <section class="so-users-stats">
+
+        <div class="so-user-stat">
+            <div class="so-user-stat-top">
+                <span class="so-user-stat-label">إجمالي الوحدات</span>
+                <div class="so-user-stat-icon">
+                    <i data-lucide="layers"></i>
+                </div>
+            </div>
+            <strong>{{ modules_count|default:0 }}</strong>
+        </div>
+
+        <div class="so-user-stat">
+            <div class="so-user-stat-top">
+                <span class="so-user-stat-label">إجمالي العضويات</span>
+                <div class="so-user-stat-icon">
+                    <i data-lucide="users"></i>
+                </div>
+            </div>
+            <strong>{{ members_count|default:0 }}</strong>
+        </div>
+
+        <div class="so-user-stat">
+            <div class="so-user-stat-top">
+                <span class="so-user-stat-label">عضويات نشطة</span>
+                <div class="so-user-stat-icon">
+                    <i data-lucide="user-check"></i>
+                </div>
+            </div>
+            <strong>{{ active_members_count|default:0 }}</strong>
+        </div>
+
+        <div class="so-user-stat">
+            <div class="so-user-stat-top">
+                <span class="so-user-stat-label">عضويات متوقفة</span>
+                <div class="so-user-stat-icon">
+                    <i data-lucide="user-x"></i>
+                </div>
+            </div>
+            <strong>{{ inactive_members_count|default:0 }}</strong>
+        </div>
+
+    </section>
+
+
+    <!-- Add Member -->
+    <section class="so-users-panel">
+
+        <div class="so-users-panel-head">
+            <div class="so-users-panel-title">
+                <div class="so-users-panel-icon">
+                    <i data-lucide="user-plus"></i>
+                </div>
+
+                <div>
+                    <h3>إضافة مستخدم جديد</h3>
+                    <p>إضافة حساب موجود بالفعل إلى إحدى وحداتك.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="so-users-content">
+
+            {% if modules %}
+
+            <form
+                method="post"
+                id="member-add-form"
+                class="so-users-form"
+                data-url-template="{% url 'smartops:member_add' modules.0.id %}"
+            >
+                {% csrf_token %}
+
+                <div class="so-users-field">
+                    <label for="member-username">اسم المستخدم</label>
+                    <input
+                        type="text"
+                        id="member-username"
+                        name="username"
+                        placeholder="أدخل اسم المستخدم"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="so-users-field">
+                    <label for="member-module">الوحدة</label>
+                    <select id="member-module" required>
+                        {% for module in modules %}
+                            <option value="{{ module.id }}">
+                                {{ module.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="so-users-field">
+                    <label for="member-role">الدور</label>
+                    <select name="role" id="member-role" required>
+                        <option value="viewer">مشاهد</option>
+                        <option value="editor">محرر</option>
+                        <option value="admin">مدير الوحدة</option>
+                        <option value="custom">صلاحيات مخصصة</option>
+                    </select>
+                </div>
+
+                <button
+                    type="submit"
+                    class="so-btn so-btn-primary so-add-button"
+                >
+                    <i data-lucide="user-plus"></i>
+                    إضافة المستخدم
+                </button>
+
+            </form>
+
+            <div class="so-users-form-hint">
+                يجب أن يكون المستخدم لديه حساب بالفعل على المنصة.
+                إضافة العضوية لا تنشئ حسابًا جديدًا.
+            </div>
+
+            {% else %}
+
+            <div class="so-empty">
+                <div class="so-empty-icon">
+                    <i data-lucide="layers"></i>
+                </div>
+                <h3>لا توجد وحدات حتى الآن</h3>
+                <p>أنشئ وحدة أولاً حتى تتمكن من إضافة أعضاء إليها.</p>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+
+    <!-- Members -->
+    <section class="so-users-panel">
+
+        <div class="so-users-panel-head">
+
+            <div class="so-users-panel-title">
+                <div class="so-users-panel-icon">
+                    <i data-lucide="users-round"></i>
+                </div>
+
+                <div>
+                    <h3>أعضاء الوحدات</h3>
+                    <p>إدارة المستخدمين والأدوار والصلاحيات الخاصة بهم.</p>
+                </div>
+            </div>
+
+        </div>
+
+
+        {% if memberships %}
+
+        <div class="so-members-table-wrap">
+
+            <table class="so-members-table">
+
+                <thead>
+                    <tr>
+                        <th>المستخدم</th>
+                        <th>الوحدة</th>
+                        <th>الدور</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الإضافة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for member in memberships %}
+
+                    <tr>
+
+                        <!-- User -->
+                        <td>
+                            <div class="so-member-profile">
+
+                                <div class="so-member-avatar">
+                                    {{ member.user.username|first|upper }}
+                                </div>
+
+                                <div>
+                                    <span class="so-member-name">
+                                        {{ member.user.username }}
+                                    </span>
+
+                                    <span class="so-member-sub">
+                                        {{ member.user.email|default:"لا يوجد بريد إلكتروني" }}
+                                    </span>
+                                </div>
+
+                            </div>
+                        </td>
+
+
+                        <!-- Module -->
+                        <td>
+                            <span class="so-users-module">
+                                {{ member.module.name }}
+                            </span>
+                        </td>
+
+
+                        <!-- Role -->
+                        <td>
+                            <span class="so-role {{ member.role }}">
+                                {{ member.get_role_display }}
+                            </span>
+                        </td>
+
+
+                        <!-- Status -->
+                        <td>
+
+                            {% if member.is_active %}
+                                <span class="so-status active">
+                                    نشط
+                                </span>
+                            {% else %}
+                                <span class="so-status inactive">
+                                    متوقف
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Date -->
+                        <td>
+                            {{ member.created_at|date:"Y/m/d" }}
+                        </td>
+
+
+                        <!-- Actions -->
+                        <td>
+
+                            <div class="so-member-actions">
+
+                                <button
+                                    type="button"
+                                    class="so-btn so-btn-secondary"
+                                    data-open-modal="edit-member-{{ member.id }}"
+                                >
+                                    <i data-lucide="settings-2"></i>
+                                    تعديل
+                                </button>
+
+
+                                <form
+                                    method="post"
+                                    action="{% url 'smartops:member_toggle' member.id %}"
+                                    onsubmit="return confirm('هل تريد تغيير حالة هذه العضوية؟')"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        class="so-btn {% if member.is_active %}so-btn-danger{% else %}so-btn-success{% endif %}"
+                                        type="submit"
+                                    >
+                                        {% if member.is_active %}
+                                            إيقاف
+                                        {% else %}
+                                            تفعيل
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+
+                                <form
+                                    method="post"
+                                    action="{% url 'smartops:member_delete' member.id %}"
+                                    onsubmit="return confirm('هل أنت متأكد من حذف هذا العضو من الوحدة؟')"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        class="so-btn so-btn-danger"
+                                        type="submit"
+                                    >
+                                        <i data-lucide="trash-2"></i>
+                                        حذف
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="so-empty">
+
+            <div class="so-empty-icon">
+                <i data-lucide="users"></i>
+            </div>
+
+            <h3>لا يوجد أعضاء حتى الآن</h3>
+
+            <p>
+                ابدأ بإضافة أول مستخدم إلى إحدى وحداتك.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Edit Modals: Outside Table -->
+    {% for member in memberships %}
+
+    <div
+        class="so-member-modal"
+        id="edit-member-{{ member.id }}"
+        aria-hidden="true"
+    >
+
+        <div class="so-member-modal-card">
+
+            <div class="so-modal-head">
+
+                <h3>تعديل صلاحيات العضو</h3>
+
+                <button
+                    type="button"
+                    class="so-modal-close"
+                    data-close-modal="edit-member-{{ member.id }}"
+                    aria-label="إغلاق"
+                >
+                    <i data-lucide="x"></i>
+                </button>
+
+            </div>
+
+
+            <div class="so-modal-user">
+                المستخدم:
+                <strong>{{ member.user.username }}</strong>
+                <br>
+                الوحدة:
+                <strong>{{ member.module.name }}</strong>
+            </div>
+
+
+            <form
+                method="post"
+                action="{% url 'smartops:member_edit' member.id %}"
+                class="so-edit-member-form"
+            >
+
+                {% csrf_token %}
+
+                <div class="so-users-field">
+
+                    <label for="role-{{ member.id }}">
+                        دور المستخدم
+                    </label>
+
+                    <select
+                        name="role"
+                        id="role-{{ member.id }}"
+                        class="so-edit-role"
+                        required
+                    >
+
+                        <option value="viewer"
+                            {% if member.role == "viewer" %}selected{% endif %}>
+                            مشاهد
+                        </option>
+
+                        <option value="editor"
+                            {% if member.role == "editor" %}selected{% endif %}>
+                            محرر
+                        </option>
+
+                        <option value="admin"
+                            {% if member.role == "admin" %}selected{% endif %}>
+                            مدير الوحدة
+                        </option>
+
+                        <option value="custom"
+                            {% if member.role == "custom" %}selected{% endif %}>
+                            صلاحيات مخصصة
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="so-custom-permissions {% if member.role == 'custom' %}visible{% endif %}">
+
+                    <div style="margin-top:18px;color:#93c5fd;font-size:12px;font-weight:800">
+                        الصلاحيات التفصيلية
+                    </div>
+
+                    <div class="so-modal-permissions">
+
+                        <label class="so-permission-item">
+                            <input
+                                type="checkbox"
+                                name="can_view"
+                                {% if member.can_view %}checked{% endif %}
+                            >
+                            <span>عرض البيانات والوحدة</span>
+                        </label>
+
+                        <label class="so-permission-item">
+                            <input
+                                type="checkbox"
+                                name="can_create"
+                                {% if member.can_create %}checked{% endif %}
+                            >
+                            <span>إضافة سجلات جديدة</span>
+                        </label>
+
+                        <label class="so-permission-item">
+                            <input
+                                type="checkbox"
+                                name="can_edit"
+                                {% if member.can_edit %}checked{% endif %}
+                            >
+                            <span>تعديل السجلات</span>
+                        </label>
+
+                        <label class="so-permission-item">
+                            <input
+                                type="checkbox"
+                                name="can_delete"
+                                {% if member.can_delete %}checked{% endif %}
+                            >
+                            <span>حذف السجلات</span>
+                        </label>
+
+                        <label class="so-permission-item">
+                            <input
+                                type="checkbox"
+                                name="can_manage_tables"
+                                {% if member.can_manage_tables %}checked{% endif %}
+                            >
+                            <span>إدارة الجداول والحقول</span>
+                        </label>
+
+                        <label class="so-permission-item">
+                            <input
+                                type="checkbox"
+                                name="can_manage_automations"
+                                {% if member.can_manage_automations %}checked{% endif %}
+                            >
+                            <span>إدارة العمليات التلقائية</span>
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <div class="so-modal-actions">
+
+                    <button
+                        type="submit"
+                        class="so-btn so-btn-primary"
+                    >
+                        <i data-lucide="save"></i>
+                        حفظ التعديلات
+                    </button>
+
+                    <button
+                        type="button"
+                        class="so-btn so-btn-secondary"
+                        data-close-modal="edit-member-{{ member.id }}"
+                    >
+                        إلغاء
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* ==============================================
+       Add Member: Dynamic Module URL
+    ============================================== */
+
+    const addForm = document.getElementById("member-add-form");
+    const moduleSelect = document.getElementById("member-module");
+
+    if (addForm && moduleSelect) {
+
+        const urlTemplate = addForm.dataset.urlTemplate;
+
+        addForm.addEventListener("submit", function (event) {
+
+            const moduleId = moduleSelect.value;
+
+            if (!moduleId || !urlTemplate) {
+                event.preventDefault();
+                alert("يرجى اختيار الوحدة.");
+                return;
+            }
+
+            const urlParts = urlTemplate.split("/");
+            const lastIndex = urlParts.length - 2;
+
+            urlParts[lastIndex] = moduleId;
+
+            addForm.action = urlParts.join("/");
+        });
+    }
+
+
+    /* ==============================================
+       Modal Open / Close
+    ============================================== */
+
+    document.querySelectorAll("[data-open-modal]").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const modalId = button.dataset.openModal;
+            const modal = document.getElementById(modalId);
+
+            if (modal) {
+                modal.classList.add("open");
+                modal.setAttribute("aria-hidden", "false");
+            }
+
+        });
+
+    });
+
+
+    document.querySelectorAll("[data-close-modal]").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const modalId = button.dataset.closeModal;
+            const modal = document.getElementById(modalId);
+
+            if (modal) {
+                modal.classList.remove("open");
+                modal.setAttribute("aria-hidden", "true");
+            }
+
+        });
+
+    });
+
+
+    /* Close modal by clicking outside */
+
+    document.querySelectorAll(".so-member-modal").forEach(function (modal) {
+
+        modal.addEventListener("click", function (event) {
+
+            if (event.target === modal) {
+                modal.classList.remove("open");
+                modal.setAttribute("aria-hidden", "true");
+            }
+
+        });
+
+    });
+
+
+    /* Close modal by Escape */
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            document.querySelectorAll(".so-member-modal.open").forEach(function (modal) {
+                modal.classList.remove("open");
+                modal.setAttribute("aria-hidden", "true");
+            });
+
+        }
+
+    });
+
+
+    /* ==============================================
+       Custom Permissions Visibility
+    ============================================== */
+
+    document.querySelectorAll(".so-edit-member-form").forEach(function (form) {
+
+        const roleSelect = form.querySelector(".so-edit-role");
+        const permissionsBox = form.querySelector(".so-custom-permissions");
+
+        if (!roleSelect || !permissionsBox) {
+            return;
+        }
+
+        function updatePermissionsVisibility() {
+
+            if (roleSelect.value === "custom") {
+                permissionsBox.classList.add("visible");
+            } else {
+                permissionsBox.classList.remove("visible");
+            }
+
+        }
+
+        roleSelect.addEventListener("change", updatePermissionsVisibility);
+
+        updatePermissionsVisibility();
+
+    });
+
+
+    /* ==============================================
+       Refresh Icons
+    ============================================== */
+
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+
+});
+</script>
+{% endblock %}

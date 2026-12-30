@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SmartOps Hub{% endblock %}</title>
+    <meta name="theme-color" content="#0b1120">
+    <meta name="description" content="SmartOps Hub - منصة بناء وإدارة أنظمة الأعمال.">
+
+    <link rel="stylesheet" href="{% static 'smartops/css/smartops.css' %}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="smartops-body">
+
+<div class="so-app" id="soApp">
+
+    <div class="so-overlay" id="soOverlay"></div>
+
+    <aside class="so-sidebar" id="soSidebar">
+
+        <div class="so-brand">
+            <div class="so-brand-mark">S</div>
+
+            <div class="so-brand-text">
+                <strong>SmartOps</strong>
+                <span>BUSINESS OPERATING SYSTEM</span>
+            </div>
+
+            <button class="so-sidebar-close"
+                    id="soSidebarClose"
+                    type="button"
+                    aria-label="إغلاق القائمة">
+                ×
+            </button>
+        </div>
+
+        <div class="so-workspace">
+            <div class="so-workspace-icon">B</div>
+
+            <div class="so-workspace-info">
+                <strong>مساحة العمل الخاصة بي</strong>
+                <span>Personal Workspace</span>
+            </div>
+        </div>
+
+        <nav class="so-navigation">
+
+            <span class="so-nav-label">مساحة العمل</span>
+
+            <a href="{% url 'smartops:dashboard' %}"
+               class="so-nav-link {% block nav_dashboard %}{% endblock %}">
+                <span class="so-nav-icon">▦</span>
+                <span>لوحة التحكم</span>
+            </a>
+
+            <a href="{% url 'smartops:modules' %}"
+               class="so-nav-link {% block nav_modules %}{% endblock %}">
+                <span class="so-nav-icon">▤</span>
+                <span>وحدات النظام</span>
+            </a>
+
+            <a href="{% url 'smartops:module_create' %}"
+               class="so-nav-link {% block nav_builder %}{% endblock %}">
+                <span class="so-nav-icon">✚</span>
+                <span>منشئ الوحدات</span>
+                <span class="so-nav-tag">Builder</span>
+            </a>
+
+            <a href="{% url 'smartops:guide' %}"
+               class="so-nav-link {% block nav_guide %}{% endblock %}">
+                <span class="so-nav-icon">?</span>
+                <span>دليل الاستخدام</span>
+            </a>
+
+            <span class="so-nav-label">إدارة الأعمال</span>
+
+            <a href="{% url 'smartops:automation' %}"
+               class="so-nav-link {% block nav_automation %}{% endblock %}">
+                <span class="so-nav-icon">⇄</span>
+                <span>العمليات التلقائية</span>
+                <span class="so-nav-tag">قريباً</span>
+            </a>
+
+            <a href="{% url 'smartops:modules' %}"
+               class="so-nav-link {% block nav_data %}{% endblock %}">
+                <span class="so-nav-icon">▥</span>
+                <span>البيانات والجداول</span>
+            </a>
+
+            <a href="{% url 'smartops:reports' %}"
+               class="so-nav-link {% block nav_reports %}{% endblock %}">
+                <span class="so-nav-icon">◫</span>
+                <span>التقارير والتحليلات</span>
+                <span class="so-nav-tag">قريباً</span>
+            </a>
+
+            <span class="so-nav-label">إدارة النظام</span>
+
+            <a href="{% url 'smartops:users' %}"
+               class="so-nav-link {% block nav_users %}{% endblock %}">
+                <span class="so-nav-icon">♙</span>
+                <span>المستخدمون</span>
+                <span class="so-nav-tag">قريباً</span>
+            </a>
+
+            <a href="{% url 'smartops:settings' %}"
+               class="so-nav-link {% block nav_settings %}{% endblock %}">
+                <span class="so-nav-icon">⚙</span>
+                <span>إعدادات النظام</span>
+                <span class="so-nav-tag">قريباً</span>
+            </a>
+
+        </nav>
+
+        <div class="so-sidebar-bottom">
+
+            <div class="so-plan-card">
+                <div class="so-plan-top">
+                    <span class="so-plan-icon">✦</span>
+                    <span>باقتك الحالية</span>
+                </div>
+
+                <strong>{% block plan_name %}FREE PLAN{% endblock %}</strong>
+
+                <p>اكتشف المزيد من إمكانيات SmartOps.</p>
+
+                <a href="{% url 'smartops:plans' %}">
+                    استكشف الباقات ←
+                </a>
+            </div>
+
+            <a href="{% url 'core:home' %}" class="so-back-home">
+                <span>↩</span>
+                العودة إلى MOMKEN BARAMEGY
+            </a>
+
+            <div class="so-sidebar-footer">
+                <span class="so-status-dot"></span>
+                SmartOps Hub
+                <span class="so-version">v1.0</span>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <div class="so-main">
+
+        <header class="so-topbar">
+
+            <div class="so-topbar-start">
+
+                <button class="so-menu-button"
+                        id="soMenuButton"
+                        type="button"
+                        aria-label="فتح القائمة"
+                        aria-controls="soSidebar"
+                        aria-expanded="false">
+                    ☰
+                </button>
+
+                <button type="button"
+                        class="so-sidebar-toggle"
+                        id="soSidebarToggle"
+                        aria-label="إخفاء القائمة"
+                        aria-controls="soSidebar"
+                        aria-expanded="true"
+                        title="إخفاء القائمة">
+                    <span id="soToggleIcon">⇤</span>
+                </button>
+
+                <div class="so-breadcrumb">
+                    <span>SmartOps Hub</span>
+                    <span>/</span>
+                    <strong>{% block page_name %}لوحة التحكم{% endblock %}</strong>
+                </div>
+
+            </div>
+
+            <div class="so-topbar-actions">
+
+                <div class="so-system-status">
+                    <span class="so-status-dot"></span>
+                    النظام يعمل
+                </div>
+
+                <div class="so-user-menu">
+
+                    <div class="so-avatar">
+                        {% if request.user.is_authenticated %}
+                            {{ request.user.username|first|upper }}
+                        {% else %}
+                            ز
+                        {% endif %}
+                    </div>
+
+                    <div class="so-user-details">
+                        <strong>
+                            {% if request.user.is_authenticated %}
+                                {{ request.user.username }}
+                            {% else %}
+                                زائر
+                            {% endif %}
+                        </strong>
+                        <span>مساحة العمل</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <main class="so-content">
+
+            {% if messages %}
+                <div class="so-messages">
+                    {% for message in messages %}
+                        <div class="so-message so-message-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+        <footer class="so-footer">
+            <span>© {% now "Y" %} SmartOps Hub</span>
+            <span>Built for smarter business management</span>
+        </footer>
+
+    </div>
+
+</div>
+
+<script src="{% static 'smartops/js/smartops.js' %}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+});
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

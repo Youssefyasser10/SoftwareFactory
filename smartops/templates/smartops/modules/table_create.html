@@ -1,0 +1,217 @@
+{% extends "smartops/base_smartops.html" %}
+
+{% block title %}إنشاء جدول | SmartOps Hub{% endblock %}
+{% block page_name %}إنشاء جدول جديد{% endblock %}
+
+{% block content %}
+
+<div class="so-table-create-page">
+
+    <div class="so-table-create-breadcrumb">
+        <a href="{% url 'smartops:modules' %}">الوحدات</a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_detail' module.id %}">
+            {{ module.name }}
+        </a>
+        <span>/</span>
+        <a href="{% url 'smartops:module_tables' module.id %}">
+            الجداول
+        </a>
+        <span>/ إنشاء جدول</span>
+    </div>
+
+    <div class="so-table-create-heading">
+        <span>NEW DATA TABLE</span>
+        <h1>إنشاء جدول جديد</h1>
+        <p>حدد المعلومات الأساسية للجدول الذي تريد إضافته.</p>
+    </div>
+
+    <form method="post" class="so-table-create-form">
+        {% csrf_token %}
+
+        <div class="so-table-form-section">
+            <h3>المعلومات الأساسية</h3>
+
+            <label for="tableName">اسم الجدول</label>
+            <input
+                type="text"
+                id="tableName"
+                name="name"
+                maxlength="150"
+                placeholder="مثال: العملاء"
+                required
+            >
+
+            <label for="tableDescription">وصف الجدول</label>
+            <textarea
+                id="tableDescription"
+                name="description"
+                rows="4"
+                placeholder="اكتب وصفاً مختصراً لوظيفة الجدول..."
+            ></textarea>
+
+            <label for="tableIcon">أيقونة الجدول</label>
+            <select name="icon" id="tableIcon">
+                <option value="table">جدول</option>
+                <option value="users">مستخدمون</option>
+                <option value="package">منتجات</option>
+                <option value="calendar">مواعيد</option>
+                <option value="file-text">مستندات</option>
+                <option value="wallet">مدفوعات</option>
+            </select>
+        </div>
+
+        <div class="so-table-create-actions">
+            <a href="{% url 'smartops:module_tables' module.id %}">
+                إلغاء
+            </a>
+
+            <button type="submit">
+                <i data-lucide="plus"></i>
+                إنشاء الجدول
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+.so-table-create-page {
+    max-width: 850px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.so-table-create-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    color: var(--so-muted);
+    font-size: 12px;
+}
+
+.so-table-create-breadcrumb a {
+    color: var(--so-muted);
+    text-decoration: none;
+}
+
+.so-table-create-heading span {
+    color: var(--so-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.so-table-create-heading h1 {
+    color: var(--so-text);
+    font-size: 25px;
+    margin: 8px 0;
+}
+
+.so-table-create-heading p {
+    color: var(--so-muted);
+    font-size: 13px;
+}
+
+.so-table-create-form {
+    padding: 25px;
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: 16px;
+}
+
+.so-table-form-section h3 {
+    color: var(--so-text);
+    font-size: 17px;
+    margin: 0 0 25px;
+}
+
+.so-table-form-section label {
+    display: block;
+    margin: 18px 0 9px;
+    color: var(--so-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.so-table-form-section input,
+.so-table-form-section textarea,
+.so-table-form-section select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    color: var(--so-text);
+    background: var(--so-bg);
+    border: 1px solid var(--so-border);
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.so-table-form-section input:focus,
+.so-table-form-section textarea:focus,
+.so-table-form-section select:focus {
+    border-color: var(--so-primary);
+}
+
+.so-table-form-section textarea {
+    resize: vertical;
+}
+
+.so-table-create-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--so-border);
+}
+
+.so-table-create-actions a,
+.so-table-create-actions button {
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.so-table-create-actions a {
+    color: var(--so-muted);
+    background: var(--so-surface-2);
+}
+
+.so-table-create-actions button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: white;
+    background: #2563eb;
+    border: none;
+    cursor: pointer;
+}
+
+@media(max-width: 600px) {
+    .so-table-create-form {
+        padding: 17px;
+    }
+
+    .so-table-create-actions {
+        flex-direction: column-reverse;
+    }
+
+    .so-table-create-actions a,
+    .so-table-create-actions button {
+        justify-content: center;
+        text-align: center;
+    }
+}
+</style>
+
+{% endblock %}
